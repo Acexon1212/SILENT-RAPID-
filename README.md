@@ -93,6 +93,18 @@ python examples/export_mt5_ticks.py --symbol XAUUSD --from-date 2026-01-05 --to-
 
 Use the exact symbol name from the broker's Market Watch. The exporter requests UTC days, preserves same-millisecond quotes and stops on invalid or out-of-order quotes. It does not send orders. The MetaTrader5 Python package and a running/available MT5 terminal are required.
 
+## Post-trade scalping diagnostics
+
+After a completed replay, measure what each trade actually experienced. The diagnostic tool computes executable-side maximum favourable/adverse excursion (MFE/MAE), entry/exit spread, holding time, exit reason, net expectancy, profit factor and trade-sequence drawdown:
+
+```bash
+python examples/analyze_trade_diagnostics.py ticks.csv completed_trades.csv \
+  --value-per-price-unit-per-lot 100 \
+  --output trade_diagnostics.csv
+```
+
+MFE/MAE are **post-trade explanations only**. They must not be used as features for the same trade's entry decision. The contract multiplier is explicitly required and remains provisional until confirmed by the intended broker's terminal specification. Use the output to identify whether losses came from adverse movement, poor follow-through, exit timing or costs before changing a strategy.
+
 ## Regime-conditioned strategy research
 
 After replay, attribute completed trades to the market conditions at their entry time and compare strategy results:
