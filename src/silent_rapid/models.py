@@ -43,10 +43,19 @@ class Signal:
     expected_move_price: float
     strategy: str = "unspecified"
     signal_id: str = ""
+    created_time_msc: int | None = None
+    reference_mid_price: float | None = None
+    max_entry_drift_price: float | None = None
 
     def validate(self) -> None:
         if self.expected_move_price <= 0:
             raise ValueError("expected_move_price must be positive")
+        if self.created_time_msc is not None and self.created_time_msc <= 0:
+            raise ValueError("created_time_msc must be positive")
+        if self.reference_mid_price is not None and self.reference_mid_price <= 0:
+            raise ValueError("reference_mid_price must be positive")
+        if self.max_entry_drift_price is not None and self.max_entry_drift_price <= 0:
+            raise ValueError("max_entry_drift_price must be positive")
 
 
 @dataclass(frozen=True, slots=True)
