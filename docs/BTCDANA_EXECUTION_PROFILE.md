@@ -4,7 +4,7 @@
 
 The intended account is BtcDana Standard MT5. The user confirmed Standard, MetaTrader 5, USD account currency, Real account mode and 1:500 leverage. The user has supplied both the XAUUSD Rules screen and MT5 symbol Specification values. This profile records those settings; it is not live quote calibration or proof of fills.
 
-Official sources:
+Official broker sources:
 - https://www.btcdana.com/products/quotes/XAUUSD
 - https://www.btcdana.com/account-introduction/free
 - https://www.btcdana.com/products/variety/3-19
@@ -81,6 +81,20 @@ Regular hours shown: Monday to Thursday 01:00–23:59 GMT+2; Friday closes 15 mi
 
 These are margin adjustments, not signals or proof of executable quotes. Preserve the different timezone labels. Nigeria/WAT is GMT+1, so the margin table is already in WAT; convert regular hours from GMT+2 carefully.
 
+## Read-only MT5 diagnostic
+
+A read-only MQL5 script is now in `mt5/InspectXauUsdSpecification.mq5`. It prints the exact symbol's Digits, Point, tick size, tick value, separate profit/loss tick values, contract size, calculation mode, volume limits/step, stop/freeze levels, execution/filling modes, swap properties and current Bid/Ask. It also calls `OrderCalcProfit` for hypothetical 0.01 and 1.00 lot moves of 0.01 price units in both directions. `OrderCalcProfit` calculates hypothetical P/L in account currency; the script contains no order-send, modify or close function and does not place a trade.
+
+How to run when desktop MT5 is available:
+1. Open MetaEditor from the same BtcDana MT5 terminal.
+2. Open `mt5/InspectXauUsdSpecification.mq5` from the repository and compile it.
+3. In MT5, open the exact XAUUSD symbol chart from the BtcDana account and attach/run the script on that chart.
+4. Open the **Experts** tab and copy the lines between `SILENT RAPID READ-ONLY SYMBOL DIAGNOSTIC` and `END DIAGNOSTIC` back here. Do not share account identifiers or login details.
+
+The script reads live symbol properties and uses a hypothetical calculation only. It is not a trade, and it does not prove execution costs or future fills. If the script still returns zero tick values, compare its `OrderCalcProfit` outputs and `CalculationMode` with the Rules-page values; retain the discrepancy as unresolved if they disagree. MQL5 documents tick size, tick value, separate profit/loss tick values and contract size as distinct symbol properties, and `OrderCalcProfit` as the hypothetical account-currency P/L calculator:
+- https://www.mql5.com/en/docs/constants/environment_state/marketinfoconstants
+- https://www.mql5.com/en/docs/trading/ordercalcprofit
+
 ## Cost model and unresolved details
 
 - Public Standard XAUUSD fee: $15/lot once on opening (0.01 lot = $0.15).
@@ -103,4 +117,4 @@ These are margin adjustments, not signals or proof of executable quotes. Preserv
 
 ## Next calibration milestone
 
-Resolve the MT5 Tick size/Tick value zero display against the Rules page, preferably through MT5 symbol properties/API output and a non-trading calculation. Then obtain a short BtcDana MT5 Bid/Ask tick export for spread and quote-quality calibration. Do not place a live order to test this. Until resolved, mark P/L conversions and performance estimates PROVISIONAL / NOT BROKER-VALIDATED.
+Run the read-only diagnostic from the exact BtcDana MT5 terminal and return its Experts-tab output. Then obtain a short BtcDana MT5 Bid/Ask tick export for spread and quote-quality calibration. Do not place a live order to test this. Until resolved, mark P/L conversions and performance estimates PROVISIONAL / NOT BROKER-VALIDATED.
