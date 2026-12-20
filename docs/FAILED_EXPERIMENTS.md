@@ -1,0 +1,19 @@
+# Failed and Inconclusive Experiments
+
+This file preserves negative evidence. Add new rows; do not delete failed experiments when code changes.
+
+| Experiment | Dataset / period | Outcome | Interpretation |
+|---|---|---|---|
+| V2 account configurations | Historical development | 1,152 configurations; no successful solution | No candidate established the objective |
+| V8.1 continuous simulations | Historical development | 1,008 simulations | No complete challenge pass established |
+| V9 continuous configurations | Historical development | 5,040 configurations; 14 profitable accounts; zero full passes | Positive terminal balance did not imply challenge success |
+| V12 reserve protection | Historical development | 4,536 configurations; no complete solution | Reserve rules did not solve full challenge |
+| V15.1 | 245-session development | 4,608 configurations; 47 profitable accounts; zero profitable in both independent periods | Strong period sensitivity / selection risk |
+| V16 notebook | 161 included 2024 sessions | F/G/H all ended below $10; zero $30 target days | Frozen candidates failed this historical sample |
+| V16.1 standalone | 178 included 2024 sessions | All six F/G/H × margin-mode runs ended below $10 | Expanded replay also negative; parity remains unverified |
+| EMA pullback OOS | 2026-12-08 to 14 | 164 trades, net -$68.751, PF 0.743 | Negative expectancy |
+| EMA spread/skip variants | 2026-12-08 to 14 | All tested variants negative | Entry filtering did not establish edge |
+| Tick sniper | 2026-12-01 to 02 | 3 raw entries, all losses; strict 1% risk gate rejected signals | Small-account risk budget incompatible with observed stop distances/costs |
+| Tick sniper | 2026-12-15 to 19 | 0 trades; risk rejections; Dec 19 had no ticks | No evidence of a working strategy |
+
+Negative outcomes remain part of the research record. A new version may address a diagnosed implementation flaw, but it must not erase the old run or relabel the old result.
