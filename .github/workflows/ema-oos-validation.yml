@@ -1,0 +1,124 @@
+name: EMA locked out-of-sample validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Validation first UTC date (YYYY-MM-DD); must be after 2026-12-03"
+        required: true
+        type: string
+        default: "2026-12-08"
+      end_date:
+        description: "Validation last UTC date, inclusive (YYYY-MM-DD; max 7 days)"
+        required: true
+        type: string
+        default: "2026-12-14"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate locked out-of-sample dates
+        id: dates
+        shell: bash
+        env:
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from datetime import date, timedelta
+          start = date.fromisoformat(os.environ["START_DATE"])
+          end = date.fromisoformat(os.environ["END_DATE"])
+          discovery_end = date(2026, 12, 3)
+          if start <= discovery_end:
+              raise SystemExit("Out-of-sample dates must start after 2026-12-03; discovery data must not leak into validation")
+          if end < start:
+              raise SystemExit("end_date must be on or after start_date")
+          if (end - start).days > 6:
+              raise SystemExit("Limit each free validation download to 7 calendar days")
+          print(f"start={start.isoformat()}")
+          print(f"end_exclusive={(end + timedelta(days=1)).isoformat()}")
+          PY
+          echo "start=$START_DATE" >> "$GITHUB_OUTPUT"
+          echo "end_exclusive=$(date -u -d "$END_DATE + 1 day" +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Download independent Dukascopy XAUUSD ticks
+        run: |
+          set -euo pipefail
+          npx --yes dukascopy-node@1.52.0 \
+            -i xauusd \
+            -from "${{ steps.dates.outputs.start }}" \
+            -to "${{ steps.dates.outputs.end_exclusive }}" \
+            -t tick -f csv \
+            --batch-size 3 --batch-pause 2000 --retries 3 --cache \
+            --directory ./download
+
+      - name: Normalize ticks and record frozen protocol
+        run: |
+          set -euo pipefail
+          mkdir -p ./artifact
+          raw_csv="$(find ./download -maxdepth 1 -type f -name '*.csv' | head -n 1)"
+          test -n "$raw_csv"
+          cp "$raw_csv" ./artifact/dukascopy_raw_ticks.csv
+          python examples/convert_dukascopy_ticks.py "$raw_csv" --output ./artifact/xauusd_ticks.csv
+          {
+            echo "validation_type=locked chronological out-of-sample"
+            echo "discovery_period=2026-12-01 through 2026-12-03 UTC; excluded from this validation"
+            echo "validation_start_utc=${{ steps.dates.outputs.start }}"
+            echo "validation_end_utc_inclusive=${{ inputs.end_date }}"
+            echo "instrument=XAUUSD"
+            echo "feed=Dukascopy; not BtcDana executable quotes"
+            echo "strategy=EMA20/EMA50 M1 trend pullback; ATR14 stop=1.2x; target=1.5x; max hold=10m"
+            echo "locked_candidate=first_quote_skip with max fill-time spread 0.55"
+            echo "comparators=unfiltered baseline and wait_for_spread at 0.55; no parameter selection permitted on validation data"
+            echo "lots=0.01; value_per_price_unit_per_lot=100 provisional"
+            echo "opening_fee_per_lot=15; slippage_per_side=0.02 assumed; latency_ms=250 assumed"
+            echo "research_only=true; no live orders"
+          } > ./artifact/validation_protocol.txt
+
+      - name: Install SILENT RAPID
+        run: python -m pip install .
+
+      - name: Generate frozen EMA instructions
+        run: |
+          python examples/generate_ema_pullback_signals.py ./artifact/xauusd_ticks.csv --output ./artifact/ema_pullback_signals.csv
+
+      - name: Run locked baseline and spread-policy validation
+        run: |
+          python examples/analyze_spread_filter.py ./artifact/xauusd_ticks.csv \
+            --strategy EMA=./artifact/ema_pullback_signals.csv \
+            --thresholds 0.55 \
+            --value-per-price-unit-per-lot 100 \
+            --opening-fee-per-lot 15 \
+            --slippage-per-side 0.02 \
+            --latency-ms 250 \
+            --max-entry-wait-ms 2000 \
+            --output ./artifact/oos_validation_summary.csv \
+            --trade-audit-output ./artifact/oos_trade_audit.csv
+
+      - name: Upload locked out-of-sample results
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-ema-oos-validation-${{ steps.dates.outputs.start }}-to-${{ inputs.end_date }}
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14
