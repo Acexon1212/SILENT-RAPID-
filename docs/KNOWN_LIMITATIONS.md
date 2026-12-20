@@ -1,0 +1,14 @@
+# Known Limitations
+
+1. The $30 net-every-required-day objective is an unproven and extremely demanding research hurdle, not a guaranteed or established achievable return.
+2. BTCDana margin, commission, stop-out, and slippage assumptions remain partly unverified.
+3. Dukascopy M1 is a proxy feed, not BTCDana-native executable quotes.
+4. The 2024 recovered dataset has 81 missing weekdays and 3 inactive dates; 178 included sessions are not a complete year.
+5. The original 161-session quote archive/hashes are missing. Only notebook outputs and the original date exclusions remain.
+6. The original 245-session development market/feature objects and exact data manifest are missing.
+7. The standalone 178-session replay does not match saved notebook 161-session trade counts; it is not parity-certified.
+8. M1 OHLC cannot establish tick-level ordering when both stop and target are touched; conservative stop-first is required.
+9. M1 OHLC cannot fully model queue position, spread spikes inside bars, partial fills, latency, or broker-specific stop-out sequencing.
+10. Perfect-hindsight V14.1 results are oracle upper-bound analysis only.
+11. V13.4 A–E/CONTROL labels do not yet provide enough formula detail for exact reconstruction.
+12. The current research system is not a live execution bot and must not be described as one.
