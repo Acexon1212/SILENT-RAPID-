@@ -1,0 +1,27 @@
+from silent_rapid.execution import ContractSpec, estimate_round_trip
+from silent_rapid.models import Side, Signal
+from silent_rapid.slippage import SlippageEstimator
+
+
+def test_buy_uses_ask_and_costs_round_trip():
+    slip = SlippageEstimator(fallback_per_side=0.02)
+    contract = ContractSpec(20.0, 0.01, 0.15)
+    signal = Signal(Side.BUY, expected_move_price=1.0)
+    result = estimate_round_trip(Side.BUY, 2650.10, 2650.30, signal, contract, slip)
+    assert result.entry_price == 2650.30
+    assert round(result.spread_cost_account, 5) == 0.04
+    assert round(result.slippage_cost_account, 5) == 0.008
+    assert round(result.total_cost_account, 5) == 0.198
+    assert round(result.expected_gross_account, 5) == 0.20
+    assert round(result.expected_net_account, 5) == 0.002
+
+
+def test_sell_uses_bid():
+    result = estimate_round_trip(
+        Side.SELL, 2650.10, 2650.30,
+        Signal(Side.SELL, 1.0),
+        ContractSpec(20.0, 0.01, 0.0),
+        SlippageEstimator(),
+    )
+    assert result.entry_price == 2650.10
+    assert result.exit_price_before_slippage == 2649.10
