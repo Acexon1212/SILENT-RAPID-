@@ -76,3 +76,27 @@ A separate 144-configuration sweep tested Supertrend direction flips with ATR st
 - Holdout average daily ending balance: **$8.88**; daily $50 wins: **0**; daily $0 failures: **0**.
 
 This family is also rejected. It does not justify further tuning on this already-used holdout.
+
+
+## Third screening cycle: independent Dukascopy Bid/Ask M1 sample
+
+To reduce dependence on the earlier mid-price OHLCV sample, a second public dataset was screened: Dukascopy-derived XAUUSD one-minute bid and ask OHLC files, matched by timestamp. The available sample used here covers 2026-01-01 through 2026-10-19.
+
+- Matched bars: **373,042**.
+- Chronological split: 2026-01-01 to 2026-08-01 training (204 Nigeria-time trading days); 2026-08-02 to 2026-10-19 holdout (68 days).
+- Median minute-open spread: **$0.77** in training and **$0.63** in holdout; overall 95th percentile: **$3.71**. This is a strong warning that spread conditions vary materially.
+- Entries used Ask open for BUY and Bid open for SELL; exits used Bid-side OHLC for BUY and Ask-side OHLC for SELL. A stop was assumed first if both stop and target were touched in one minute.
+- Commission assumption: $0.15 round trip per 0.01 lot; adverse slippage assumption: $0.02 per side. These are still estimates, not verified SILENT RAPID broker settings.
+- No separate fixed spread charge was added because the bid/ask sides were used directly.
+
+Three previously selected candidate configurations were replayed unchanged, then entry-spread thresholds were selected using training results only:
+
+| Candidate | No spread filter: training net | No spread filter: holdout net | Best training-selected spread cap | Filtered training net / trades | Filtered holdout net / trades |
+|---|---:|---:|---:|---:|---:|
+| RSI reversal 20/80 | -$73.15 | -$28.96 | $0.50 | +$3.38 / 9 | -$2.82 / 11 |
+| Bollinger/RSI fade | -$501.57 | -$205.11 | $0.25 | -$3.77 / 8 | +$0.74 / 9 |
+| Supertrend 10x4 | -$1,078.62 | -$391.67 | $0.25 | -$2.25 / 4 | +$0.01 / 3 |
+
+The spread-filtered positive holdout results are not promotions: each corresponding training result was negative, and the trade counts (3–11 per segment) are far too small to establish an edge. None of these candidates reached $50 on any reported holdout day. The unfiltered Bollinger and Supertrend variants also produced multiple $0 failure days.
+
+**Conclusion:** using actual bid/ask candle sides made the execution-cost problem clearer; none of the three candidates generalized across training and holdout. This dataset is still minute OHLC, not tick-by-tick quotes, and the estimated commission/slippage must be replaced with the target broker's verified specifications before any promotion.
