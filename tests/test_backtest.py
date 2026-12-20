@@ -70,9 +70,20 @@ def test_challenge_stops_after_target_and_restarts_next_wat_day():
     )
     assert result.daily[0].status == "WON"
     assert result.daily[0].ending_balance >= 50.0
-    assert result.daily[1].status == "ACTIVE"
+    assert result.daily[1].status == "UNRESOLVED"
     assert result.daily[1].ending_balance == 10.0
     assert result.skipped_signals >= 1
+
+
+def test_incomplete_day_is_reported_as_unresolved():
+    t0 = int(datetime(2027, 1, 3, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    result = run_backtest(
+        [Tick(t0, 100.0, 100.1)],
+        [],
+        PaperConfig(1.0, 0.0),
+    )
+    assert result.daily[0].status == "UNRESOLVED"
+    assert result.daily[0].ending_balance == 10.0
 
 
 def test_rejects_non_chronological_ticks():
