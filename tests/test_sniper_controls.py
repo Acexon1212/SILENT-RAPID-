@@ -84,8 +84,8 @@ def test_sniper_returns_no_signal_without_enough_closed_bars():
 
 def test_sniper_detects_closed_m5_breakout_with_m15_bull_trend():
     start = ms(2026, 12, 20, 12)
-    m15 = [Bar(start + i * 900_000, 100 + i * .02, 100.2 + i * .02,
-               99.9 + i * .02, 100.1 + i * .02) for i in range(60)]
+    m15 = [Bar(start - (119 - i) * 900_000, 100 + i * .02, 100.2 + i * .02,
+               99.9 + i * .02, 100.1 + i * .02) for i in range(120)]
     m5 = [Bar(start + i * 300_000, 100 + i * .01, 100.15 + i * .01,
               99.95 + i * .01, 100.1 + i * .01) for i in range(21)]
     last = m5[-1]
