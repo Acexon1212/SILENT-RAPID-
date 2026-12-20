@@ -1,3 +1,5 @@
+import pytest
+
 from silent_rapid.execution import ContractSpec, estimate_round_trip
 from silent_rapid.models import Side, Signal
 from silent_rapid.slippage import SlippageEstimator
@@ -30,6 +32,6 @@ def test_sell_uses_bid_and_exits_at_ask():
 
 def test_observed_adverse_slippage_is_side_aware():
     slip = SlippageEstimator()
-    assert slip.record(Side.BUY, 2000.10, 2000.14) == 0.04
-    assert slip.record(Side.SELL, 2000.10, 2000.06) == 0.04
-    assert slip.estimate_per_side() == 0.04
+    assert slip.record(Side.BUY, 2000.10, 2000.14) == pytest.approx(0.04)
+    assert slip.record(Side.SELL, 2000.10, 2000.06) == pytest.approx(0.04)
+    assert slip.estimate_per_side() == pytest.approx(0.04)
