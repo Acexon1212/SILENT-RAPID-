@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Run frozen V16 F/G/H against the verified V16.1 2024 quote artifact."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from silent_rapid.v16_data import load_v161_sessions
+from silent_rapid.v16_replay import CANDIDATES, AccountConfig, run_frozen
+
+
+def write_csv(path: Path, rows: list[dict]) -> None:
+    if not rows:
+        path.write_text("", encoding="utf-8")
+        return
+    fields = list(dict.fromkeys(key for row in rows for key in row))
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("csv_gz", type=Path)
+    parser.add_argument("--audit", type=Path)
+    parser.add_argument("--output", type=Path, default=Path("v16_2024_results"))
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+
+    config = AccountConfig()
+    sessions = load_v161_sessions(args.csv_gz, config)
+    summary_rows: list[dict] = []
+    daily_rows: list[dict] = []
+    trade_rows: list[dict] = []
+
+    for name in ("F", "G", "H"):
+        for margin_mode in ("LEVERAGE", "FIXED"):
+            result = run_frozen(
+                CANDIDATES[name], sessions,
+                margin_mode=margin_mode, config=config, detailed=True,
+            )
+            daily = result.pop("daily")
+            trades = result.pop("trade_log")
+            summary_rows.append(result)
+            daily_rows.extend({"candidate": name, "margin_mode": margin_mode, **row} for row in daily)
+            trade_rows.extend({"candidate": name, "margin_mode": margin_mode, **row} for row in trades)
+
+    write_csv(args.output / "summary.csv", summary_rows)
+    write_csv(args.output / "daily.csv", daily_rows)
+    write_csv(args.output / "trades.csv", trade_rows)
+
+    monthly: dict[tuple[str, str, str], dict] = {}
+    for row in daily_rows:
+        month = row["date"][:7]
+        key = (row["candidate"], row["margin_mode"], month)
+        item = monthly.setdefault(key, {
+            "candidate": key[0], "margin_mode": key[1], "month": month,
+            "profit": 0.0, "active_days": 0, "target_days": 0,
+            "closing_balance": row["end"],
+        })
+        item["profit"] = round(item["profit"] + row["profit"], 2)
+        item["active_days"] += int(row["traded"])
+        item["target_days"] += int(row["profit"] >= config.daily_target - 1e-9)
+        item["closing_balance"] = row["end"]
+    write_csv(args.output / "monthly.csv", list(monthly.values()))
+
+    metadata = {
+        "dataset": args.csv_gz.name,
+        "included_sessions": len(sessions),
+        "first_date": sessions[0].date if sessions else None,
+        "last_date": sessions[-1].date if sessions else None,
+        "missing_weekdays_not_synthesized": True,
+        "research_only": True,
+        "execution": "no live orders",
+        "assumptions": {
+            "starting_balance": config.start,
+            "daily_net_target": config.daily_target,
+            "units": config.units,
+            "leverage": config.leverage,
+            "entry_fee": config.entry_fee,
+            "exit_fee": config.exit_fee,
+            "entry_slippage": config.entry_slippage,
+            "exit_slippage": config.exit_slippage,
+            "round_trip_cost": config.round_trip_cost,
+            "max_entry_spread": config.max_spread,
+            "stop_out_level": config.stop_out_level,
+        },
+    }
+    if args.audit and args.audit.exists():
+        with args.audit.open(newline="", encoding="utf-8") as handle:
+            counts: dict[str, int] = defaultdict(int)
+            for row in csv.DictReader(handle):
+                counts[row["Status"]] += 1
+        metadata["source_data_audit_status_counts"] = dict(sorted(counts.items()))
+    (args.output / "metadata.json").write_text(
+        json.dumps(metadata, indent=2, allow_nan=True), encoding="utf-8"
+    )
+    print(json.dumps({"metadata": metadata, "results": summary_rows}, indent=2, allow_nan=True))
+
+
+if __name__ == "__main__":
+    main()
