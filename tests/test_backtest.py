@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from silent_rapid.backtest import (PaperConfig, TradeInstruction, build_sniper_instructions, run_backtest)
+from silent_rapid.backtest import (PaperConfig, TradeInstruction, build_sniper_instructions, run_backtest, run_sniper_backtest)
 from silent_rapid.sniper_controls import Bar
 from silent_rapid.models import Side, Tick
 
@@ -348,3 +348,27 @@ def test_daily_drawdown_lock_closes_position_and_blocks_further_entries():
     assert result.trades[0].exit_reason == "DAILY_DRAWDOWN_LOCK"
     assert result.daily[0].status == "DAILY_DRAWDOWN_LOCK"
     assert result.skipped_signals == 0
+
+
+
+def test_integrated_sniper_runner_enforces_minimum_lot_risk_budget():
+    t0 = int(datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    m15 = [
+        Bar(t0 - (119 - i) * 900_000, 100 + i * 0.1, 100.2 + i * 0.1,
+            99.8 + i * 0.1, 100 + i * 0.1)
+        for i in range(120)
+    ]
+    m5 = [
+        Bar(t0 - (20 - i) * 300_000, 100.0, 100.5, 99.5, 100.0)
+        for i in range(20)
+    ]
+    m5.append(Bar(t0, 100.2, 101.6, 100.1, 101.5))
+    ticks = [Tick(t0, 100.0, 100.1), Tick(t0 + 500, 100.0, 100.1)]
+    result = run_sniper_backtest(
+        ticks, m5, m15,
+        PaperConfig(100.0, 0.0, opening_fee_per_lot=15.0),
+        lots=0.01,
+    )
+    assert result.trades == ()
+    assert result.risk_rejected_signals == 1
+    assert result.daily[0].ending_balance == 10.0
