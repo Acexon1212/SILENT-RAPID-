@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from silent_rapid.backtest import PaperConfig, run_backtest
-from silent_rapid.replay import read_instructions, read_ticks
+from silent_rapid.replay import read_instructions, read_ticks, write_backtest_results
 
 
 def main() -> None:
@@ -20,6 +20,8 @@ def main() -> None:
     parser.add_argument("--latency-ms", type=int, default=0)
     parser.add_argument("--max-entry-wait-ms", type=int, default=2000)
     parser.add_argument("--wat-offset-minutes", type=int, default=60)
+    parser.add_argument("--trades-output", default="completed_trades.csv")
+    parser.add_argument("--daily-output", default="daily_challenge.csv")
     args = parser.parse_args()
 
     result = run_backtest(
@@ -34,14 +36,17 @@ def main() -> None:
             day_utc_offset_minutes=args.wat_offset_minutes,
         ),
     )
+    write_backtest_results(result, args.trades_output, args.daily_output)
 
     print(f"Completed paper trades: {len(result.trades)}")
     print(f"Skipped signals: {result.skipped_signals}")
     for day in result.daily:
         print(
-            f"{day.day} | {day.status:6s} | balance=${day.ending_balance:.2f} "
+            f"{day.day} | {day.status:10s} | balance=${day.ending_balance:.2f} "
             f"| closed trades={day.trades}"
         )
+    print(f"Trade fills exported: {args.trades_output}")
+    print(f"Daily outcomes exported: {args.daily_output}")
     if result.trades:
         wins = sum(trade.net_pnl > 0 for trade in result.trades)
         net = sum(trade.net_pnl for trade in result.trades)
