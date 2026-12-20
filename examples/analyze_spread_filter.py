@@ -55,36 +55,42 @@ def main() -> None:
     for name, path in strategies:
         instructions = list(read_instructions(path))
         for threshold in [None, *thresholds]:
-            result = run_backtest(
-                ticks,
-                instructions,
-                PaperConfig(
-                    value_per_price_unit_per_lot=args.value_per_price_unit_per_lot,
-                    round_trip_commission_per_lot=0.0,
-                    opening_fee_per_lot=args.opening_fee_per_lot,
-                    adverse_slippage_per_side=args.slippage_per_side,
-                    entry_latency_ms=args.latency_ms,
-                    max_entry_wait_ms=args.max_entry_wait_ms,
-                    max_entry_spread=threshold,
-                ),
-            )
-            trades = result.trades
-            rows.append({
-                "strategy": name,
-                "max_entry_spread": "NONE" if threshold is None else f"{threshold:.3f}",
-                "trades": len(trades),
-                "skipped_signals": result.skipped_signals,
-                "wins": sum(t.net_pnl > 0 for t in trades),
-                "losses": sum(t.net_pnl < 0 for t in trades),
-                "win_rate": (sum(t.net_pnl > 0 for t in trades) / len(trades)) if trades else 0.0,
-                "net_pnl": sum(t.net_pnl for t in trades),
-                "expectancy": (sum(t.net_pnl for t in trades) / len(trades)) if trades else 0.0,
-                "profit_factor": _profit_factor(trades),
-                "days_won": sum(d.status == "WON" for d in result.daily),
-                "days_failed": sum(d.status == "FAILED" for d in result.daily),
-                "days_unresolved": sum(d.status == "UNRESOLVED" for d in result.daily),
-            })
-
+            policies = [("first_quote_skip", False)] if threshold is None else [
+                ("first_quote_skip", False), ("wait_for_spread", True)
+            ]
+            for policy_name, wait_for_spread in policies:
+                result = run_backtest(
+                    ticks,
+                    instructions,
+                    PaperConfig(
+                        value_per_price_unit_per_lot=args.value_per_price_unit_per_lot,
+                        round_trip_commission_per_lot=0.0,
+                        opening_fee_per_lot=args.opening_fee_per_lot,
+                        adverse_slippage_per_side=args.slippage_per_side,
+                        entry_latency_ms=args.latency_ms,
+                        max_entry_wait_ms=args.max_entry_wait_ms,
+                        max_entry_spread=threshold,
+                        wait_for_entry_spread=wait_for_spread,
+                    ),
+                )
+                trades = result.trades
+                rows.append({
+                    "strategy": name,
+                    "entry_policy": policy_name,
+                    "max_entry_spread": "NONE" if threshold is None else f"{threshold:.3f}",
+                    "trades": len(trades),
+                    "skipped_signals": result.skipped_signals,
+                    "wins": sum(t.net_pnl > 0 for t in trades),
+                    "losses": sum(t.net_pnl < 0 for t in trades),
+                    "win_rate": (sum(t.net_pnl > 0 for t in trades) / len(trades)) if trades else 0.0,
+                    "net_pnl": sum(t.net_pnl for t in trades),
+                    "expectancy": (sum(t.net_pnl for t in trades) / len(trades)) if trades else 0.0,
+                    "profit_factor": _profit_factor(trades),
+                    "days_won": sum(d.status == "WON" for d in result.daily),
+                    "days_failed": sum(d.status == "FAILED" for d in result.daily),
+                    "days_unresolved": sum(d.status == "UNRESOLVED" for d in result.daily),
+                })
+    
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     fields = list(rows[0]) if rows else []
@@ -97,7 +103,8 @@ def main() -> None:
     for row in rows:
         pf = row["profit_factor"]
         print(
-            f'{row["strategy"]:20s} spread={row["max_entry_spread"]:>5s} '
+            f'{row["strategy"]:20s} policy={row["entry_policy"]:16s} '
+            f'spread={row["max_entry_spread"]:>5s} '
             f'n={row["trades"]:3d} win={row["win_rate"]:.1%} '
             f'net={row["net_pnl"]:.2f} PF={pf:.3f} '
             f'W/F/U={row["days_won"]}/{row["days_failed"]}/{row["days_unresolved"]}'
