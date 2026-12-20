@@ -74,6 +74,22 @@ python examples/run_tick_backtest.py ticks.csv signals.csv \\
 
 The example numbers above are placeholders, not verified broker specifications. Do not interpret an empty or synthetic signal file as a strategy result.
 
+The runner exports actual completed fills and daily challenge outcomes. A day is recorded as `WON` at $50 or above, `FAILED` at $0, and `UNRESOLVED` if the available day ends between those boundaries. It does not silently count an unfinished day as a win or failure.
+
+## Regime-conditioned strategy research
+
+After replay, attribute completed trades to the market conditions at their entry time and compare strategy results:
+
+```bash
+python examples/analyze_regimes.py ticks.csv completed_trades.csv \
+  --output regime_report.csv \
+  --min-observations 100
+```
+
+The report separates strategy totals from spread, volatility, tick-activity and WAT-session groups. Strategy totals include all completed trades; regime attribution excludes trades without a ready prior snapshot. Thresholds use only observations before each tick. See [docs/REGIME_EXPERIMENT.md](docs/REGIME_EXPERIMENT.md) for definitions and validation safeguards.
+
+No real broker tick dataset and matching strategy-instruction dataset are currently committed, so the repository does not yet contain a verified profitability result.
+
 ## Next validation milestone
 
 Collect broker-specific XAUUSD ticks in MT5, verify contract settings, replay the ticks chronologically, calibrate spread/slippage on training data only, and validate the frozen configuration on a later unseen period. Only after this should strategy entry logic be integrated and compared against the $10-to-$50 daily challenge.
