@@ -90,7 +90,7 @@ def test_challenge_stops_after_target_and_restarts_next_wat_day():
         ticks, signals,
         PaperConfig(10.0, 0.0, starting_balance=10.0, target_balance=50.0),
     )
-    assert result.daily[0].status == "WON"
+    assert result.daily[0].status == "WON_EQUITY_LOCK"
     assert result.daily[0].ending_balance >= 50.0
     assert result.daily[1].status == "UNRESOLVED"
     assert result.daily[1].ending_balance == 10.0
