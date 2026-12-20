@@ -86,10 +86,42 @@ jobs:
             echo "volume_note=Dukascopy ask/bid available size is not traded volume; canonical volume set to zero"
           } > ./artifact/source_metadata.txt
 
-      - name: Upload research dataset
+      - name: Install SILENT RAPID
+        run: python -m pip install .
+
+      - name: Generate offline EMA pullback instructions
+        run: |
+          python examples/generate_ema_pullback_signals.py ./artifact/xauusd_ticks.csv \\
+            --output ./artifact/ema_pullback_signals.csv
+
+      - name: Run execution-aware daily challenge replay
+        run: |
+          python examples/run_tick_backtest.py \\
+            ./artifact/xauusd_ticks.csv \\
+            ./artifact/ema_pullback_signals.csv \\
+            --value-per-price-unit-per-lot 100 \\
+            --commission-per-lot 0 \\
+            --opening-fee-per-lot 15 \\
+            --slippage-per-side 0.02 \\
+            --latency-ms 250 \\
+            --max-entry-wait-ms 2000 \\
+            --trades-output ./artifact/completed_trades.csv \\
+            --daily-output ./artifact/daily_challenge.csv
+          {
+            echo "strategy=EMA20/EMA50 M1 trend pullback; ATR14 stop=1.2x; target=1.5x; max hold=10m"
+            echo "lots=0.01"
+            echo "latency_ms=250 (assumed, not measured)"
+            echo "adverse_slippage_per_side_price_units=0.02 (assumed, not measured)"
+            echo "value_per_price_unit_per_lot=100 (provisional broker-rules assumption; MT5 tick spec discrepancy unresolved)"
+            echo "opening_fee_per_lot=15; charged once on entry; 0.01 lot fee=$0.15"
+            echo "feed=Dukascopy; not BtcDana executable quotes"
+            echo "research_only=true; no orders sent"
+          } > ./artifact/replay_assumptions.txt
+
+      - name: Upload research dataset and replay outputs
         uses: actions/upload-artifact@v4
         with:
-          name: silent-rapid-xauusd-ticks-${{ steps.dates.outputs.start }}-to-${{ inputs.end_date }}
+          name: silent-rapid-xauusd-replay-${{ steps.dates.outputs.start }}-to-${{ inputs.end_date }}
           path: artifact/
           if-no-files-found: error
           retention-days: 7
