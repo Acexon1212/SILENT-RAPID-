@@ -115,3 +115,29 @@ def test_rejects_non_chronological_ticks():
             [],
             PaperConfig(1.0, 0.0),
         )
+
+
+def test_max_entry_spread_filter_skips_wide_quote_without_opening_position():
+    t0 = 1_800_000_000_000
+    ticks = [
+        Tick(t0, 100.0, 100.1),
+        Tick(t0 + 100, 100.0, 100.8),  # spread 0.80: reject
+        Tick(t0 + 200, 100.0, 100.2),  # spread 0.20: next signal can enter
+        Tick(t0 + 300, 100.7, 100.8),
+    ]
+    signals = [
+        TradeInstruction(t0, Side.BUY, 0.3, 0.5, 1.0),
+        TradeInstruction(t0 + 150, Side.BUY, 0.3, 0.5, 1.0),
+    ]
+    result = run_backtest(
+        ticks, signals, PaperConfig(1.0, 0.0, max_entry_spread=0.5)
+    )
+    assert len(result.trades) == 1
+    assert result.trades[0].signal_time_msc == t0 + 150
+    assert result.trades[0].entry_fill == pytest.approx(100.2)
+    assert result.skipped_signals == 1
+
+
+def test_max_entry_spread_must_be_positive():
+    with pytest.raises(ValueError, match="max_entry_spread"):
+        run_backtest([], [], PaperConfig(1.0, 0.0, max_entry_spread=0.0))
