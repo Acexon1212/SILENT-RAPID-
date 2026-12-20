@@ -56,8 +56,8 @@ def test_challenge_stops_after_target_and_restarts_next_wat_day():
         Tick(day1 + 100, 100.0, 100.1),
         Tick(day1 + 200, 106.0, 106.1),
         Tick(day1 + 300, 106.0, 106.1),
-        Tick(day2, 100.0, 100.1),
-        Tick(day2 + 100, 100.0, 100.1),
+        Tick(day2, 100.0, 100.0),
+        Tick(day2 + 100, 100.0, 100.0),
     ]
     signals = [
         TradeInstruction(day1, Side.BUY, 1.0, 5.0, 1.0),
