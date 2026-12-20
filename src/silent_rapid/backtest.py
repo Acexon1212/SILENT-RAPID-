@@ -471,3 +471,153 @@ def run_sniper_backtest(
         max_daily_drawdown_fraction=0.02,
     )
     return run_backtest(ticks, instructions, strict_config)
+
+
+def _ema(values: Sequence[float], period: int) -> list[float]:
+    """Causal EMA seeded with the first value; output aligns with input."""
+    if period < 1:
+        raise ValueError("EMA period must be positive")
+    if not values:
+        return []
+    alpha = 2.0 / (period + 1)
+    result = [float(values[0])]
+    for value in values[1:]:
+        result.append(alpha * float(value) + (1 - alpha) * result[-1])
+    return result
+
+
+def _atr_values(bars: Sequence[Bar], period: int = 14) -> list[float]:
+    """Causal simple-average true range, aligned with bars."""
+    if period < 1:
+        raise ValueError("ATR period must be positive")
+    ranges: list[float] = []
+    previous_close: float | None = None
+    for bar in bars:
+        tr = bar.high - bar.low
+        if previous_close is not None:
+            tr = max(tr, abs(bar.high - previous_close), abs(bar.low - previous_close))
+        ranges.append(tr)
+        previous_close = bar.close
+    result: list[float] = []
+    for index in range(len(ranges)):
+        window = ranges[max(0, index - period + 1):index + 1]
+        result.append(sum(window) / len(window))
+    return result
+
+
+def build_pullback_reclaim_instructions(
+    m5_closed: Sequence[Bar],
+    m15_closed: Sequence[Bar],
+    *,
+    lots: float = 0.01,
+    max_hold_ms: int = 45 * 60 * 1000,
+    pullback_lookback: int = 3,
+    swing_lookback: int = 5,
+) -> tuple[TradeInstruction, ...]:
+    """Build causal EMA pullback/reclaim instructions from closed candles.
+
+    Both M15 and M5 must align on EMA20/EMA50. The previous one-to-three
+    completed M5 candles must have touched the EMA20 area; the latest closed
+    candle must cross back through EMA20 with body >= 0.2 ATR. Stop is beyond
+    the preceding five-bar swing by 0.1 ATR; target is 1.5R. No future bars
+    or incomplete candles are read.
+    """
+    if lots <= 0 or max_hold_ms <= 0:
+        raise ValueError("lots and max_hold_ms must be positive")
+    if pullback_lookback < 1 or swing_lookback < 2:
+        raise ValueError("lookbacks must be positive (swing >= 2)")
+    m5, m15 = tuple(m5_closed), tuple(m15_closed)
+    if any(a.time_msc >= b.time_msc for a, b in zip(m5, m5[1:])):
+        raise ValueError("M5 bars must be strictly chronological")
+    if any(a.time_msc >= b.time_msc for a, b in zip(m15, m15[1:])):
+        raise ValueError("M15 bars must be strictly chronological")
+
+    m5_closes = [bar.close for bar in m5]
+    m15_closes = [bar.close for bar in m15]
+    m5_e20, m5_e50 = _ema(m5_closes, 20), _ema(m5_closes, 50)
+    m15_e20, m15_e50 = _ema(m15_closes, 20), _ema(m15_closes, 50)
+    atr = _atr_values(m5, 14)
+    instructions: list[TradeInstruction] = []
+    m15_end = 0
+    last_signal_time = -1
+
+    for i, bar in enumerate(m5):
+        while m15_end < len(m15) and m15[m15_end].time_msc <= bar.time_msc:
+            m15_end += 1
+        # Require a substantial EMA50 warmup on both timeframes.
+        if i < 59 or m15_end < 120 or i < swing_lookback + 1:
+            continue
+        j = m15_end - 1
+        a = atr[i]
+        if a <= 0 or bar.time_msc == last_signal_time:
+            continue
+        body = abs(bar.close - bar.open)
+        if body < 0.2 * a:
+            continue
+        prior = m5[max(0, i - pullback_lookback):i]
+        if len(prior) < pullback_lookback:
+            continue
+        # Require a genuine reclaim on this candle, not repeated continuation.
+        buy_context = m15_e20[j] > m15_e50[j] and m5_e20[i] > m5_e50[i]
+        sell_context = m15_e20[j] < m15_e50[j] and m5_e20[i] < m5_e50[i]
+        buy_touch = any(p.low <= m5_e20[k] for k, p in
+                        zip(range(i - len(prior), i), prior))
+        sell_touch = any(p.high >= m5_e20[k] for k, p in
+                         zip(range(i - len(prior), i), prior))
+        buy_reclaim = bar.close > m5_e20[i] and m5[i - 1].close <= m5_e20[i - 1]
+        sell_reclaim = bar.close < m5_e20[i] and m5[i - 1].close >= m5_e20[i - 1]
+        side: Side | None = None
+        if buy_context and buy_touch and buy_reclaim and bar.close > bar.open:
+            side = Side.BUY
+        elif sell_context and sell_touch and sell_reclaim and bar.close < bar.open:
+            side = Side.SELL
+        if side is None:
+            continue
+
+        swing = m5[i - swing_lookback:i]
+        if side is Side.BUY:
+            stop_price = min(item.low for item in swing) - 0.1 * a
+            stop_distance = bar.close - stop_price
+        else:
+            stop_price = max(item.high for item in swing) + 0.1 * a
+            stop_distance = stop_price - bar.close
+        if stop_distance <= 0:
+            continue
+        instructions.append(TradeInstruction(
+            signal_time_msc=bar.time_msc,
+            side=side,
+            stop_distance=stop_distance,
+            target_distance=1.5 * stop_distance,
+            lots=lots,
+            max_hold_ms=max_hold_ms,
+            strategy="M15_M5_PULLBACK_RECLAIM",
+        ))
+        last_signal_time = bar.time_msc
+    return tuple(instructions)
+
+
+def run_pullback_reclaim_backtest(
+    ticks: Iterable[Tick],
+    m5_closed: Sequence[Bar],
+    m15_closed: Sequence[Bar],
+    config: PaperConfig,
+    *,
+    lots: float = 0.01,
+    max_hold_ms: int = 45 * 60 * 1000,
+    pullback_lookback: int = 3,
+    swing_lookback: int = 5,
+) -> BacktestResult:
+    """Replay pullback/reclaim signals under the same non-bypassable controls."""
+    instructions = build_pullback_reclaim_instructions(
+        m5_closed, m15_closed, lots=lots, max_hold_ms=max_hold_ms,
+        pullback_lookback=pullback_lookback, swing_lookback=swing_lookback,
+    )
+    strict_config = replace(
+        config, day_utc_offset_minutes=60, starting_balance=10.0,
+        target_balance=50.0, failure_balance=0.0,
+        session_start_hour_wat=13, session_end_hour_wat=17,
+        max_trades_per_day=3, break_even_trigger_account=1.25,
+        equity_profit_lock=True, max_risk_per_trade_fraction=0.01,
+        max_daily_drawdown_fraction=0.02,
+    )
+    return run_backtest(ticks, instructions, strict_config)
