@@ -29,6 +29,27 @@ def test_buy_trade_uses_ask_entry_and_bid_exit_with_costs():
     assert trade.net_pnl == pytest.approx(0.54)
 
 
+def test_btcDana_standard_opening_fee_is_charged_once_per_lot():
+    t0 = 1_800_000_000_000
+    ticks = [
+        Tick(t0, 100.00, 100.10),
+        Tick(t0 + 100, 100.02, 100.12),
+        Tick(t0 + 200, 100.70, 100.80),
+    ]
+    result = run_backtest(
+        ticks,
+        [TradeInstruction(t0, Side.BUY, 0.30, 0.50, 0.01)],
+        PaperConfig(
+            value_per_price_unit_per_lot=100.0,
+            round_trip_commission_per_lot=0.0,
+            opening_fee_per_lot=15.0,
+        ),
+    )
+    trade = result.trades[0]
+    assert trade.commission == pytest.approx(0.15)
+    assert trade.net_pnl == pytest.approx(0.41)
+
+
 def test_sell_trade_uses_bid_entry_and_ask_exit():
     t0 = 1_800_000_000_000
     ticks = [
