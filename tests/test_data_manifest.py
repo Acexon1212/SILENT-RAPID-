@@ -1,9 +1,11 @@
 import csv
 import gzip
-import json
+import sys
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from scripts.build_data_manifest import build_manifest
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from build_data_manifest import build_manifest
 
 
 def test_manifest_hashes_dataset_and_each_session(tmp_path):
