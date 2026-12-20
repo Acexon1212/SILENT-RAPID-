@@ -1,4 +1,4 @@
-"""Chronological CSV tick and signal replay utilities."""
+"""Chronological CSV tick, signal and result export utilities."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import csv
 from collections.abc import Iterator
 from pathlib import Path
 
-from .backtest import TradeInstruction
+from .backtest import BacktestResult, TradeInstruction
 from .models import Side, Tick
 
 
@@ -55,6 +55,34 @@ def read_instructions(path: str | Path) -> Iterator[TradeInstruction]:
             )
             instruction.validate()
             if instruction.signal_time_msc < previous_time:
-                raise ValueError("Signal rows are not chronological")
+                raise ValueError("CSV signals are not in chronological order")
             previous_time = instruction.signal_time_msc
             yield instruction
+
+
+def write_backtest_results(
+    result: BacktestResult,
+    trades_path: str | Path,
+    daily_path: str | Path,
+) -> None:
+    """Export actual replay fills and daily challenge outcomes as CSV files."""
+    with Path(trades_path).open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow([
+            "signal_time_msc", "entry_time_msc", "exit_time_msc", "side",
+            "entry_fill", "exit_fill", "lots", "gross_pnl", "commission",
+            "net_pnl", "exit_reason", "strategy", "challenge_day", "balance_after",
+        ])
+        for trade in result.trades:
+            writer.writerow([
+                trade.signal_time_msc, trade.entry_time_msc, trade.exit_time_msc,
+                trade.side.value, trade.entry_fill, trade.exit_fill, trade.lots,
+                trade.gross_pnl, trade.commission, trade.net_pnl, trade.exit_reason,
+                trade.strategy, trade.challenge_day, trade.balance_after,
+            ])
+
+    with Path(daily_path).open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["day", "status", "ending_balance", "trades"])
+        for day in result.daily:
+            writer.writerow([day.day, day.status, day.ending_balance, day.trades])
