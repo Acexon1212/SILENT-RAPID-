@@ -31,34 +31,35 @@ def estimate_round_trip(
     contract: ContractSpec,
     slippage: SlippageEstimator,
 ) -> ExecutionEstimate:
-    """Estimate a conservative round trip from current quote and prior slippage.
+    """Estimate a round trip using expected favourable MID-price movement.
 
-    Spread is charged once for a round trip (entry on one side, exit on the
-    opposite side). Slippage is charged on both entry and exit.
+    Entry is executable at Ask for BUY and Bid for SELL. Exit is estimated
+    from the opposite executable side. Current spread is used as a proxy for
+    exit spread; later versions should model a spread distribution at exit.
+    Slippage is charged on both entry and exit.
     """
     contract.validate()
     signal.validate()
     if ask < bid or bid <= 0:
         raise ValueError("Invalid bid/ask quote")
     value = contract.value_per_price_unit_per_lot * contract.lots
-    half_spread = (ask - bid) / 2.0
+    spread = ask - bid
     slip_side = slippage.estimate_per_side()
+
     if side is Side.BUY:
         entry = ask
-        exit_before_slippage = entry + signal.expected_move_price
+        exit_before_slippage = entry + signal.expected_move_price - spread
     else:
         entry = bid
-        exit_before_slippage = entry - signal.expected_move_price
-    spread_cost = (ask - bid) * value
+        exit_before_slippage = entry - signal.expected_move_price + spread
+
+    spread_cost = spread * value
     slippage_cost = 2.0 * slip_side * value
     commission = contract.round_trip_commission_account
     total_cost = spread_cost + slippage_cost + commission
     gross = signal.expected_move_price * value
     net = gross - total_cost
     reward_to_cost = gross / total_cost if total_cost > 0 else float("inf")
-    # half_spread is retained explicitly in the calculations above as a
-    # reminder that entry/exit executable sides differ by one full spread.
-    _ = half_spread
     return ExecutionEstimate(
         entry_price=entry,
         exit_price_before_slippage=exit_before_slippage,
