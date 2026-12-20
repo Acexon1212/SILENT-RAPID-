@@ -37,3 +37,9 @@ Unit tests cover lock timing/latching/reset, WAT session boundaries, fee-reserve
 never-loosen trailing behavior, daily entry cap, and a causal closed-candle breakout example.
 These tests validate code behavior, not profitability. A fresh chronological out-of-sample
 tick replay with BtcDana-calibrated costs is still required.
+
+
+## Tick-replay integration
+The event-driven replay now evaluates mark-to-market equity on every received tick while a position is open. At or above the daily target it closes the simulated position using the executable-side quote plus adverse slippage, books all configured fees, latches the day, and rejects subsequent entries. The result status is `WON_EQUITY_LOCK`; ending realized balance is reported separately because a real close can slip below the trigger equity.
+
+The replay also supports a configured WAT session, a daily maximum entry count, and the break-even/trailing stop. The `run_tick_backtest.py` CLI now defaults to 13:00–17:00 WAT, at most three entries, and a $1.25 account-currency protection trigger. These controls are replay controls only. The strategy signal generator separately rejects M5 signals outside the WAT window.
