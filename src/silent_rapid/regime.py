@@ -220,13 +220,15 @@ def summarize_trades_by_regime(
     unclassified = 0
 
     for trade in trades:
+        pnl = float(trade.net_pnl)
+        strategy = str(getattr(trade, "strategy", "unknown") or "unknown")
+        # Strategy totals include every completed trade, even when regime
+        # attribution is unavailable during warm-up or outside tick coverage.
+        grouped.setdefault(("strategy", strategy), []).append(pnl)
         index = bisect_right(times, trade.entry_time_msc) - 1
         if index < 0 or not ordered[index].ready:
             unclassified += 1
             continue
-        pnl = float(trade.net_pnl)
-        strategy = str(getattr(trade, "strategy", "unknown") or "unknown")
-        grouped.setdefault(("strategy", strategy), []).append(pnl)
         regime = ordered[index]
         for dimension in dimensions:
             bucket = getattr(regime, dimension)
