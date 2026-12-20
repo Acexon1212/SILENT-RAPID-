@@ -426,6 +426,10 @@ def run_sniper_backtest(
     )
     strict_config = replace(
         config,
+        day_utc_offset_minutes=60,
+        starting_balance=10.0,
+        target_balance=50.0,
+        failure_balance=0.0,
         session_start_hour_wat=13,
         session_end_hour_wat=17,
         max_trades_per_day=3,
