@@ -148,7 +148,7 @@ python examples/run_sniper_backtest.py broker_ticks.csv m5_closed.csv m15_closed
   --lots 0.01
 ```
 
-OHLC files require `time_msc,open,high,low,close`; `time_msc` must represent the candle **close** time in Unix milliseconds. The integrated runner enforces 13:00–17:00 WAT, a maximum of three entries per WAT day, a $1.25 net break-even trigger and the daily equity lock. It still needs broker-matched tick data and an unseen out-of-sample period. No real broker tick dataset is currently committed, so the repository does not yet contain a verified profitability result.
+OHLC files require `time_msc,open,high,low,close`; `time_msc` must represent the candle **close** time in Unix milliseconds. The integrated runner enforces 13:00–17:00 WAT, a maximum of three entries per WAT day, a 1% maximum estimated risk per trade, a 2% daily equity drawdown lock, a $1.25 net break-even trigger and the $50 daily equity profit lock. Risk is estimated from stop distance, configured adverse slippage, and fees. If the broker's minimum lot exceeds the risk budget, the signal is rejected; the engine does not reduce the stop or force a trade. It still needs broker-matched tick data and an unseen out-of-sample period. No real broker tick dataset is currently committed, so the repository does not yet contain a verified profitability result.
 
 ## Next validation milestone
 
