@@ -1,0 +1,58 @@
+# SILENT RAPID
+
+**Research-only XAUUSD rapid-scalping system. No live order execution.**
+
+This repository starts the real SILENT RAPID codebase. The first milestone is execution-aware market research: the system must understand executable Bid/Ask prices, changing spread, tick velocity, quote freshness, slippage, entry timing, and whether expected movement can pay all estimated trading costs.
+
+## Safety and current status
+
+- Research and paper simulation only. No order-send function is included.
+- The MT5 Expert Advisor in `mt5/SilentRapidTickCollector.mq5` only records quotes; it never trades.
+- Do not use assumed contract specifications for live decisions. Confirm symbol contract size, tick value, volume step/minimum, commission, and execution rules with the broker.
+- The $10 start / $50 daily target / $0 failure challenge is an experimental objective, not a promise or forecast. The code does not assume that target is achievable.
+- Candle OHLCV data cannot reconstruct true historical Bid/Ask ticks or actual slippage. Use broker-exported ticks for meaningful execution validation.
+
+## Repository layout
+
+```
+mt5/                  MT5 quote collector (no trading)
+src/silent_rapid/     Tick, microstructure, execution and gate logic
+tests/                Unit tests
+examples/             CSV replay example
+```
+
+## Quick start
+
+Python 3.11+:
+
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python examples/replay_ticks.py examples/sample_ticks.csv
+```
+
+## Tick CSV format
+
+Required columns: `time_msc,bid,ask`. Optional columns: `last,volume,flags`.
+
+Use timestamps in Unix milliseconds. Prices must be positive and Ask must be greater than or equal to Bid. The collector writes a header and appends ticks to a CSV file in the MT5 common files folder.
+
+## What the engine measures
+
+1. **Bid/Ask:** BUY is evaluated from Ask and SELL from Bid; mid-price is used only for movement measurements.
+2. **Spread:** current spread, rolling median and 95th percentile; sudden spread expansion can block entry.
+3. **Tick velocity:** mid-price change per second over configured time windows; velocity is descriptive, not a standalone trade signal.
+4. **Quote freshness:** stale, invalid or crossed quotes are rejected.
+5. **Slippage:** adverse fill-price difference is recorded in price units and estimated from observed fills.
+6. **Cost coverage:** expected gross movement is compared with spread, estimated round-trip slippage and commission before a signal can pass.
+
+## Important implementation boundary
+
+The gate accepts a strategy's expected favourable movement as an input. It does not invent a price forecast. A strategy must produce that estimate using information available at the signal timestamp; otherwise the cost-coverage result is not meaningful.
+
+## Next validation milestone
+
+Collect broker-specific XAUUSD ticks in MT5, verify contract settings, replay the ticks chronologically, calibrate spread/slippage on training data only, and validate the frozen configuration on a later unseen period. Only after this should strategy entry logic be integrated and compared against the $10-to-$50 daily challenge.
