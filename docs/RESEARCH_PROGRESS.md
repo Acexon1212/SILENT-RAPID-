@@ -1,0 +1,36 @@
+# SILENT RAPID — Research Progress
+
+**Last reviewed:** 2026-12-21  
+**Current gate:** historical replay parity and data provenance.
+
+## Confirmed repository state
+
+- Latest CI run: 50696031544 — success; tests, compile, and Ruff completed.
+- V16.1 recovery artifact: run 50680461452, artifact 17394060657.
+- Recovery artifact SHA-256: `1425ab800a33f35bf0ff122cfa642be10e9189d4abe9b39d22cc8afbbf50e44d`.
+- Included 2024 sessions: 178; M1 rows: 202,920; 1,140 rows/session.
+- Coverage denominator: 262 weekdays; 81 missing downloads; 3 inactive.
+- V16 replay artifact: run 50695914298, artifact 17394317289.
+- Replay artifact SHA-256: `79b305a039faeb5d50df140d40e35aeb606b162e355988c13165073c5b6f5872`.
+
+## Important validation status
+
+The 178-session replay exists and must be preserved, but it is not exact notebook parity. The saved notebook V16 baseline on 161 dates reports F: 3 trades/final $4.45; G: 44 trades/final $3.88/peak $59.35; H: 2 trades/final $2.30. The current standalone 178-session run produced different trade counts and balances. This is a parity warning, not evidence that the extra 17 sessions explain the differences.
+
+The notebook contains the original 161-date exclusion list and a V16 schedule-reconstruction assertion against 245 prior sessions. However, the original 161-session quote archive and the original 245-session market/feature objects are not currently preserved as repository files or recoverable GitHub Actions artifacts. A date-subset replay using newly recovered quotes can test engine behavior, but cannot establish original quote-hash parity.
+
+## Current result classification
+
+- V14.1 oracle: perfect hindsight; not predictive.
+- V15.1 candidates and V15.2 F/G/H: historically selected development candidates.
+- 2024 V16: examined historical validation year, incomplete coverage; not untouched.
+- 178-session standalone replay: independent implementation output; parity unverified.
+- Forward demo: not established.
+
+## Next actions
+
+1. Add immutable manifest/checksum record for the recovered dataset and replay artifact.
+2. Re-run the original 161-date calendar subset using the current quotes and compare every metric/trade to notebook outputs; record quote-level parity as unavailable.
+3. Audit the standalone execution engine against notebook `execute81` and `run151`, correcting discrepancies before accepting replay metrics.
+4. Recover the 245-session original schedule inputs; if unavailable, freeze an independent new reference and label it accordingly.
+5. Only then reconstruct A–E/CONTROL and launch broader experiments.
