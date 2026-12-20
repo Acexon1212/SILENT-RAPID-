@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from .backtest import TradeInstruction
-from .ema_pullback import MinuteBar, _atr, aggregate_m1_midpoint
+from .ema_pullback import _atr, aggregate_m1_midpoint
 from .models import Side, Tick
 
 
