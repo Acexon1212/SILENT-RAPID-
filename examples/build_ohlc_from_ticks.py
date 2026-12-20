@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-from pathlib import Path
 
 
 def write_bars(tick_csv: str, output_csv: str, interval_ms: int, price_field: str) -> int:
