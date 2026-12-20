@@ -113,16 +113,16 @@ jobs:
 
       - name: Run causal spread-filter sensitivity experiment
         run: |
-          python examples/analyze_spread_filter.py ./artifact/xauusd_ticks.csv \\
-            --strategy EMA=./artifact/ema_pullback_signals.csv \\
-            --strategy SupportResistance=./artifact/support_resistance_signals.csv \\
-            --strategy VolatilityBreakout=./artifact/volatility_breakout_signals.csv \\
-            --thresholds 0.45,0.50,0.55,0.60 \\
-            --value-per-price-unit-per-lot 100 \\
-            --opening-fee-per-lot 15 \\
-            --slippage-per-side 0.02 \\
-            --latency-ms 250 \\
-            --max-entry-wait-ms 2000 \\
+          python examples/analyze_spread_filter.py ./artifact/xauusd_ticks.csv \
+            --strategy EMA=./artifact/ema_pullback_signals.csv \
+            --strategy SupportResistance=./artifact/support_resistance_signals.csv \
+            --strategy VolatilityBreakout=./artifact/volatility_breakout_signals.csv \
+            --thresholds 0.45,0.50,0.55,0.60 \
+            --value-per-price-unit-per-lot 100 \
+            --opening-fee-per-lot 15 \
+            --slippage-per-side 0.02 \
+            --latency-ms 250 \
+            --max-entry-wait-ms 2000 \
             --output ./artifact/spread_filter_experiment.csv
 
       - name: Record shared replay assumptions
