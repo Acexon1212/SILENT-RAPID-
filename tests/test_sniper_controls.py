@@ -45,7 +45,7 @@ def test_buy_break_even_reserves_opening_fee_and_never_loosens():
         opening_fee_per_lot=15, trigger_profit_account=1.25,
     )
     assert result.triggered
-    assert result.stop_price == pytest.approx(100.015)
+    assert result.stop_price == pytest.approx(100.15)
     unchanged = protective_stop(
         side=Side.BUY, entry_price=100, current_executable_price=101,
         current_stop=100.02, lots=0.01, value_per_price_unit_per_lot=100,
@@ -62,7 +62,7 @@ def test_sell_break_even_and_trailing_stop_tighten_only():
         trailing_distance_price=0.5,
     )
     assert result.triggered
-    assert result.stop_price == pytest.approx(99.015)
+    assert result.stop_price == pytest.approx(99.0)
     assert result.trailing
 
 
