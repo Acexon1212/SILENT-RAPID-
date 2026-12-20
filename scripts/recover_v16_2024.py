@@ -183,6 +183,7 @@ def main() -> int:
     parser.add_argument("--attempts", type=int, default=5)
     parser.add_argument("--cache", default="artifacts/bi5_cache")
     parser.add_argument("--output", default="artifacts/v161")
+    parser.add_argument("--only-dates-json", type=Path, help="Optional JSON manifest with a dates array to limit recovery to specific dates")
     args = parser.parse_args()
     if args.year < 2003 or args.workers < 1 or args.workers > 4:
         parser.error("year must be >=2003 and workers must be 1..4")
@@ -197,6 +198,17 @@ def main() -> int:
         if (dt.date(args.year, 1, 1) + dt.timedelta(days=i)).weekday() < 5
     ]
     # Keep all weekdays, including inactive holidays, to match V16's 262-day denominator.
+    if args.only_dates_json:
+        import json
+        requested = json.loads(args.only_dates_json.read_text(encoding="utf-8"))
+        raw_dates = requested.get("missing_original_included_dates", requested.get("dates", []))
+        selected = [dt.date.fromisoformat(value) for value in raw_dates]
+        if not selected or any(day not in weekdays for day in selected):
+            parser.error("only-dates manifest must contain valid weekdays within the requested year")
+        weekdays = sorted(set(selected))
+        expected = requested.get("expected_dates")
+        if expected is not None and len(weekdays) != int(expected):
+            parser.error(f"manifest expected {expected} dates, found {len(weekdays)}")
 
     jobs = [(day, side) for day in weekdays for side in SIDES]
     statuses: list[tuple[str, str, str]] = []
