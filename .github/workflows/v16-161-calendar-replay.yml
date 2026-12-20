@@ -1,0 +1,51 @@
+name: V16 original 161-session calendar reconstruction
+
+on:
+  push:
+    paths:
+      - ".github/workflows/v16-161-calendar-replay.yml"
+      - "data/manifests/v16_2024_legacy_161_calendar.json"
+      - "scripts/run_v16_2024.py"
+      - "src/silent_rapid/v16_data.py"
+      - "src/silent_rapid/v16_replay.py"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  replay-legacy-calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download recovered 2024 quote artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50680461452 \
+            --repo Acexon1212/SILENT-RAPID- \
+            --name silent-rapid-v161-xauusd-2024 \
+            --dir artifact
+          test -s artifact/xauusd_2024_m1_bid_ask_included.csv.gz
+      - name: Install local package
+        run: python -m pip install .
+      - name: Replay reconstructed 161-session calendar
+        run: |
+          python scripts/run_v16_2024.py \
+            artifact/xauusd_2024_m1_bid_ask_included.csv.gz \
+            --exclude-dates-json data/manifests/v16_2024_legacy_161_calendar.json \
+            --output v16_legacy_161_results
+      - name: Upload legacy-calendar replay
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-v16-legacy-161-calendar-replay
+          path: v16_legacy_161_results/
+          if-no-files-found: error
+          retention-days: 30
