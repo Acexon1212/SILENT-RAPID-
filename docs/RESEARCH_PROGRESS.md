@@ -34,3 +34,12 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 3. Audit the standalone execution engine against notebook `execute81` and `run151`, correcting discrepancies before accepting replay metrics.
 4. Recover the 245-session original schedule inputs; if unavailable, freeze an independent new reference and label it accordingly.
 5. Only then reconstruct A–E/CONTROL and launch broader experiments.
+
+
+## 2026-12-21 — original 161-date calendar recovery
+
+- Reconstructed the original 161 included dates from the V16 notebook's saved exclusion list.
+- Compared that calendar with the current 178-session V16.1 archive: only 113 dates overlap; 48 original included dates are missing from the newer archive; 65 dates in the newer archive were not included in the original calendar.
+- The date-only 161 replay was deliberately stopped when the runner found 113 rather than 161 sessions. No mismatched-sample performance comparison was published.
+- Targeted recovery workflow run `50697208989` is recovering only those 48 missing dates, seeded from the prior BI5 cache, with 2 workers and 7 attempts. Its artifact must be audited before use.
+- Latest tests after the targeted recovery change: run `50697199746` — success.
