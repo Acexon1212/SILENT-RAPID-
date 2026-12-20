@@ -138,6 +138,50 @@ def test_max_entry_spread_filter_skips_wide_quote_without_opening_position():
     assert result.skipped_signals == 1
 
 
+
+def test_spread_filter_can_wait_for_acceptable_quote_within_entry_window():
+    t0 = 1_800_000_000_000
+    ticks = [
+        Tick(t0, 100.0, 100.1),
+        Tick(t0 + 100, 100.0, 100.8),  # too wide: keep signal pending
+        Tick(t0 + 200, 100.0, 100.2),  # acceptable: enter here
+        Tick(t0 + 300, 100.7, 100.8),
+    ]
+    signals = [TradeInstruction(t0, Side.BUY, 0.3, 0.5, 1.0)]
+    result = run_backtest(
+        ticks,
+        signals,
+        PaperConfig(
+            1.0, 0.0, max_entry_spread=0.5,
+            max_entry_wait_ms=500, wait_for_entry_spread=True,
+        ),
+    )
+    assert len(result.trades) == 1
+    assert result.trades[0].entry_time_msc == t0 + 200
+    assert result.trades[0].entry_fill == pytest.approx(100.2)
+    assert result.skipped_signals == 0
+
+
+def test_spread_filter_wait_expires_without_entry():
+    t0 = 1_800_000_000_000
+    ticks = [
+        Tick(t0, 100.0, 100.1),
+        Tick(t0 + 100, 100.0, 100.8),
+        Tick(t0 + 700, 100.0, 100.2),
+    ]
+    signals = [TradeInstruction(t0, Side.BUY, 0.3, 0.5, 1.0)]
+    result = run_backtest(
+        ticks,
+        signals,
+        PaperConfig(
+            1.0, 0.0, max_entry_spread=0.5,
+            max_entry_wait_ms=500, wait_for_entry_spread=True,
+        ),
+    )
+    assert result.trades == ()
+    assert result.skipped_signals == 1
+
+
 def test_max_entry_spread_must_be_positive():
     with pytest.raises(ValueError, match="max_entry_spread"):
         run_backtest([], [], PaperConfig(1.0, 0.0, max_entry_spread=0.0))
