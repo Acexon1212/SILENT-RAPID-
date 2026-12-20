@@ -85,7 +85,11 @@ def main() -> None:
                     bid = float(tick["bid"])
                     ask = float(tick["ask"])
                     if timestamp <= 0 or bid <= 0 or ask <= 0 or ask < bid:
-                        continue
+                        raise SystemExit(
+                            f"Invalid Bid/Ask tick returned by MT5 on "
+                            f"{current.isoformat()}; export stopped without "
+                            "silently dropping the quote."
+                        )
                     if timestamp < previous_time:
                         raise SystemExit(
                             "MT5 returned out-of-order ticks across the export; "
