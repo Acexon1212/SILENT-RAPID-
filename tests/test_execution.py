@@ -19,6 +19,26 @@ def test_buy_uses_ask_and_costs_round_trip():
     assert round(result.expected_net_account, 5) == 0.002
 
 
+def test_btcDana_opening_fee_is_added_once_not_as_round_trip_fee():
+    contract = ContractSpec(
+        value_per_price_unit_per_lot=100.0,
+        lots=0.01,
+        round_trip_commission_account=0.0,
+        opening_fee_account=0.15,
+    )
+    result = estimate_round_trip(
+        Side.BUY,
+        2650.10,
+        2650.30,
+        Signal(Side.BUY, expected_move_price=0.10),
+        contract,
+        SlippageEstimator(),
+    )
+    assert result.commission_account == pytest.approx(0.15)
+    assert result.expected_gross_account == pytest.approx(0.10)
+    assert result.expected_net_account == pytest.approx(-0.25)
+
+
 def test_sell_uses_bid_and_exits_at_ask():
     result = estimate_round_trip(
         Side.SELL, 2650.10, 2650.30,
