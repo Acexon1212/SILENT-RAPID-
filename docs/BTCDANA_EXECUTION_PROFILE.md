@@ -1,59 +1,55 @@
-# BtcDana XAU/USD execution profile — research only
+# BtcDana Standard MT5 XAU/USD execution profile — research only
 
-## Status
+## Confirmed research target
 
-BtcDana is the intended broker named for SILENT RAPID's execution-cost research. This document records public specifications only. It is **not** a broker-feed calibration and must not be used to claim that Dukascopy replay fills reproduce BtcDana execution.
+The intended account selected for SILENT RAPID is **BtcDana Standard MT5**. This profile records public specifications checked on 2026-12-20. It is a broker-specification reference, not a live quote calibration or proof of fills.
 
-Official pages checked: 2026-12-20.
+Official sources:
+- [Standard XAUUSD contract page](https://www.btcdana.com/products/quotes/XAUUSD)
+- [Account types and fees](https://www.btcdana.com/account-introduction/free)
+- [Metals trading costs](https://www.btcdana.com/products/variety/3-19)
+- [BtcDana fee explanation](https://btcdana.zendesk.com/hc/en-us/articles/360062007352-Understanding-Trading-Fees-on-BtcDana)
+- [Opening handling-fee explanation](https://btcdana.zendesk.com/hc/en-us/articles/360062236551-Understanding-the-Handling-Fee-When-Opening-a-Position)
+- [Instrument specifications](https://btcdana.zendesk.com/hc/en-us/articles/4575221992596-Trading-Instrument-Specifications)
 
-- Standard XAUUSD: https://www.btcdana.com/products/quotes/XAUUSD
-- XAUUSD Mini: https://www.btcdana.com/products/quotes/XAUUSD.m
-- Account types and fees: https://www.btcdana.com/account-introduction/free
-- Metals spread/fee FAQ: https://www.btcdana.com/products/variety/3-19
+## Published XAUUSD contract values
 
-## Published symbol specifications
+| Field | Standard XAUUSD |
+|---|---:|
+| Contract size | 100 oz per lot |
+| Minimum price fluctuation | $0.01 |
+| P/L per $0.01 move at 1.00 lot | $1.00 |
+| P/L per $1.00 price move at 1.00 lot | $100 |
+| Published Standard account admin fee | $15 per lot |
+| Fee timing | Charged when opening a position |
+| Swap | $2 per lot per night after 7-day swap-free period |
 
-| Field | XAUUSD | XAUUSD Mini |
-|---|---:|---:|
-| Contract size | 100 oz | 20 oz |
-| Minimum fluctuation | 0.01 | 0.01 |
-| P/L for one 0.01 move per 1.00 lot | $1.00 | $0.20 |
-| Published commission fee | $15/lot | $15/lot |
-| Published swap fee | $2/lot | $2/lot |
+For this contract, the backtest's price-value multiplier is **100 USD per $1.00 price movement per 1.00 lot**, subject to confirmation in the exact MT5 symbol specification. At 0.01 lot, a $1.00 gold-price move is $1.00 gross before costs; a $0.01 move is $0.01 gross.
 
-The broker's pages identify the contract size and per-tick P/L. Confirm these values in the exact MT5 server/symbol specification before treating them as account execution parameters.
+The fee help page gives an example: 0.01 lot × $15/lot = $0.15 opening fee. It states the fee is charged on opening and not again on closing. Therefore the simulator must not treat the $15/lot as a fee on both sides. The code now supports `opening_fee_per_lot` separately from any true round-trip commission.
 
-## Account-type distinction
+## Spread is floating
 
-BtcDana's account introduction describes:
-- Standard MT5: floating spreads from 0 pips and an administration/commission fee shown as $15.
-- Premium MT5: commission-free, with spreads starting from 10 pips and a stated minimum deposit of $200.
+BtcDana advertises floating spreads. A public website snapshot displayed a $0.22 XAUUSD spread, but that is only a momentary quote and must not be used as a constant or historical average. Replay must use observed Bid/Ask from the intended account feed.
 
-The metals FAQ separately says a $15/lot commission applies to MT5 Standard and BtcDana accounts, and describes a commission-free MT5 account. The public wording does not fully resolve the billing basis (per side vs round turn) or all symbol/account combinations. SILENT RAPID must therefore keep commission basis configurable and mark it **UNVERIFIED** until confirmed from the user's account specification or deal history.
+## Not yet verified from the user's actual MT5 account
 
-## Live quote caution
+1. Exact MT5 server and symbol spelling.
+2. Minimum lot, lot step, maximum lot, stop level and freeze level.
+3. Actual spread distribution by session and during high-impact news.
+4. Real order latency, slippage, requotes, rejected orders and stop execution.
+5. Whether the user's MT5 account contract values match the public page exactly.
+6. Account currency and margin requirements as exposed by the user's server.
 
-The public metals page displayed a sample XAUUSD bid/ask spread of $0.22 when checked. This is a floating quote snapshot, not a historical spread guarantee, not an average, and not a substitute for BtcDana MT5 ticks.
+## Data and backtest boundary
 
-## What remains unverified
+- The 2026-12-01 to 2026-12-02 Dukascopy dataset is cross-venue research data. It is **not BtcDana executable data**.
+- Do not apply BtcDana's $100-per-price-unit contract multiplier and fee model to Dukascopy ticks and call the result broker-validated. A separate explicitly labelled assumption scenario may be used only for sensitivity analysis.
+- Broker-specific replay requires BtcDana MT5 Bid/Ask ticks, exact symbol contract details, and measured execution costs.
+- No strategy instructions are currently established by the dataset audit; the tick data alone cannot produce strategy profitability.
+- Keep the $10 start, $50 WIN, $0 FAIL and otherwise UNRESOLVED daily challenge unchanged.
+- Research only. No live order execution.
 
-Do not silently assume any of the following:
-1. The user's account type (Standard, Premium, or BtcDana app account).
-2. Exact MT5 server and symbol name (including whether the traded instrument is XAUUSD or XAUUSD.m).
-3. Minimum volume, volume step, maximum volume, and stop/freeze levels.
-4. Commission billing basis and whether the $15/lot is charged per side or round turn.
-5. Actual spread distribution by session and during news.
-6. Execution latency, requotes/rejections, slippage distribution, and stop execution behavior.
-7. Account-currency conversion and margin/leverage rules.
+## Next calibration milestone
 
-## Backtest policy
-
-- Keep the existing Dukascopy dataset labelled cross-venue research data. Do not apply BtcDana contract settings to it and call the result BtcDana-executable.
-- Prefer BtcDana's own MT5 Bid/Ask tick export for broker-specific replay.
-- Until BtcDana tick data is available, any BtcDana scenario must be labelled **ASSUMPTION-BASED / NOT BROKER-VALIDATED**.
-- Do not count a strategy as profitable unless it remains profitable after spread, commission, adverse slippage, latency, and conservative fill assumptions.
-- The $10-to-$50 daily challenge remains WIN at balance >= $50, FAIL at balance <= $0, and UNRESOLVED otherwise. No outcomes should be manufactured from missing data.
-
-## Next calibration input
-
-The single most important account detail to confirm is which BtcDana account the user intends to use: Standard MT5, Premium MT5, or the BtcDana app account. After that, collect the exact symbol specification from the user's MT5 app (symbol details / contract specification) and a short broker tick export if available.
+Obtain the user's BtcDana MT5 symbol specification and a short tick export from that account. Use these to validate the contract multiplier, volume constraints, spread distribution and slippage. Until then, all BtcDana-specific performance estimates must be marked **ASSUMPTION-BASED / NOT BROKER-VALIDATED**.
