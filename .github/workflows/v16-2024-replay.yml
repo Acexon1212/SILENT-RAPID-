@@ -1,0 +1,47 @@
+name: V16.1 XAUUSD frozen FGH replay
+
+on:
+  push:
+    paths:
+      - ".github/workflows/v16-2024-replay.yml"
+      - "src/silent_rapid/v16_data.py"
+      - "scripts/run_v16_2024.py"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download verified V16.1 historical artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50680461452 \
+            --repo Acexon1212/SILENT-RAPID- \
+            --name silent-rapid-v161-xauusd-2024 \
+            --dir artifact
+          test -s artifact/xauusd_2024_m1_bid_ask_included.csv.gz
+          test -s artifact/data_quality_audit.csv
+      - name: Run frozen F/G/H replay
+        run: |
+          python scripts/run_v16_2024.py \
+            artifact/xauusd_2024_m1_bid_ask_included.csv.gz \
+            --audit artifact/data_quality_audit.csv \
+            --output v16_2024_results
+      - name: Upload replay results
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-v16-fgh-2024-replay
+          path: v16_2024_results/
+          if-no-files-found: error
+          retention-days: 30
