@@ -52,3 +52,21 @@ The working assumptions are 0.01 lot, $100 per $1 price move per 1.00 lot, and $
 - **NO_DATA:** market/archive did not provide valid observations for the date.
 
 This freeze is intended to prevent repeated retuning on the same small sample. A new strategy idea requires a new version and a new future holdout.
+
+
+## Implementation update — 2026-12-20
+
+The pullback/reclaim candidate is now implemented in the main event-driven backtester as `build_pullback_reclaim_instructions` and `run_pullback_reclaim_backtest`. The replay CLI accepts `--strategy pullback_reclaim`, and the manual replay workflow runs the breakout baseline and pullback/reclaim candidate against the same normalized Bid/Ask tick archive, producing separate trade and daily-result CSVs.
+
+The implemented rule is fixed as follows:
+
+- Require at least 60 completed M5 bars and 120 completed M15 bars before evaluating a signal.
+- Require M15 and M5 EMA20/EMA50 alignment in the same direction.
+- Require at least one of the preceding three completed M5 bars to touch or cross the M5 EMA20.
+- Require the latest completed M5 candle to reclaim EMA20, cross back relative to the previous candle's EMA20 relationship, and have a body at least 0.2 ATR(14).
+- Place the stop beyond the preceding five-bar swing by 0.1 ATR(14); target is 1.5 times the stop distance.
+- Replay with the same 250 ms latency, $0.02/side slippage, assumed $15/lot opening fee, 0.01 lot, 45-minute maximum hold, 13:00–17:00 WAT session, three-entry cap, 1% risk gate, 2% daily drawdown lock, and $1.25 net break-even trigger.
+
+**Engineering validation:** GitHub Actions run 50611123626 completed successfully on commit `fde483cfbdf708d19110242bae80b891da599005`; Python compilation, unit tests, and Ruff checks passed. This validates code quality and deterministic unit tests only. It is not a strategy-performance result.
+
+**Performance status remains INCONCLUSIVE.** The updated dual-strategy replay has not yet been run on a fresh archive. The existing December 15–18 data is seen data and can only be used for implementation smoke testing, not as forward validation. The sealed January 4–11 window remains reserved and must not be opened for tuning.
