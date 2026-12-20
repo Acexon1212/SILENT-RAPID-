@@ -261,18 +261,19 @@ def run_backtest(
                     trailing_distance_price=config.trailing_distance_price,
                 )
                 position["stop_price"] = update.stop_price
-            if instruction.side is Side.BUY:
-                stop_hit = executable_exit <= position["stop_price"]
-                target_hit = executable_exit >= position["target_price"]
-            else:
-                stop_hit = executable_exit >= position["stop_price"]
-                target_hit = executable_exit <= position["target_price"]
-            if stop_hit:
-                close_position(tick, "STOP_LOSS", active_day)
-            elif target_hit:
-                close_position(tick, "TAKE_PROFIT", active_day)
-            elif tick.time_msc - position["entry_time_msc"] >= instruction.max_hold_ms:
-                close_position(tick, "TIME_EXIT", active_day)
+            if position is not None:
+                if instruction.side is Side.BUY:
+                    stop_hit = executable_exit <= position["stop_price"]
+                    target_hit = executable_exit >= position["target_price"]
+                else:
+                    stop_hit = executable_exit >= position["stop_price"]
+                    target_hit = executable_exit <= position["target_price"]
+                if stop_hit:
+                    close_position(tick, "STOP_LOSS", active_day)
+                elif target_hit:
+                    close_position(tick, "TAKE_PROFIT", active_day)
+                elif tick.time_msc - position["entry_time_msc"] >= instruction.max_hold_ms:
+                    close_position(tick, "TIME_EXIT", active_day)
 
         if (position is None and challenge is not None and challenge.status is ChallengeStatus.ACTIVE
                 and not daily_locked):
