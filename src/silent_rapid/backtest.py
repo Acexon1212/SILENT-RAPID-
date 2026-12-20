@@ -46,6 +46,7 @@ class PaperConfig:
     failure_balance: float = 0.0
     opening_fee_per_lot: float = 0.0
     max_entry_spread: float | None = None
+    wait_for_entry_spread: bool = False
 
     def validate(self) -> None:
         if self.value_per_price_unit_per_lot <= 0:
@@ -239,6 +240,11 @@ def run_backtest(
                     continue
                 # Optional causal entry filter: use only the executable quote at fill time.
                 if config.max_entry_spread is not None and tick.spread > config.max_entry_spread:
+                    if config.wait_for_entry_spread:
+                        # Keep this signal at the head of the queue and retry
+                        # on the next quote until the wait window expires.
+                        signal_index -= 1
+                        break
                     skipped += 1
                     continue
                 quote = _entry_quote(instruction.side, tick)
