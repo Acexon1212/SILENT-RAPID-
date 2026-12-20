@@ -10,12 +10,10 @@ from bisect import bisect_right
 from datetime import datetime, timedelta, timezone
 
 from silent_rapid.backtest import (
-    PaperConfig,
     build_pullback_reclaim_instructions,
     build_sniper_instructions,
 )
 from silent_rapid.replay import read_ticks
-from silent_rapid.sniper_controls import Bar
 from examples.run_sniper_backtest import read_bars
 
 
