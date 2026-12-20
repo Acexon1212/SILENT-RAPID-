@@ -45,6 +45,7 @@ class PaperConfig:
     target_balance: float = 50.0
     failure_balance: float = 0.0
     opening_fee_per_lot: float = 0.0
+    max_entry_spread: float | None = None
 
     def validate(self) -> None:
         if self.value_per_price_unit_per_lot <= 0:
@@ -57,6 +58,8 @@ class PaperConfig:
             raise ValueError("Fees and slippage cannot be negative")
         if self.entry_latency_ms < 0 or self.max_entry_wait_ms < 0:
             raise ValueError("Latency and entry wait cannot be negative")
+        if self.max_entry_spread is not None and self.max_entry_spread <= 0:
+            raise ValueError("max_entry_spread must be positive when configured")
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,6 +235,10 @@ def run_backtest(
                     signal_index -= 1
                     break
                 if tick.time_msc - eligible_after > config.max_entry_wait_ms:
+                    skipped += 1
+                    continue
+                # Optional causal entry filter: use only the executable quote at fill time.
+                if config.max_entry_spread is not None and tick.spread > config.max_entry_spread:
                     skipped += 1
                     continue
                 quote = _entry_quote(instruction.side, tick)
