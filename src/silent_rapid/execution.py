@@ -10,17 +10,18 @@ from .slippage import SlippageEstimator
 
 @dataclass(frozen=True, slots=True)
 class ContractSpec:
-    """Broker-confirmed account-currency value per 1.0 price move per 1.0 lot."""
+    """Broker-confirmed contract value and per-trade fees in account currency."""
 
     value_per_price_unit_per_lot: float
     lots: float
     round_trip_commission_account: float
+    opening_fee_account: float = 0.0
 
     def validate(self) -> None:
         if self.value_per_price_unit_per_lot <= 0 or self.lots <= 0:
             raise ValueError("Contract value and lots must be positive")
-        if self.round_trip_commission_account < 0:
-            raise ValueError("Commission cannot be negative")
+        if self.round_trip_commission_account < 0 or self.opening_fee_account < 0:
+            raise ValueError("Fees cannot be negative")
 
 
 def estimate_round_trip(
@@ -36,7 +37,8 @@ def estimate_round_trip(
     Entry is executable at Ask for BUY and Bid for SELL. Exit is estimated
     from the opposite executable side. Current spread is used as a proxy for
     exit spread; later versions should model a spread distribution at exit.
-    Slippage is charged on both entry and exit.
+    Slippage is charged on both entry and exit. A broker opening fee is
+    included once, separately from any round-trip commission.
     """
     contract.validate()
     signal.validate()
@@ -55,7 +57,7 @@ def estimate_round_trip(
 
     spread_cost = spread * value
     slippage_cost = 2.0 * slip_side * value
-    commission = contract.round_trip_commission_account
+    commission = contract.round_trip_commission_account + contract.opening_fee_account
     total_cost = spread_cost + slippage_cost + commission
     gross = signal.expected_move_price * value
     net = gross - total_cost
