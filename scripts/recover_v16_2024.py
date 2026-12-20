@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Recover and audit Dukascopy XAUUSD 2024 one-minute BID/ASK candles.
+
+Research data only. This script never places or manages trades.
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import datetime as dt
+import lzma
+import os
+import random
+import struct
+import time
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import requests
+
+BASE_URL = "https://datafeed.dukascopy.com/datafeed/XAUUSD"
+SIDES = ("BID", "ASK")
+SESSION_START_HOUR = 1
+SESSION_END_HOUR = 20  # exclusive; 1,140 one-minute bars
+
+
+def decode_bi5(raw: bytes) -> np.ndarray:
+    payload = lzma.decompress(raw)
+    if not payload or len(payload) % 24:
+        raise ValueError("invalid BI5 payload length")
+    rows = np.frombuffer(payload, dtype=">u4").reshape(-1, 6)
+    seconds = rows[:, 0].astype(np.int64)
+    if (
+        len(seconds) == 0
+        or np.any(seconds >= 86400)
+        or np.any(seconds % 60 != 0)
+        or np.any(np.diff(seconds) <= 0)
+    ):
+        raise ValueError("invalid or unordered minute timestamps")
+    return rows
+
+
+def url_for(day: dt.date, side: str) -> str:
+    return (
+        f"{BASE_URL}/{day.year}/{day.month - 1:02d}/{day.day:02d}/"
+        f"{side}_candles_min_1.bi5"
+    )
+
+
+def fetch_one(day: dt.date, side: str, cache: Path, attempts: int) -> tuple[str, str, str]:
+    date_text = day.isoformat()
+    target = cache / f"{date_text}_{side}.bi5"
+    if target.exists():
+        try:
+            decode_bi5(target.read_bytes())
+            return date_text, side, "CACHED"
+        except Exception:
+            target.unlink(missing_ok=True)
+
+    last_status = "UNKNOWN"
+    for attempt in range(attempts):
+        try:
+            response = requests.get(
+                url_for(day, side),
+                headers={"User-Agent": "SILENT-RAPID-research/1.0"},
+                timeout=(10, 45),
+            )
+            if response.status_code == 404:
+                return date_text, side, "HTTP_404"
+            if response.status_code != 200:
+                last_status = f"HTTP_{response.status_code}"
+            else:
+                raw = response.content
+                decode_bi5(raw)
+                temp = target.with_suffix(".bi5.tmp")
+                temp.write_bytes(raw)
+                os.replace(temp, target)
+                return date_text, side, "DOWNLOADED"
+        except requests.RequestException as exc:
+            last_status = type(exc).__name__
+        except (ValueError, lzma.LZMAError, OSError) as exc:
+            last_status = f"INVALID_{type(exc).__name__}"
+        if attempt + 1 < attempts:
+            time.sleep(min(30, 2**attempt) + random.random())
+    return date_text, side, last_status
+
+
+def read_side(day: dt.date, side: str, cache: Path) -> pd.DataFrame | None:
+    path = cache / f"{day.isoformat()}_{side}.bi5"
+    if not path.exists():
+        return None
+    rows = decode_bi5(path.read_bytes())
+    times = pd.Timestamp(day, tz="UTC") + pd.to_timedelta(
+        rows[:, 0].astype(np.int64), unit="s"
+    )
+    return pd.DataFrame(
+        {
+            f"{side}_open": rows[:, 1].astype(float) / 1000,
+            f"{side}_close": rows[:, 2].astype(float) / 1000,
+            f"{side}_low": rows[:, 3].astype(float) / 1000,
+            f"{side}_high": rows[:, 4].astype(float) / 1000,
+        },
+        index=times,
+    )
+
+
+def audit_day(day: dt.date, cache: Path) -> tuple[dict, pd.DataFrame | None]:
+    result: dict[str, object] = {"Date": day.isoformat(), "Status": "UNKNOWN"}
+    try:
+        bid = read_side(day, "BID", cache)
+        ask = read_side(day, "ASK", cache)
+        if bid is None or ask is None:
+            result["Status"] = "MISSING_DOWNLOAD"
+            return result, None
+        if bid.index.has_duplicates or ask.index.has_duplicates:
+            result["Status"] = "DUPLICATE_TIME"
+            return result, None
+
+        joined = bid.join(ask, how="inner").sort_index()
+        result["FullBars"] = len(joined)
+        joined["Spread"] = joined["ASK_open"] - joined["BID_open"]
+        session = joined[
+            (joined.index.hour >= SESSION_START_HOUR)
+            & (joined.index.hour < SESSION_END_HOUR)
+        ].copy()
+        result["SessionBars"] = len(session)
+        if len(session) != 1140:
+            result["Status"] = "INCOMPLETE_SESSION"
+            return result, None
+        gaps = session.index.to_series().diff().dropna()
+        if not gaps.eq(pd.Timedelta(minutes=1)).all():
+            result["Status"] = "TIME_GAP"
+            return result, None
+
+        values = session.to_numpy(dtype=float)
+        valid = bool(np.isfinite(values).all())
+        for side in SIDES:
+            o, h, low, close = (
+                session[f"{side}_{field}"]
+                for field in ("open", "high", "low", "close")
+            )
+            valid = valid and bool(
+                (
+                    (h >= np.maximum(o, close))
+                    & (low <= np.minimum(o, close))
+                    & (low > 0)
+                ).all()
+            )
+        valid = valid and bool(
+            (
+                (session["Spread"] >= -1e-9)
+                & (session["ASK_close"] >= session["BID_close"] - 1e-9)
+            ).all()
+        )
+        if not valid:
+            result["Status"] = "INVALID_QUOTES"
+            return result, None
+
+        active = (session["BID_high"] > session["BID_low"]) | (
+            session["ASK_high"] > session["ASK_low"]
+        )
+        result["ActiveMinutes"] = int(active.sum())
+        result["MedianSpread"] = float(session["Spread"].median())
+        result["Range"] = float(
+            session["BID_high"].max() - session["BID_low"].min()
+        )
+        if not active.any():
+            result["Status"] = "INACTIVE"
+            return result, None
+        result["Status"] = "INCLUDED"
+        return result, session
+    except (ValueError, OSError, lzma.LZMAError, KeyError) as exc:
+        result["Status"] = f"ERROR_{type(exc).__name__}"
+        return result, None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--year", type=int, default=2024)
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--attempts", type=int, default=5)
+    parser.add_argument("--cache", default="artifacts/bi5_cache")
+    parser.add_argument("--output", default="artifacts/v161")
+    args = parser.parse_args()
+    if args.year < 2003 or args.workers < 1 or args.workers > 4:
+        parser.error("year must be >=2003 and workers must be 1..4")
+
+    cache = Path(args.cache)
+    output = Path(args.output)
+    cache.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
+    weekdays = [
+        dt.date(args.year, 1, 1) + dt.timedelta(days=i)
+        for i in range((dt.date(args.year, 12, 31) - dt.date(args.year, 1, 1)).days + 1)
+        if (dt.date(args.year, 1, 1) + dt.timedelta(days=i)).weekday() < 5
+    ]
+    # Good Friday: no XAUUSD trading session in the original V16 calendar.
+    if args.year == 2024:
+        weekdays = [day for day in weekdays if day != dt.date(2024, 3, 29)]
+
+    jobs = [(day, side) for day in weekdays for side in SIDES]
+    statuses: list[tuple[str, str, str]] = []
+    print(f"Year {args.year}: {len(weekdays)} expected weekdays; {len(jobs)} BID/ASK files")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = [pool.submit(fetch_one, day, side, cache, args.attempts) for day, side in jobs]
+        for index, future in enumerate(concurrent.futures.as_completed(futures), 1):
+            statuses.append(future.result())
+            if index % 20 == 0 or index == len(futures):
+                print(f"Download progress: {index}/{len(futures)}")
+
+    status_df = pd.DataFrame(statuses, columns=["Date", "Side", "DownloadStatus"])
+    status_df.to_csv(output / "download_status.csv", index=False)
+
+    audits: list[dict] = []
+    frames: list[pd.DataFrame] = []
+    for index, day in enumerate(weekdays, 1):
+        audit, frame = audit_day(day, cache)
+        audits.append(audit)
+        if frame is not None:
+            frame.insert(0, "Date", day.isoformat())
+            frames.append(frame)
+        if index % 25 == 0 or index == len(weekdays):
+            print(f"Validation progress: {index}/{len(weekdays)}")
+
+    audit_df = pd.DataFrame(audits)
+    audit_df.to_csv(output / "data_quality_audit.csv", index=False)
+    if frames:
+        combined = pd.concat(frames).sort_index()
+        combined.to_csv(output / "xauusd_2024_m1_bid_ask_included.csv.gz", compression="gzip")
+    else:
+        combined = pd.DataFrame()
+
+    summary = audit_df["Status"].value_counts().rename_axis("Status").reset_index(name="Days")
+    summary.to_csv(output / "coverage_summary.csv", index=False)
+    included = int((audit_df["Status"] == "INCLUDED").sum())
+    print("\nDATA COVERAGE")
+    print(summary.to_string(index=False))
+    print(f"Included: {included}/{len(weekdays)} ({included / len(weekdays) * 100:.2f}%)")
+    print(f"Validated one-minute rows: {len(combined)}")
+    print("No strategy parameters or trading rules were changed.")
+    print("This stage audits/rebuilds data only; it does not claim strategy profitability.")
+
+    archive = output / "v161_recovery_artifacts.zip"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in output.iterdir():
+            if path.is_file() and path.name != archive.name:
+                zf.write(path, path.name)
+        for path in cache.glob("*.bi5"):
+            zf.write(path, f"bi5_cache/{path.name}")
+    return 0 if included > 0 else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
