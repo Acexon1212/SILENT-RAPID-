@@ -28,6 +28,12 @@ For this contract, the backtest's price-value multiplier is **100 USD per $1.00 
 
 The fee help page gives an example: 0.01 lot × $15/lot = $0.15 opening fee. It states the fee is charged on opening and not again on closing. Therefore the simulator must not treat the $15/lot as a fee on both sides. The code now supports `opening_fee_per_lot` separately from any true round-trip commission.
 
+## Volume and account funding constraints
+
+- BtcDana's help centre says the minimum lot size is **0.01 lot**. Confirm that XAUUSD Standard MT5 uses the same minimum and volume step on the user's server.
+- BtcDana's MT5 download FAQ says a **$50 minimum deposit** is required for a Standard MT5 account. Its account-introduction page separately displays a $3 minimum for Standard Account, without clearly reconciling the MT5-specific FAQ. Treat the actual requirement as **CONFLICTING PUBLIC INFORMATION / VERIFY IN ACCOUNT** before funding.
+- A $10-to-$50 challenge can still be researched in simulation, but a $10 starting balance may not satisfy the broker's account-opening or margin requirements.
+
 ## Spread is floating
 
 BtcDana advertises floating spreads. A public website snapshot displayed a $0.22 XAUUSD spread, but that is only a momentary quote and must not be used as a constant or historical average. Replay must use observed Bid/Ask from the intended account feed.
@@ -35,11 +41,12 @@ BtcDana advertises floating spreads. A public website snapshot displayed a $0.22
 ## Not yet verified from the user's actual MT5 account
 
 1. Exact MT5 server and symbol spelling.
-2. Minimum lot, lot step, maximum lot, stop level and freeze level.
-3. Actual spread distribution by session and during high-impact news.
-4. Real order latency, slippage, requotes, rejected orders and stop execution.
-5. Whether the user's MT5 account contract values match the public page exactly.
-6. Account currency and margin requirements as exposed by the user's server.
+2. Whether 0.01 is the actual minimum lot and the exact volume step, maximum lot, stop level and freeze level for this server.
+3. Which published minimum-deposit requirement applies to the user's region and account registration.
+4. Actual spread distribution by session and during high-impact news.
+5. Real order latency, slippage, requotes, rejected orders and stop execution.
+6. Whether the user's MT5 account contract values match the public page exactly.
+7. Account currency and margin requirements as exposed by the user's server.
 
 ## Data and backtest boundary
 
