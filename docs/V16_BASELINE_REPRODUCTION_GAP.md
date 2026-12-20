@@ -1,0 +1,56 @@
+# V16 baseline reproduction — implementation gap register
+
+**Status:** source inspection only; no strategy replay has been run by this document.
+
+## Active scope
+
+This is the original V16 research objective, not the later Mode D proposal:
+
+- XAUUSD, BtcDana research assumptions
+- $10 initial equity once
+- $30 net daily target
+- fixed 0.01 lot; 1:500 leverage
+- BUY and SELL permitted
+- at most one open position; sequential trades allowed
+- no martingale, deposits, resets or overnight positions
+- include spread, slippage, fees, margin and stop-out
+- stop new entries when the daily net target is achieved
+- missed days carry the actual remaining equity forward
+- research/paper only; no order execution
+
+## Repository inspection findings
+
+### 1. The current challenge class is not the V16 $30 account model
+
+At main, `src/silent_rapid/challenge.py` identifies itself as a daily $10-to-$50 paper challenge. Its docstring says to create a fresh instance for each daily challenge. It tracks a daily balance and terminal WIN/FAIL state.
+
+### 2. The current event-driven replay resets the account each day
+
+The current `run_backtest` implementation in `src/silent_rapid/backtest.py` creates a new `DailyChallenge` when the day key changes, using configured starting_balance, target_balance and failure_balance. This is suitable for its isolated daily challenge semantics, but it does not implement V16's continuous account balance across missed days.
+
+### 3. The existing strict strategy wrappers are Mode D / $50
+
+The inspected `run_sniper_backtest` and `run_pullback_reclaim_backtest` wrappers force a $10 start, $50 target, $0 failure balance, 1% risk per trade, 2% daily drawdown lock, three entries per WAT day and 13:00–17:00 WAT. These are not the frozen V16 F/G/H definitions and must not be used as substitutes.
+
+### 4. Broker execution assumptions remain provisional
+
+`docs/BTCDANA_EXECUTION_PROFILE.md` records unresolved discrepancies between MT5's displayed zero tick size/value and the broker Rules-screen values, plus unverified execution costs and margin behavior. Its fee interpretation also means the assumed $0.15 opening fee at 0.01 lot exceeds a $0.10 risk budget on $10. No broker-valid account-level claim should be made until these assumptions are reconciled.
+
+## Required work before the 178-day expanded replay
+
+1. Extract and record the exact original V16 F/G/H signal rules, parameters, session construction, exit logic, and account-simulation assumptions from `SILENT_RAPID.ipynb` and its recorded outputs.
+2. Port those definitions unchanged into standalone, version-controlled code. Do not substitute the newer EMA breakout or pullback/reclaim strategies.
+3. Build a separate continuous-equity V16 account simulator for the $30 target. It must carry actual equity across dates, preserve the one-position rule, permit sequential trades, enforce the daily target lock, and model fees, spread, slippage, margin and stop-out explicitly.
+4. Add regression tests for daily target lock, missed-day carry-forward, no reset, no overnight positions, one simultaneous position, sequential trades, and broker-cost accounting.
+5. Reproduce the original 161-included-day V16 baseline exactly before adding any recovered dates.
+6. Only after baseline reproduction, run the unchanged candidates on the newly validated expanded dataset. Keep the 161-day baseline and expanded result reports separate.
+
+## Data recovery handoff
+
+The V16.1 GitHub Actions run completed and produced artifact `silent-rapid-v161-xauusd-2024` (artifact ID `17394060657`). The artifact has been downloaded for inspection. Its detailed candle/archive audit and strategy replay are still pending; a successful workflow status alone is not a performance result.
+
+The previously reported recovery counts (178 included, 81 missing, 3 inactive) are provisional until the downloaded audit CSV and compressed candle file can be independently checked.
+
+## Decision
+
+Do not start the F/G/H expanded replay yet. The exact notebook definitions and the correct continuous-equity $30 simulator are prerequisites. Do not change frozen strategy parameters or use the newer $50 wrappers to fill this gap.
