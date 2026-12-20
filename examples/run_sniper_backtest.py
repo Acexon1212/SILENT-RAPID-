@@ -7,7 +7,9 @@ from __future__ import annotations
 import argparse
 import csv
 
-from silent_rapid.backtest import PaperConfig, run_sniper_backtest
+from silent_rapid.backtest import (
+    PaperConfig, run_pullback_reclaim_backtest, run_sniper_backtest,
+)
 from silent_rapid.replay import read_ticks
 from silent_rapid.sniper_controls import Bar
 
@@ -42,6 +44,8 @@ def main() -> None:
     parser.add_argument("--slippage-per-side", type=float, default=0.02)
     parser.add_argument("--latency-ms", type=int, default=250)
     parser.add_argument("--max-entry-spread", type=float, default=None)
+    parser.add_argument("--strategy", choices=("breakout", "pullback_reclaim"),
+                        default="breakout")
     parser.add_argument("--lots", type=float, default=0.01)
     parser.add_argument("--max-hold-minutes", type=float, default=45.0)
     parser.add_argument("--trailing-distance-price", type=float, default=0.0)
@@ -68,7 +72,8 @@ def main() -> None:
 
     from silent_rapid.replay import write_backtest_results
     write_backtest_results(result, args.trades_output, args.daily_output)
-    print(f"Sniper paper trades: {len(result.trades)}")
+    print(f"Strategy: {args.strategy}")
+    print(f"Paper trades: {len(result.trades)}")
     print(f"Skipped signals: {result.skipped_signals}")
     print(f"Risk-limit rejections: {result.risk_rejected_signals}")
     wins = sum(trade.net_pnl > 0 for trade in result.trades)
