@@ -35,21 +35,21 @@ All candidates are SELL-only and retain the frozen V16 definitions:
 
 ### Leverage mode (1:500)
 
-| Candidate | Final | Net | Trades | Wins | Losses | Win rate | Profit factor | Max drawdown | $30 target days |
+| Candidate | Final | Peak | Net | Trades | Wins | Losses | Win rate | Profit factor | Max drawdown | $30 target days |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| F | $2.84 | -$7.16 | 12 | 2 | 10 | 16.67% | 0.613 | 81.82% | 0 |
-| G | $4.12 | -$5.88 | 34 | 7 | 27 | 20.59% | 0.943 | 92.95% | 0 |
-| H | $4.65 | -$5.35 | 34 | 6 | 28 | 17.65% | 0.950 | 92.89% | 1 |
+| F | $2.84 | $15.62 | -$7.16 | 12 | 2 | 10 | 16.67% | 0.613 | 81.82% | 0 |
+| G | $4.12 | $58.42 | -$5.88 | 34 | 7 | 27 | 20.59% | 0.943 | 92.95% | 0 |
+| H | $4.65 | $65.38 | -$5.35 | 34 | 6 | 28 | 17.65% | 0.950 | 92.89% | 1 |
 
 ### Fixed-margin mode ($4.57)
 
 | Candidate | Final | Net | Trades | Wins | Losses | Win rate | Profit factor | Max drawdown | $30 target days |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| F | $4.52 | -$5.48 | 7 | 1 | 6 | 14.29% | 0.506 | 71.06% | 0 |
-| G | $4.12 | -$5.88 | 34 | 7 | 27 | 20.59% | 0.943 | 92.95% | 0 |
-| H | $4.65 | -$5.35 | 34 | 6 | 28 | 17.65% | 0.950 | 92.89% | 1 |
+| F | $4.52 | $15.62 | -$5.48 | 7 | 1 | 6 | 14.29% | 0.506 | 71.06% | 0 |
+| G | $4.12 | $58.42 | -$5.88 | 34 | 7 | 27 | 20.59% | 0.943 | 92.95% | 0 |
+| H | $4.65 | $65.38 | -$5.35 | 34 | 6 | 28 | 17.65% | 0.950 | 92.89% | 1 |
 
-No candidate passed the daily challenge. Every candidate/margin combination ended below the initial $10. H reached the +$30 net daily target once across the 178 included sessions.
+No candidate passed the daily challenge. Every candidate/margin combination ended below the initial $10. H reached the +$30 net daily target once, on 2024-01-03. G and H both rose above $58 at their peak before ending near $4. This is a severe profit-retention and drawdown failure, not a sustainable result.
 
 ## Execution assumptions retained
 
