@@ -215,7 +215,7 @@ def test_equity_profit_lock_closes_open_position_and_blocks_rest_of_wat_day():
     assert result.trades[0].exit_reason == "DAILY_PROFIT_LOCK"
     assert result.daily[0].status == "WON_EQUITY_LOCK"
     assert result.daily[0].ending_balance >= 50.0
-    assert result.skipped_signals >= 1
+    assert result.skipped_signals == 0  # blocked signal remains unconsumed after the lock
 
 
 def test_backtest_enforces_configured_wat_session_and_daily_entry_cap():
