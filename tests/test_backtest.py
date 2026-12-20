@@ -302,3 +302,49 @@ def test_sniper_pipeline_requires_full_m15_ema50_warmup():
     ]
     m5.append(Bar(t0, 100.2, 101.6, 100.1, 101.5))
     assert build_sniper_instructions(m5, m15) == ()
+
+
+
+def test_max_risk_gate_rejects_trade_that_exceeds_one_percent_budget():
+    t0 = int(datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    ticks = [Tick(t0, 100.0, 100.1), Tick(t0 + 500, 100.0, 100.1)]
+    result = run_backtest(
+        ticks,
+        [TradeInstruction(t0, Side.BUY, 2.0, 3.6, 0.01)],
+        PaperConfig(
+            value_per_price_unit_per_lot=100.0,
+            round_trip_commission_per_lot=0.0,
+            opening_fee_per_lot=15.0,
+            max_risk_per_trade_fraction=0.01,
+        ),
+    )
+    assert result.trades == ()
+    assert result.skipped_signals == 1
+    assert result.risk_rejected_signals == 1
+    assert result.daily[0].ending_balance == 10.0
+
+
+def test_daily_drawdown_lock_closes_position_and_blocks_further_entries():
+    t0 = int(datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    ticks = [
+        Tick(t0, 100.0, 100.1),
+        Tick(t0 + 100, 100.0, 100.1),
+        Tick(t0 + 200, 99.7, 99.8),
+        Tick(t0 + 300, 99.7, 99.8),
+    ]
+    signals = [
+        TradeInstruction(t0, Side.BUY, 5.0, 10.0, 0.01),
+        TradeInstruction(t0 + 250, Side.BUY, 1.0, 2.0, 0.01),
+    ]
+    result = run_backtest(
+        ticks,
+        signals,
+        PaperConfig(
+            100.0, 0.0, starting_balance=10.0, target_balance=50.0,
+            max_daily_drawdown_fraction=0.02,
+        ),
+    )
+    assert len(result.trades) == 1
+    assert result.trades[0].exit_reason == "DAILY_DRAWDOWN_LOCK"
+    assert result.daily[0].status == "DAILY_DRAWDOWN_LOCK"
+    assert result.skipped_signals == 0
