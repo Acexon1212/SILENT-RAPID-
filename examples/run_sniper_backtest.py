@@ -53,7 +53,9 @@ def main() -> None:
     parser.add_argument("--daily-output", default="sniper_daily.csv")
     args = parser.parse_args()
 
-    result = run_sniper_backtest(
+    runner = (run_pullback_reclaim_backtest
+              if args.strategy == "pullback_reclaim" else run_sniper_backtest)
+    result = runner(
         read_ticks(args.ticks_csv),
         read_bars(args.m5_csv),
         read_bars(args.m15_csv),
