@@ -138,6 +138,16 @@ The report separates strategy totals from spread, volatility, tick-activity and 
 
 The closed-candle sniper pipeline requires at least 120 completed M15 bars for a stable EMA50 context. Each M5 decision uses only M5 candles closed by that timestamp and M15 candles whose close timestamps are no later than the M5 close. The strategy is M15 EMA20/EMA50 trend alignment plus a completed M5 close beyond the preceding 20-bar range with an impulse body of at least 0.60 ATR. It uses a 1 ATR initial stop and 1.8R target. These are research parameters, not evidence of an edge.
 
+Build candles from a normalized tick file with an explicit exclusive data-end timestamp so an incomplete final candle is never treated as closed:
+
+```bash
+python examples/build_ohlc_from_ticks.py xauusd_ticks.csv \\
+  --price-field bid \\
+  --end-time-ms 1796342400000 \\
+  --m5-output m5_closed.csv \\
+  --m15-output m15_closed.csv
+```
+
 Run the integrated sniper replay with three CSVs (tick Bid/Ask, M5 OHLC, M15 OHLC):
 
 ```bash
@@ -148,7 +158,9 @@ python examples/run_sniper_backtest.py broker_ticks.csv m5_closed.csv m15_closed
   --lots 0.01
 ```
 
-OHLC files require `time_msc,open,high,low,close`; `time_msc` must represent the candle **close** time in Unix milliseconds. The integrated runner enforces 13:00–17:00 WAT, a maximum of three entries per WAT day, a 1% maximum estimated risk per trade, a 2% daily equity drawdown lock, a $1.25 net break-even trigger and the $50 daily equity profit lock. Risk is estimated from stop distance, configured adverse slippage, and fees. If the broker's minimum lot exceeds the risk budget, the signal is rejected; the engine does not reduce the stop or force a trade. It still needs broker-matched tick data and an unseen out-of-sample period. No real broker tick dataset is currently committed, so the repository does not yet contain a verified profitability result.
+OHLC files require `time_msc,open,high,low,close`; `time_msc` must represent the candle **close** time in Unix milliseconds. For a phone-only workflow, open **Actions → Run M5 M15 sniper research replay**, enter a UTC date range of up to seven calendar days, and download the generated artifact (kept for seven days). This downloads Dukascopy proxy ticks; it does not connect to BtcDana.
+
+The integrated runner enforces 13:00–17:00 WAT, a maximum of three entries per WAT day, a 1% maximum estimated risk per trade, a 2% daily equity drawdown lock, a $1.25 net break-even trigger and the $50 daily equity profit lock. Risk is estimated from stop distance, configured adverse slippage, and fees. If the broker's minimum lot exceeds the risk budget, the signal is rejected; the engine does not reduce the stop or force a trade. It still needs broker-matched tick data and an unseen out-of-sample period. No real broker tick dataset is currently committed, so the repository does not yet contain a verified profitability result.
 
 ## Next validation milestone
 
