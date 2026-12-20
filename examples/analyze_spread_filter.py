@@ -1,0 +1,108 @@
+"""Exploratory, causal entry-spread sensitivity replay across offline strategies.
+
+Every threshold reruns the full chronological tick replay. It is not an
+out-of-sample proof and must not be used to select a live trading setting.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from pathlib import Path
+
+from silent_rapid.backtest import PaperConfig, run_backtest
+from silent_rapid.replay import read_instructions, read_ticks
+
+
+def _profit_factor(trades):
+    profit = sum(t.net_pnl for t in trades if t.net_pnl > 0)
+    loss = -sum(t.net_pnl for t in trades if t.net_pnl < 0)
+    return profit / loss if loss else (float("inf") if profit else 0.0)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ticks_csv")
+    parser.add_argument(
+        "--strategy", action="append", required=True, metavar="NAME=SIGNALS.csv",
+        help="Offline strategy instruction CSV; repeat for each strategy",
+    )
+    parser.add_argument(
+        "--thresholds", default="0.45,0.50,0.55,0.60",
+        help="Comma-separated maximum fill-time spreads; baseline is always included",
+    )
+    parser.add_argument("--value-per-price-unit-per-lot", type=float, required=True)
+    parser.add_argument("--opening-fee-per-lot", type=float, default=0.0)
+    parser.add_argument("--slippage-per-side", type=float, default=0.0)
+    parser.add_argument("--latency-ms", type=int, default=0)
+    parser.add_argument("--max-entry-wait-ms", type=int, default=2000)
+    parser.add_argument("--output", default="spread_filter_experiment.csv")
+    args = parser.parse_args()
+
+    thresholds = [float(v) for v in args.thresholds.split(",") if v.strip()]
+    if any(v <= 0 for v in thresholds):
+        parser.error("all spread thresholds must be positive")
+    strategies = []
+    for item in args.strategy:
+        if "=" not in item:
+            parser.error("--strategy must be NAME=SIGNALS.csv")
+        name, path = item.split("=", 1)
+        if not name or not path:
+            parser.error("--strategy must be NAME=SIGNALS.csv")
+        strategies.append((name, path))
+
+    ticks = list(read_ticks(args.ticks_csv))
+    rows = []
+    for name, path in strategies:
+        instructions = list(read_instructions(path))
+        for threshold in [None, *thresholds]:
+            result = run_backtest(
+                ticks,
+                instructions,
+                PaperConfig(
+                    value_per_price_unit_per_lot=args.value_per_price_unit_per_lot,
+                    round_trip_commission_per_lot=0.0,
+                    opening_fee_per_lot=args.opening_fee_per_lot,
+                    adverse_slippage_per_side=args.slippage_per_side,
+                    entry_latency_ms=args.latency_ms,
+                    max_entry_wait_ms=args.max_entry_wait_ms,
+                    max_entry_spread=threshold,
+                ),
+            )
+            trades = result.trades
+            rows.append({
+                "strategy": name,
+                "max_entry_spread": "NONE" if threshold is None else f"{threshold:.3f}",
+                "trades": len(trades),
+                "skipped_signals": result.skipped_signals,
+                "wins": sum(t.net_pnl > 0 for t in trades),
+                "losses": sum(t.net_pnl < 0 for t in trades),
+                "win_rate": (sum(t.net_pnl > 0 for t in trades) / len(trades)) if trades else 0.0,
+                "net_pnl": sum(t.net_pnl for t in trades),
+                "expectancy": (sum(t.net_pnl for t in trades) / len(trades)) if trades else 0.0,
+                "profit_factor": _profit_factor(trades),
+                "days_won": sum(d.status == "WON" for d in result.daily),
+                "days_failed": sum(d.status == "FAILED" for d in result.daily),
+                "days_unresolved": sum(d.status == "UNRESOLVED" for d in result.daily),
+            })
+
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    fields = list(rows[0]) if rows else []
+    with output.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Spread-filter experiment written: {output}")
+    print("Exploratory only: thresholds were evaluated on this same historical sample.")
+    for row in rows:
+        pf = row["profit_factor"]
+        print(
+            f'{row["strategy"]:20s} spread={row["max_entry_spread"]:>5s} '
+            f'n={row["trades"]:3d} win={row["win_rate"]:.1%} '
+            f'net={row["net_pnl"]:.2f} PF={pf:.3f} '
+            f'W/F/U={row["days_won"]}/{row["days_failed"]}/{row["days_unresolved"]}'
+        )
+
+
+if __name__ == "__main__":
+    main()
