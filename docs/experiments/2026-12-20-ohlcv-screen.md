@@ -1,0 +1,65 @@
+# SILENT RAPID — OHLCV strategy screening (2026-12-20)
+
+## Decision
+
+**No strategy promoted.** All 1,116 parameter combinations tested in this screening had negative aggregate P/L on the untouched holdout segment. None reached the $50 daily target. This is a rejection of these tested configurations, not proof that every possible strategy fails.
+
+## Challenge rules used
+
+- Each Nigeria-time trading day starts with $10.
+- A day is a WIN only if balance reaches $50.
+- A day is a FAIL only if balance reaches $0.
+- Otherwise the day ends unresolved and the next day resets to $10.
+- Trading stops for that day after WIN or FAIL.
+
+## Data and split
+
+- Source: getdata-finance XAUUSD 1-minute OHLCV sample, public GitHub CSV.
+- Rows read: 179,662.
+- Observed coverage in the downloaded file: 2026-03-26 through 2026-09-25.
+- Chronological split: first 80% for training (143,669 bars after indicator warm-up); final 20% for holdout (35,933 bars).
+- Daily accounting: UTC+1 (Nigeria time).
+- This is **OHLCV**, not broker Bid/Ask tick data. Volume is tick volume. It cannot establish actual spread, queue position, slippage, or intrabar price sequence.
+
+## Execution assumptions
+
+- Fixed 0.01 lot.
+- Approximate conversion: $0.20 gross P/L per $1.00 XAUUSD price movement at 0.01 lot (assuming 20 oz per lot).
+- Flat estimated round-trip cost: $0.214 per trade at 0.01 lot.
+- Entry: next 1-minute bar open after a signal from the prior completed bar.
+- If both stop and target are touched in one bar, stop is assumed first (conservative).
+- One open position at a time; positions are closed at the Nigeria-time day boundary.
+- These are screening assumptions, **not verified broker specifications**. The OHLCV test is not a substitute for the tick replay engine.
+
+## Strategy families and parameter sweep
+
+| Family | Combinations | Main tested logic |
+|---|---:|---|
+| Donchian breakout | 144 | 20-bar channel breakout, EMA20/EMA50 direction, tick-volume threshold, ATR stop/target and holding-time variants |
+| Bollinger/RSI fade | 729 | 20-bar standard-deviation stretch, RSI confirmation, ATR stop/target and holding-time variants |
+| RSI reversal candle | 243 | RSI extreme plus candle-direction confirmation, ATR stop/target and holding-time variants |
+| **Total** | **1,116** | |
+
+## Best holdout configuration in each family
+
+The "best holdout" row is the least-negative holdout result within that family, not a profitable strategy.
+
+| Family | Best parameters | Training net P/L | Holdout net P/L | Holdout average daily ending balance | Holdout WIN / FAIL days |
+|---|---|---:|---:|---:|---:|
+| Donchian breakout | SL 0.8 ATR, TP 2.5 ATR, volume > 1.6x average, 3-bar max hold | -$321.15 | -$67.03 | $7.91 | 0 / 0 |
+| Bollinger/RSI fade | z-score 2.5, RSI 25/75, SL 0.8 ATR, TP 1.6 ATR, 5-bar max hold | -$541.87 | -$123.90 | $6.16 | 0 / 5 |
+| RSI reversal candle | RSI 20/80, SL 1.2 ATR, TP 2.0 ATR, 8-bar max hold | -$10.58 | -$8.74 | $9.73 | 0 / 0 |
+
+The strongest training-only RSI configuration made just +$0.18 across the training days, then lost -$12.97 on holdout. It is rejected as overfit / non-generalizing.
+
+## Screening result
+
+- Positive holdout configurations: **0 / 1,116**.
+- Configurations positive on both training and holdout: **0 / 1,116**.
+- Daily $50 wins: **0** in the reported best-holdout configurations.
+- Some Bollinger fade variants exhausted the $10 daily balance; the best-holdout variant itself recorded five $0 failure days in holdout.
+- No live or demo execution is authorized by these results.
+
+## Next research direction
+
+Do not keep optimizing these same parameter grids against the holdout. Preserve the holdout as used. The next meaningful experiment should use a fresh later period or broker-specific Bid/Ask ticks and evaluate a materially different entry hypothesis. Before any tick-based promotion, verify the broker's XAUUSD contract size, minimum volume/step, commission, spread distribution, and execution rules.
