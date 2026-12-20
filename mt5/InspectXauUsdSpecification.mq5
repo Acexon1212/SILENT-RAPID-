@@ -134,9 +134,10 @@ void OnStart()
    }
 
    Print("=== SILENT RAPID READ-ONLY SYMBOL DIAGNOSTIC ===");
-   PrintFormat("Symbol=%s AccountCurrency=%s Bid=%.*f Ask=%.*f QuoteTimeMsc=%I64d",
-               _Symbol, AccountInfoString(ACCOUNT_CURRENCY), (int)digits, quote.bid,
-               (int)digits, quote.ask, quote.time_msc);
+   PrintFormat("Symbol=%s AccountCurrency=%s Bid=%s Ask=%s QuoteTimeMsc=%I64d",
+               _Symbol, AccountInfoString(ACCOUNT_CURRENCY),
+               DoubleToString(quote.bid, (int)digits),
+               DoubleToString(quote.ask, (int)digits), quote.time_msc);
    PrintFormat("Digits=%d Point=%.10f TickSize=%.10f TickValue=%.10f TickValueProfit=%.10f TickValueLoss=%.10f ContractSize=%.5f",
                (int)digits, point, tickSize, tickValue, tickValueProfit,
                tickValueLoss, contractSize);
@@ -175,7 +176,7 @@ void OnStart()
    double standardSellLoss = 0.0;
    if(CalcStopLoss(ORDER_TYPE_BUY, 1.0, buyOpen, buyStop, standardBuyLoss))
       PrintFormat("ONE_LOT_BUY_GROSS_STOP_LOSS=%.5f account_currency", standardBuyLoss);
-   if(CalcStopLoss(ORDER_TYPE_SELL, 1.0, sellOpen, sellStop, sellStop, standardSellLoss))
+   if(CalcStopLoss(ORDER_TYPE_SELL, 1.0, sellOpen, sellStop, standardSellLoss))
       PrintFormat("ONE_LOT_SELL_GROSS_STOP_LOSS=%.5f account_currency", standardSellLoss);
 
    double margin = 0.0;
