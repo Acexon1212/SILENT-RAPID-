@@ -7,6 +7,7 @@ def test_aggregate_m1_uses_midpoint_and_close_boundary():
         Tick(60_100, 99.0, 101.0),
         Tick(60_900, 100.0, 102.0),
         Tick(120_100, 101.0, 103.0),
+        Tick(180_100, 102.0, 104.0),
     ]
     bars = aggregate_m1_midpoint(ticks)
     assert len(bars) == 2
@@ -55,3 +56,10 @@ def test_instruction_generation_has_closed_bar_timestamp_and_risk_fields():
         assert instruction.signal_time_msc > 0
         assert instruction.side in (Side.BUY, Side.SELL)
         assert instruction.strategy == "ema_trend_pullback_m1"
+
+
+def test_final_unclosed_minute_is_not_emitted():
+    ticks = [Tick(60_100, 99.0, 101.0), Tick(120_100, 100.0, 102.0)]
+    bars = aggregate_m1_midpoint(ticks)
+    assert len(bars) == 1
+    assert bars[0].close_time_msc == 120_000
