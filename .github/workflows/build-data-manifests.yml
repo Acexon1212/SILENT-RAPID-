@@ -1,0 +1,55 @@
+name: Build immutable V16.1 dataset manifest
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-data-manifests.yml"
+      - "scripts/build_data_manifest.py"
+      - "tests/test_data_manifest.py"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "GitHub Actions run containing the historical data artifact"
+        required: true
+        default: "50680461452"
+      artifact_name:
+        description: "Exact historical data artifact name"
+        required: true
+        default: "silent-rapid-v161-xauusd-2024"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download immutable source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID="${{ inputs.source_run_id || '50680461452' }}"
+          ARTIFACT="${{ inputs.artifact_name || 'silent-rapid-v161-xauusd-2024' }}"
+          gh run download "$RUN_ID" --repo Acexon1212/SILENT-RAPID- --name "$ARTIFACT" --dir source
+          test -s source/xauusd_2024_m1_bid_ask_included.csv.gz
+      - name: Build file and per-session SHA-256 manifest
+        run: |
+          python scripts/build_data_manifest.py \
+            source/xauusd_2024_m1_bid_ask_included.csv.gz \
+            --audit source/data_quality_audit.csv \
+            --output manifest/dataset_manifest.json
+      - name: Upload immutable manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-v161-2024-dataset-manifest
+          path: manifest/dataset_manifest.json
+          if-no-files-found: error
+          retention-days: 90
