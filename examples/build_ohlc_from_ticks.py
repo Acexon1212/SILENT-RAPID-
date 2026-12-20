@@ -30,6 +30,8 @@ def write_bars(tick_csv: str, output_csv: str, interval_ms: int, price_field: st
             price = float(row[price_field])
             if time_msc <= 0 or price <= 0:
                 raise ValueError("Tick timestamps and prices must be positive")
+            if time_msc >= end_time_msc:
+                raise ValueError("Tick lies outside the declared exclusive data range")
             if time_msc < previous_time:
                 raise ValueError("Tick CSV must be chronological")
             previous_time = time_msc
