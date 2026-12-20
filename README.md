@@ -76,6 +76,16 @@ The example numbers above are placeholders, not verified broker specifications. 
 
 The runner exports actual completed fills and daily challenge outcomes. A day is recorded as `WON` at $50 or above, `FAILED` at $0, and `UNRESOLVED` if the available day ends between those boundaries. It does not silently count an unfinished day as a win or failure.
 
+## Historical tick acquisition
+
+For broker-specific historical Bid/Ask data, see [docs/HISTORICAL_TICK_DATA.md](docs/HISTORICAL_TICK_DATA.md). On a Windows desktop with MT5 installed, the read-only exporter can request the broker's historical ticks:
+
+```bash
+python examples/export_mt5_ticks.py --symbol XAUUSD --from-date 2026-01-05 --to-date 2026-01-09 --output broker_ticks.csv
+```
+
+Use the exact symbol name from the broker's Market Watch. The exporter requests UTC days, preserves same-millisecond quotes and stops on invalid or out-of-order quotes. It does not send orders. The MetaTrader5 Python package and a running/available MT5 terminal are required.
+
 ## Regime-conditioned strategy research
 
 After replay, attribute completed trades to the market conditions at their entry time and compare strategy results:
