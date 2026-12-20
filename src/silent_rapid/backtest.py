@@ -54,6 +54,8 @@ class PaperConfig:
     break_even_trigger_account: float | None = None
     trailing_distance_price: float = 0.0
     equity_profit_lock: bool = True
+    max_risk_per_trade_fraction: float | None = None
+    max_daily_drawdown_fraction: float | None = None
 
     def validate(self) -> None:
         if self.value_per_price_unit_per_lot <= 0:
@@ -78,6 +80,10 @@ class PaperConfig:
             raise ValueError("break_even_trigger_account must be positive")
         if self.trailing_distance_price < 0:
             raise ValueError("trailing_distance_price cannot be negative")
+        for name, value in (("max_risk_per_trade_fraction", self.max_risk_per_trade_fraction),
+                            ("max_daily_drawdown_fraction", self.max_daily_drawdown_fraction)):
+            if value is not None and not 0 < value < 1:
+                raise ValueError(f"{name} must be between zero and one")
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,6 +180,7 @@ def run_backtest(
     position: dict | None = None
     last_tick: Tick | None = None
     daily_locked = False
+    daily_drawdown_locked = False
     entries_today = 0
 
     def close_position(tick: Tick, reason: str, day: str) -> None:
@@ -227,6 +234,7 @@ def run_backtest(
                 failure_balance=config.failure_balance,
             )
             daily_locked = False
+            daily_drawdown_locked = False
             entries_today = 0
 
         if position is not None:
@@ -246,6 +254,10 @@ def run_backtest(
             if config.equity_profit_lock and equity >= config.target_balance:
                 close_position(tick, "DAILY_PROFIT_LOCK", active_day)
                 daily_locked = True
+            elif (config.max_daily_drawdown_fraction is not None
+                  and equity <= config.starting_balance * (1 - config.max_daily_drawdown_fraction)):
+                close_position(tick, "DAILY_DRAWDOWN_LOCK", active_day)
+                daily_drawdown_locked = True
             elif config.break_even_trigger_account is not None:
                 update = protective_stop(
                     side=instruction.side,
@@ -274,9 +286,12 @@ def run_backtest(
                     close_position(tick, "TAKE_PROFIT", active_day)
                 elif tick.time_msc - position["entry_time_msc"] >= instruction.max_hold_ms:
                     close_position(tick, "TIME_EXIT", active_day)
+            if (position is None and config.max_daily_drawdown_fraction is not None
+                    and challenge.balance <= config.starting_balance * (1 - config.max_daily_drawdown_fraction)):
+                daily_drawdown_locked = True
 
         if (position is None and challenge is not None and challenge.status is ChallengeStatus.ACTIVE
-                and not daily_locked):
+                and not daily_locked and not daily_drawdown_locked):
             while signal_index < len(signal_list) and signal_list[signal_index].signal_time_msc < tick.time_msc:
                 instruction = signal_list[signal_index]
                 signal_index += 1
@@ -298,6 +313,17 @@ def run_backtest(
                 if config.max_trades_per_day is not None and entries_today >= config.max_trades_per_day:
                     skipped += 1
                     continue
+                if config.max_risk_per_trade_fraction is not None:
+                    estimated_stop_risk = (
+                        (instruction.stop_distance + config.adverse_slippage_per_side)
+                        * instruction.lots * config.value_per_price_unit_per_lot
+                        + (config.opening_fee_per_lot + config.round_trip_commission_per_lot)
+                        * instruction.lots
+                    )
+                    risk_budget = challenge.balance * config.max_risk_per_trade_fraction
+                    if estimated_stop_risk > risk_budget:
+                        skipped += 1
+                        continue
                 eligible_after = instruction.signal_time_msc + config.entry_latency_ms
                 if tick.time_msc <= eligible_after:
                     signal_index -= 1
@@ -340,7 +366,8 @@ def run_backtest(
         close_position(last_tick, "END_OF_DATA", active_day)
     if challenge is not None and active_day is not None:
         daily_results.append(DailyResult(
-            active_day, ("WON_EQUITY_LOCK" if daily_locked else _reported_status(challenge)),
+            active_day, ("WON_EQUITY_LOCK" if daily_locked else
+                        "DAILY_DRAWDOWN_LOCK" if daily_drawdown_locked else _reported_status(challenge)),
             challenge.balance, challenge.trades
         ))
 
@@ -435,5 +462,7 @@ def run_sniper_backtest(
         max_trades_per_day=3,
         break_even_trigger_account=1.25,
         equity_profit_lock=True,
+        max_risk_per_trade_fraction=0.01,
+        max_daily_drawdown_fraction=0.02,
     )
     return run_backtest(ticks, instructions, strict_config)
