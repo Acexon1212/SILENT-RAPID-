@@ -5,7 +5,7 @@ import pytest
 from silent_rapid.models import Side
 from silent_rapid.sniper_controls import (
     Bar, ControlAction, DailyProfitLock, DailyTradeLimiter,
-    generate_sniper_signal, in_session_wat, protective_stop,
+    generate_sniper_signal, in_session_wat, protective_stop, entry_permission,
 )
 
 
@@ -83,7 +83,7 @@ def test_sniper_returns_no_signal_without_enough_closed_bars():
 
 
 def test_sniper_detects_closed_m5_breakout_with_m15_bull_trend():
-    start = ms(2026, 12, 20, 10)
+    start = ms(2026, 12, 20, 12)
     m15 = [Bar(start + i * 900_000, 100 + i * .02, 100.2 + i * .02,
                99.9 + i * .02, 100.1 + i * .02) for i in range(60)]
     m5 = [Bar(start + i * 300_000, 100 + i * .01, 100.15 + i * .01,
@@ -94,3 +94,18 @@ def test_sniper_detects_closed_m5_breakout_with_m15_bull_trend():
     assert signal is not None
     assert signal.side is Side.BUY
     assert signal.target_price > signal.entry_reference > signal.stop_price
+
+
+
+def test_entry_permission_combines_lock_session_and_daily_cap():
+    lock = DailyProfitLock()
+    limiter = DailyTradeLimiter(3)
+    outside = ms(2026, 12, 20, 11, 30)
+    assert entry_permission(outside, 10, lock, limiter) == (
+        False, "outside_1300_1700_wat_session"
+    )
+    inside = ms(2026, 12, 20, 12, 30)
+    assert entry_permission(inside, 10, lock, limiter) == (True, "entry_permitted")
+    assert entry_permission(inside, 50, lock, limiter) == (
+        False, "equity_target_reached"
+    )
