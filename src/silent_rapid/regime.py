@@ -1,6 +1,6 @@
 """Causal market-regime tagging and trade attribution for research.
 
-Every threshold is computed from observations strictly before the current tick.
+Thresholds are computed from observations strictly before the current tick.
 This module labels conditions; it does not create or modify trading signals.
 """
 
@@ -41,7 +41,7 @@ def _spread_bucket(value: float, history: deque[float]) -> str:
     return "EXTREME"
 
 
-def _activity_or_volatility_bucket(value: float, history: deque[float]) -> str:
+def _relative_bucket(value: float, history: deque[float]) -> str:
     low = _quantile(history, 1.0 / 3.0)
     high = _quantile(history, 2.0 / 3.0)
     assert low is not None and high is not None
@@ -50,6 +50,19 @@ def _activity_or_volatility_bucket(value: float, history: deque[float]) -> str:
     if value <= high:
         return "NORMAL"
     return "HIGH"
+
+
+def _wat_session(hour: int) -> str:
+    # Broad reporting windows, not exchange-open guarantees. DST is not inferred.
+    if hour <= 6:
+        return "ASIA_EARLY"
+    if hour <= 12:
+        return "EUROPE_MORNING"
+    if hour <= 17:
+        return "EUROPE_US_OVERLAP"
+    if hour <= 21:
+        return "US_LATE"
+    return "ROLLOVER"
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,14 +75,14 @@ class RegimeSnapshot:
     volatility_bucket: str
     activity_bucket: str
     wat_hour: int
+    session_bucket: str
     ready: bool
 
 
 @dataclass(frozen=True, slots=True)
 class RegimePerformance:
-    spread_bucket: str
-    volatility_bucket: str
-    activity_bucket: str
+    dimension: str
+    bucket: str
     trades: int
     net_pnl: float
     average_net_pnl: float
@@ -89,12 +102,12 @@ class TradeLike(Protocol):
 
 
 class RegimeTagger:
-    """Tag each tick against rolling, past-only distributions.
+    """Tag ticks against rolling, past-only empirical distributions.
 
-    The current observation is classified using prior observations, then added
-    to the reference distributions. This avoids using the current tick to set
-    its own threshold. Buckets are relative to the trailing sample, not fixed
-    price units, so results must be reported with the symbol and data period.
+    Spread uses prior 50th/75th/95th percentiles. Volatility and tick activity
+    use prior 33rd/67th percentiles. Values are relative to the trailing
+    sample, not fixed price units; compare results only with symbol/period
+    context. The current tick is added only after its label is determined.
     """
 
     def __init__(
@@ -102,19 +115,22 @@ class RegimeTagger:
         *,
         min_observations: int = 100,
         max_observations: int = 5_000,
+        max_ticks: int = 100_000,
         volatility_lookback_ms: int = 5_000,
         activity_window_ms: int = 10_000,
         wat_offset_minutes: int = 60,
     ) -> None:
         if min_observations < 2 or max_observations < min_observations:
             raise ValueError("observation limits are inconsistent")
+        if max_ticks < 2:
+            raise ValueError("max_ticks must be at least 2")
         if volatility_lookback_ms <= 0 or activity_window_ms <= 0:
             raise ValueError("time windows must be positive")
         self.min_observations = min_observations
         self.volatility_lookback_ms = volatility_lookback_ms
         self.activity_window_ms = activity_window_ms
         self.wat_offset_minutes = wat_offset_minutes
-        self._ticks: deque[Tick] = deque()
+        self._ticks: deque[Tick] = deque(maxlen=max_ticks)
         self._spreads: deque[float] = deque(maxlen=max_observations)
         self._ranges: deque[float] = deque(maxlen=max_observations)
         self._activities: deque[float] = deque(maxlen=max_observations)
@@ -138,7 +154,10 @@ class RegimeTagger:
 
         volatility_cutoff = tick.time_msc - self.volatility_lookback_ms
         reference = next(
-            (prior for prior in self._ticks if prior.time_msc <= volatility_cutoff),
+            (
+                prior for prior in reversed(self._ticks)
+                if prior.time_msc <= volatility_cutoff
+            ),
             None,
         )
         trailing_range = (
@@ -148,10 +167,8 @@ class RegimeTagger:
         ready = len(self._spreads) >= self.min_observations
         if ready:
             spread_bucket = _spread_bucket(tick.spread, self._spreads)
-            volatility_bucket = _activity_or_volatility_bucket(
-                trailing_range, self._ranges
-            )
-            activity_bucket = _activity_or_volatility_bucket(
+            volatility_bucket = _relative_bucket(trailing_range, self._ranges)
+            activity_bucket = _relative_bucket(
                 float(activity_count), self._activities
             )
         else:
@@ -159,6 +176,7 @@ class RegimeTagger:
 
         wat_seconds = tick.time_msc // 1000 + self.wat_offset_minutes * 60
         wat_hour = int((wat_seconds % 86_400) // 3_600)
+        session = _wat_session(wat_hour)
 
         snapshot = RegimeSnapshot(
             time_msc=tick.time_msc,
@@ -169,6 +187,7 @@ class RegimeTagger:
             volatility_bucket=volatility_bucket,
             activity_bucket=activity_bucket,
             wat_hour=wat_hour,
+            session_bucket=session,
             ready=ready,
         )
 
@@ -184,10 +203,20 @@ def summarize_trades_by_regime(
     trades: Iterable[TradeLike],
     snapshots: Iterable[RegimeSnapshot],
 ) -> RegimeReport:
-    """Attribute each trade to the latest ready regime at or before entry."""
+    """Attribute trades to the latest ready regime at or before entry.
+
+    Results are grouped independently by each dimension. This avoids hiding
+    useful sample sizes inside a sparse four-way cross-tabulation.
+    """
     ordered = sorted(snapshots, key=lambda item: item.time_msc)
     times = [item.time_msc for item in ordered]
-    grouped: dict[tuple[str, str, str], list[float]] = {}
+    dimensions = (
+        "spread_bucket",
+        "volatility_bucket",
+        "activity_bucket",
+        "session_bucket",
+    )
+    grouped: dict[tuple[str, str], list[float]] = {}
     unclassified = 0
 
     for trade in trades:
@@ -196,22 +225,21 @@ def summarize_trades_by_regime(
             unclassified += 1
             continue
         regime = ordered[index]
-        key = (
-            regime.spread_bucket,
-            regime.volatility_bucket,
-            regime.activity_bucket,
-        )
-        grouped.setdefault(key, []).append(float(trade.net_pnl))
+        for dimension in dimensions:
+            bucket = getattr(regime, dimension)
+            grouped.setdefault((dimension, bucket), []).append(
+                float(trade.net_pnl)
+            )
 
     rows = []
-    for (spread, volatility, activity), pnl_values in sorted(grouped.items()):
+    for (dimension, bucket), pnl_values in sorted(grouped.items()):
+        total = sum(pnl_values)
         rows.append(RegimePerformance(
-            spread_bucket=spread,
-            volatility_bucket=volatility,
-            activity_bucket=activity,
+            dimension=dimension,
+            bucket=bucket,
             trades=len(pnl_values),
-            net_pnl=sum(pnl_values),
-            average_net_pnl=sum(pnl_values) / len(pnl_values),
+            net_pnl=total,
+            average_net_pnl=total / len(pnl_values),
             winning_trades=sum(value > 0 for value in pnl_values),
             losing_trades=sum(value < 0 for value in pnl_values),
         ))
