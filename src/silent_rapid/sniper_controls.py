@@ -227,6 +227,8 @@ def generate_sniper_signal(
     fast = _ema(m15_closes[-80:], 20)
     slow = _ema(m15_closes[-120:], 50) if len(m15_closes) >= 120 else _ema(m15_closes, 50)
     latest = m5_closed[-1]
+    if not in_session_wat(latest.time_msc):
+        return None
     previous = m5_closed[-breakout_lookback - 1:-1]
     atr = _atr(m5_closed)
     if atr <= 0:
@@ -248,3 +250,20 @@ def generate_sniper_signal(
     else:
         return None
     return SniperSignal(latest.time_msc, side, latest.close, stop, target, atr)
+
+
+def entry_permission(
+    time_msc: int,
+    equity: float,
+    profit_lock: DailyProfitLock,
+    trade_limiter: DailyTradeLimiter,
+) -> tuple[bool, str]:
+    """Central pre-entry gate: equity lock, fixed WAT session, then daily cap."""
+    lock_decision = profit_lock.evaluate(time_msc, equity)
+    if lock_decision.action is not ControlAction.ALLOW:
+        return False, lock_decision.reason
+    if not in_session_wat(time_msc):
+        return False, "outside_1300_1700_wat_session"
+    if not trade_limiter.can_enter(time_msc):
+        return False, "daily_trade_limit_reached"
+    return True, "entry_permitted"
