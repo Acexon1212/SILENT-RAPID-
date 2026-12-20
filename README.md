@@ -105,6 +105,25 @@ python examples/analyze_trade_diagnostics.py ticks.csv completed_trades.csv \
 
 MFE/MAE are **post-trade explanations only**. They must not be used as features for the same trade's entry decision. The contract multiplier is explicitly required and remains provisional until confirmed by the intended broker's terminal specification. Use the output to identify whether losses came from adverse movement, poor follow-through, exit timing or costs before changing a strategy.
 
+## Causal entry-spread sensitivity experiment
+
+Compare the unfiltered replay with fill-time spread limits without changing the offline strategy instructions:
+
+```bash
+python examples/analyze_spread_filter.py ticks.csv \\
+  --strategy EMA=ema_signals.csv \\
+  --strategy SupportResistance=sr_signals.csv \\
+  --strategy VolatilityBreakout=breakout_signals.csv \\
+  --thresholds 0.45,0.50,0.55,0.60 \\
+  --value-per-price-unit-per-lot 100 \\
+  --opening-fee-per-lot 15 \\
+  --slippage-per-side 0.02 \\
+  --latency-ms 250 \\
+  --output spread_filter_experiment.csv
+```
+
+The filter is evaluated against the actual executable spread at the first eligible fill quote; rejected entries do not open positions, and the replay continues chronologically so later signals can still be considered. The baseline and every threshold use the same ticks, instructions, fees, slippage and latency. This is a sensitivity experiment on the selected sample, not an independent validation set. Do not choose a threshold and report it as profitable without freezing it and testing on later unseen dates and broker-matched quotes.
+
 ## Regime-conditioned strategy research
 
 After replay, attribute completed trades to the market conditions at their entry time and compare strategy results:
