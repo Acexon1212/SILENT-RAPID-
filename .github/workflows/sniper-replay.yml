@@ -107,6 +107,23 @@ jobs:
             --trades-output ./artifact/sniper_trades.csv \
             --daily-output ./artifact/sniper_daily.csv | tee ./artifact/sniper_console_summary.txt
 
+      - name: Run pullback reclaim replay with identical execution controls
+        run: |
+          python examples/run_sniper_backtest.py \
+            ./artifact/xauusd_ticks.csv \
+            ./artifact/m5_closed.csv \
+            ./artifact/m15_closed.csv \
+            --strategy pullback_reclaim \
+            --value-per-price-unit-per-lot 100 \
+            --opening-fee-per-lot 15 \
+            --commission-per-lot 0 \
+            --slippage-per-side 0.02 \
+            --latency-ms 250 \
+            --lots 0.01 \
+            --max-hold-minutes 45 \
+            --trades-output ./artifact/pullback_reclaim_trades.csv \
+            --daily-output ./artifact/pullback_reclaim_daily.csv | tee ./artifact/pullback_reclaim_console_summary.txt
+
       - name: Record research assumptions and provenance
         run: |
           {
@@ -115,7 +132,8 @@ jobs:
             echo "start_utc=${{ steps.dates.outputs.start }}"
             echo "end_utc_inclusive=${{ inputs.end_date }}"
             echo "chart_candles=Bid OHLC; candle timestamps are close times"
-            echo "strategy=M15 EMA20/EMA50 trend plus closed M5 20-bar breakout"
+            echo "strategy_1=M15 EMA20/EMA50 trend plus closed M5 20-bar breakout"
+            echo "strategy_2=M15/M5 EMA20/EMA50 pullback reclaim; prior 1-3 bar EMA20 touch; reclaim body >=0.2 ATR; 5-bar swing stop plus 0.1 ATR; target 1.5R"
             echo "risk=max 1% estimated stop risk per trade; 2% daily drawdown lock"
             echo "challenge=USD 10 starting equity; USD 50 equity target; USD 0 failure"
             echo "session=13:00-17:00 WAT; maximum 3 entries per WAT day"
@@ -123,6 +141,7 @@ jobs:
             echo "opening_fee=USD 15 per lot; slippage=USD 0.02 per side; latency=250ms (assumptions)"
             echo "swap_rollover=not modelled"
             echo "research_only=true; no orders sent"
+            echo "pullback_reclaim=separate candidate replay; strict same risk/session/daily controls; not approved for live trading"
           } > ./artifact/sniper_assumptions.txt
 
       - name: Upload sniper research results
