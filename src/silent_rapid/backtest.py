@@ -12,6 +12,7 @@ from collections.abc import Iterable
 
 from .challenge import ChallengeStatus, DailyChallenge
 from .models import Side, Tick
+from .sniper_controls import protective_stop
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +48,12 @@ class PaperConfig:
     opening_fee_per_lot: float = 0.0
     max_entry_spread: float | None = None
     wait_for_entry_spread: bool = False
+    session_start_hour_wat: int | None = None
+    session_end_hour_wat: int | None = None
+    max_trades_per_day: int | None = None
+    break_even_trigger_account: float | None = None
+    trailing_distance_price: float = 0.0
+    equity_profit_lock: bool = True
 
     def validate(self) -> None:
         if self.value_per_price_unit_per_lot <= 0:
@@ -61,6 +68,16 @@ class PaperConfig:
             raise ValueError("Latency and entry wait cannot be negative")
         if self.max_entry_spread is not None and self.max_entry_spread <= 0:
             raise ValueError("max_entry_spread must be positive when configured")
+        if (self.session_start_hour_wat is None) != (self.session_end_hour_wat is None):
+            raise ValueError("Both session start and end must be configured together")
+        if self.session_start_hour_wat is not None and not (0 <= self.session_start_hour_wat < self.session_end_hour_wat <= 24):
+            raise ValueError("Invalid WAT session window")
+        if self.max_trades_per_day is not None and self.max_trades_per_day < 1:
+            raise ValueError("max_trades_per_day must be at least one")
+        if self.break_even_trigger_account is not None and self.break_even_trigger_account <= 0:
+            raise ValueError("break_even_trigger_account must be positive")
+        if self.trailing_distance_price < 0:
+            raise ValueError("trailing_distance_price cannot be negative")
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +173,8 @@ def run_backtest(
     challenge: DailyChallenge | None = None
     position: dict | None = None
     last_tick: Tick | None = None
+    daily_locked = False
+    entries_today = 0
 
     def close_position(tick: Tick, reason: str, day: str) -> None:
         nonlocal position, challenge
@@ -207,10 +226,41 @@ def run_backtest(
                 target_balance=config.target_balance,
                 failure_balance=config.failure_balance,
             )
+            daily_locked = False
+            entries_today = 0
 
         if position is not None:
             instruction = position["instruction"]
             executable_exit = _exit_quote(instruction.side, tick)
+            exit_fill_mark = _adverse_fill(
+                instruction.side, executable_exit, config.adverse_slippage_per_side,
+                entering=False,
+            )
+            multiplier = config.value_per_price_unit_per_lot * instruction.lots
+            direction = 1.0 if instruction.side is Side.BUY else -1.0
+            gross_mark = (exit_fill_mark - position["entry_fill"]) * multiplier * direction
+            all_fees = (
+                config.round_trip_commission_per_lot + config.opening_fee_per_lot
+            ) * instruction.lots
+            equity = challenge.balance + gross_mark - all_fees
+            if config.equity_profit_lock and equity >= config.target_balance:
+                close_position(tick, "DAILY_PROFIT_LOCK", active_day)
+                daily_locked = True
+            elif config.break_even_trigger_account is not None:
+                update = protective_stop(
+                    side=instruction.side,
+                    entry_price=position["entry_fill"],
+                    current_executable_price=exit_fill_mark,
+                    current_stop=position["stop_price"],
+                    lots=instruction.lots,
+                    value_per_price_unit_per_lot=config.value_per_price_unit_per_lot,
+                    opening_fee_per_lot=(
+                        config.opening_fee_per_lot + config.round_trip_commission_per_lot
+                    ),
+                    trigger_profit_account=config.break_even_trigger_account,
+                    trailing_distance_price=config.trailing_distance_price,
+                )
+                position["stop_price"] = update.stop_price
             if instruction.side is Side.BUY:
                 stop_hit = executable_exit <= position["stop_price"]
                 target_hit = executable_exit >= position["target_price"]
@@ -224,11 +274,27 @@ def run_backtest(
             elif tick.time_msc - position["entry_time_msc"] >= instruction.max_hold_ms:
                 close_position(tick, "TIME_EXIT", active_day)
 
-        if position is None and challenge is not None and challenge.status is ChallengeStatus.ACTIVE:
+        if (position is None and challenge is not None and challenge.status is ChallengeStatus.ACTIVE
+                and not daily_locked):
             while signal_index < len(signal_list) and signal_list[signal_index].signal_time_msc < tick.time_msc:
                 instruction = signal_list[signal_index]
                 signal_index += 1
                 if _day_key(instruction.signal_time_msc, config.day_utc_offset_minutes) != active_day:
+                    skipped += 1
+                    continue
+                if config.session_start_hour_wat is not None:
+                    local_time = datetime.fromtimestamp(
+                        tick.time_msc / 1000, tz=timezone.utc
+                    ) + timedelta(minutes=config.day_utc_offset_minutes)
+                    minute_of_day = local_time.hour * 60 + local_time.minute
+                    if not (
+                        config.session_start_hour_wat * 60
+                        <= minute_of_day
+                        < config.session_end_hour_wat * 60
+                    ):
+                        skipped += 1
+                        continue
+                if config.max_trades_per_day is not None and entries_today >= config.max_trades_per_day:
                     skipped += 1
                     continue
                 eligible_after = instruction.signal_time_msc + config.entry_latency_ms
@@ -257,6 +323,7 @@ def run_backtest(
                 else:
                     stop_price = entry_fill + instruction.stop_distance
                     target_price = entry_fill - instruction.target_distance
+                entries_today += 1
                 position = {
                     "instruction": instruction,
                     "entry_time_msc": tick.time_msc,
@@ -272,7 +339,8 @@ def run_backtest(
         close_position(last_tick, "END_OF_DATA", active_day)
     if challenge is not None and active_day is not None:
         daily_results.append(DailyResult(
-            active_day, _reported_status(challenge), challenge.balance, challenge.trades
+            active_day, ("WON_EQUITY_LOCK" if daily_locked else _reported_status(challenge)),
+            challenge.balance, challenge.trades
         ))
 
     return BacktestResult(tuple(results), tuple(daily_results), skipped)
