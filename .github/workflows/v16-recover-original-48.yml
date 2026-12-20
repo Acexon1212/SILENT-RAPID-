@@ -60,3 +60,5 @@ jobs:
           path: artifacts/v162_original_48/
           if-no-files-found: warn
           retention-days: 30
+
+# Recovery workflow activation checkpoint.
