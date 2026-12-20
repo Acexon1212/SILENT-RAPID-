@@ -196,9 +196,7 @@ def main() -> int:
         for i in range((dt.date(args.year, 12, 31) - dt.date(args.year, 1, 1)).days + 1)
         if (dt.date(args.year, 1, 1) + dt.timedelta(days=i)).weekday() < 5
     ]
-    # Good Friday: no XAUUSD trading session in the original V16 calendar.
-    if args.year == 2024:
-        weekdays = [day for day in weekdays if day != dt.date(2024, 3, 29)]
+    # Keep all weekdays, including inactive holidays, to match V16's 262-day denominator.
 
     jobs = [(day, side) for day in weekdays for side in SIDES]
     statuses: list[tuple[str, str, str]] = []
