@@ -34,7 +34,7 @@ def test_sell_trade_uses_bid_entry_and_ask_exit():
     ticks = [
         Tick(t0, 100.00, 100.10),
         Tick(t0 + 100, 99.98, 100.08),
-        Tick(t0 + 200, 99.40, 99.50),
+        Tick(t0 + 200, 99.30, 99.40),
     ]
     result = run_backtest(
         ticks,
@@ -43,9 +43,9 @@ def test_sell_trade_uses_bid_entry_and_ask_exit():
     )
     trade = result.trades[0]
     assert trade.entry_fill == pytest.approx(99.98)
-    assert trade.exit_fill == pytest.approx(99.50)
+    assert trade.exit_fill == pytest.approx(99.40)
     assert trade.exit_reason == "TAKE_PROFIT"
-    assert trade.net_pnl == pytest.approx(0.48)
+    assert trade.net_pnl == pytest.approx(0.58)
 
 
 def test_challenge_stops_after_target_and_restarts_next_wat_day():
