@@ -47,6 +47,20 @@ Both directions lose. Removing only BUY or only SELL is not supported as a fix b
 
 Stop losses dominate. This is consistent with the low win rate and negative expectancy. A new candidate should investigate entry quality and stop placement, not simply widen targets or increase size.
 
+### Executable-side MFE/MAE audit
+
+Excursions were recomputed from the downloaded tick file for each of the 103 candidate trades, from entry through exit. BUY positions use Bid and SELL positions use Ask. At 0.01 lot and the provisional $100 per $1 move per 1.00 lot, $1 of price movement corresponds to $1 of account P/L before costs.
+
+| Outcome | Trades | Median favourable excursion | Median adverse excursion |
+|---|---:|---:|---:|
+| Losing trades | 66 | $0.692 | $2.524 |
+| Winning trades | 37 | $3.285 | $1.390 |
+| Stop-loss exits | 61 | $0.540 | $2.547 |
+| Take-profit exits | 33 | $3.285 | $1.350 |
+| Time exits | 9 | $2.210 | $2.140 |
+
+The losing trades generally experienced substantially more adverse movement than favourable movement. This points to weak entry selection rather than merely a spread threshold problem. It does not prove that a wider stop or different target would help; changing exits without a fresh test risks disguising poor entries.
+
 ### Entry spread buckets
 
 | Fill-time spread | Trades | Net P/L | Mean P/L |
