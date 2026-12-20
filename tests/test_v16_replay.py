@@ -75,7 +75,7 @@ def test_one_loss_policy_stops_candidate_g_for_that_day():
     # SELL is stopped when BID high rises 3.5 above entry.
     bars = [
         [100, 100, 100, 100, 100.2, 100.2, 100.2, 100.2],
-        [104, 104, 104, 104, 104.2, 104.2, 104.2, 104.2],
+        [100, 104, 100, 103, 100.2, 104.2, 100.2, 103.2],
         [100, 100, 100, 100, 100.2, 100.2, 100.2, 100.2],
     ]
     schedules = {("H02", 4): [0, 2]}
