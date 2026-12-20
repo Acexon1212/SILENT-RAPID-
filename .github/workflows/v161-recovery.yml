@@ -1,0 +1,70 @@
+name: V16.1 - Recover 2024 XAUUSD M1 Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Historical year (V16.1 baseline is 2024)"
+        required: true
+        default: "2024"
+        type: choice
+        options:
+          - "2024"
+      workers:
+        description: "Concurrent downloads (keep low to reduce HTTP 503)"
+        required: true
+        default: "2"
+        type: choice
+        options:
+          - "1"
+          - "2"
+      attempts:
+        description: "Retries per BID/ASK file"
+        required: true
+        default: "5"
+        type: choice
+        options:
+          - "3"
+          - "5"
+          - "7"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v161-recovery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install data tools
+        run: python -m pip install --upgrade pip numpy pandas requests
+
+      - name: Recover and validate BID/ASK candles
+        run: |
+          set -euo pipefail
+          python scripts/recover_v16_2024.py \
+            --year "${{ inputs.year }}" \
+            --workers "${{ inputs.workers }}" \
+            --attempts "${{ inputs.attempts }}"
+
+      - name: Upload recovery artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-v161-xauusd-${{ inputs.year }}
+          path: artifacts/v161/
+          if-no-files-found: warn
+          retention-days: 30
