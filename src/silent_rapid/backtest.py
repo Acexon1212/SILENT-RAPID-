@@ -6,13 +6,13 @@ All triggers use executable exit-side quotes; fills include adverse slippage.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from .challenge import ChallengeStatus, DailyChallenge
 from .models import Side, Tick
-from .sniper_controls import protective_stop
+from .sniper_controls import Bar, generate_sniper_signal, protective_stop
 
 
 @dataclass(frozen=True, slots=True)
@@ -345,3 +345,91 @@ def run_backtest(
         ))
 
     return BacktestResult(tuple(results), tuple(daily_results), skipped)
+
+
+
+def build_sniper_instructions(
+    m5_closed: Sequence[Bar],
+    m15_closed: Sequence[Bar],
+    *,
+    lots: float = 0.01,
+    max_hold_ms: int = 45 * 60 * 1000,
+    breakout_lookback: int = 20,
+) -> tuple[TradeInstruction, ...]:
+    """Convert closed M5/M15 candles into causal tick-replay instructions.
+
+    Bar.time_msc is the candle CLOSE timestamp, not its open timestamp.
+    Each M5 decision sees only M5 candles up to that close and M15 candles
+    whose close timestamps are no later than that M5 close. A full 120-bar
+    M15 history is required to warm up the EMA50 context.
+    """
+    if lots <= 0 or max_hold_ms <= 0:
+        raise ValueError("lots and max_hold_ms must be positive")
+    m5 = tuple(m5_closed)
+    m15 = tuple(m15_closed)
+    if any(a.time_msc >= b.time_msc for a, b in zip(m5, m5[1:])):
+        raise ValueError("M5 bars must be strictly chronological")
+    if any(a.time_msc >= b.time_msc for a, b in zip(m15, m15[1:])):
+        raise ValueError("M15 bars must be strictly chronological")
+
+    instructions: list[TradeInstruction] = []
+    m15_end = 0
+    for index, latest in enumerate(m5):
+        while m15_end < len(m15) and m15[m15_end].time_msc <= latest.time_msc:
+            m15_end += 1
+        available_m15 = m15[max(0, m15_end - 120):m15_end]
+        if len(available_m15) < 120:
+            continue
+        history_m5 = m5[max(0, index - max(20, breakout_lookback)):index + 1]
+        signal = generate_sniper_signal(
+            history_m5,
+            available_m15,
+            breakout_lookback=breakout_lookback,
+        )
+        if signal is None:
+            continue
+        stop_distance = abs(signal.entry_reference - signal.stop_price)
+        target_distance = abs(signal.target_price - signal.entry_reference)
+        instructions.append(TradeInstruction(
+            signal_time_msc=signal.time_msc,
+            side=signal.side,
+            stop_distance=stop_distance,
+            target_distance=target_distance,
+            lots=lots,
+            max_hold_ms=max_hold_ms,
+            strategy="M15_TREND_M5_BREAKOUT",
+        ))
+    return tuple(instructions)
+
+
+def run_sniper_backtest(
+    ticks: Iterable[Tick],
+    m5_closed: Sequence[Bar],
+    m15_closed: Sequence[Bar],
+    config: PaperConfig,
+    *,
+    lots: float = 0.01,
+    max_hold_ms: int = 45 * 60 * 1000,
+    breakout_lookback: int = 20,
+) -> BacktestResult:
+    """Generate closed-candle sniper signals and replay them with agreed controls.
+
+    This enforces the user's fixed 13:00–17:00 WAT session, three-entry daily
+    maximum, $1.25 net break-even trigger, and daily equity profit lock.
+    """
+    instructions = build_sniper_instructions(
+        m5_closed,
+        m15_closed,
+        lots=lots,
+        max_hold_ms=max_hold_ms,
+        breakout_lookback=breakout_lookback,
+    )
+    strict_config = replace(
+        config,
+        session_start_hour_wat=13,
+        session_end_hour_wat=17,
+        max_trades_per_day=3,
+        break_even_trigger_account=1.25,
+        equity_profit_lock=True,
+    )
+    return run_backtest(ticks, instructions, strict_config)
