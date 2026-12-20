@@ -63,3 +63,16 @@ The strongest training-only RSI configuration made just +$0.18 across the traini
 ## Next research direction
 
 Do not keep optimizing these same parameter grids against the holdout. Preserve the holdout as used. The next meaningful experiment should use a fresh later period or broker-specific Bid/Ask ticks and evaluate a materially different entry hypothesis. Before any tick-based promotion, verify the broker's XAUUSD contract size, minimum volume/step, commission, spread distribution, and execution rules.
+
+
+## Second screening cycle: Supertrend flip scalper
+
+A separate 144-configuration sweep tested Supertrend direction flips with ATR stops/targets, holding-time limits, and an optional tick-volume filter. It used the same chronological train/holdout split and the same $0.214 estimated round-trip cost.
+
+- Positive holdout configurations: **0 / 144**.
+- Positive on both training and holdout: **0 / 144**.
+- Best holdout configuration: Supertrend period 10, multiplier 4, SL 1.5 ATR, TP 2 ATR, 10-bar max hold, volume above 1.3x average.
+- That configuration produced training net P/L **-$206.13** and holdout net P/L **-$36.00** across the daily-reset challenge.
+- Holdout average daily ending balance: **$8.88**; daily $50 wins: **0**; daily $0 failures: **0**.
+
+This family is also rejected. It does not justify further tuning on this already-used holdout.
