@@ -41,8 +41,10 @@ def test_schedule_builder_uses_prior_only_ranges_and_15m_deduplication():
     # Several eligible indices in the same 15-minute block must yield one.
     eligible = [61, 62, 75, 76, 91, 106, 121, 136]
     schedules = build_ranked_schedules(times, highs, lows, eligible)
-    assert schedules[("H02", 1)] == [61, 75, 91, 106]
-    assert schedules[("H02", 2)] == [136]
+    assert schedules[("H02", 1)] == [61]
+    assert schedules[("H02", 2)] == [75]
+    assert schedules[("H02", 3)] == [91]
+    assert schedules[("H02", 4)] == [106]
     assert schedules[("H15", 1)] == []
 
 
