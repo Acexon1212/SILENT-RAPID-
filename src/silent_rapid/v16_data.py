@@ -11,7 +11,7 @@ from pathlib import Path
 from silent_rapid.v16_replay import AccountConfig, Session, build_ranked_schedules
 
 REQUIRED_COLUMNS = {
-    "Unnamed: 0", "Date", "BID_open", "BID_close", "BID_low", "BID_high",
+    "Date", "BID_open", "BID_close", "BID_low", "BID_high",
     "ASK_open", "ASK_close", "ASK_low", "ASK_high", "Spread",
 }
 SESSION_ROWS = 1_140
@@ -31,10 +31,14 @@ def load_v161_sessions(
     with gzip.open(csv_gz_path, "rt", newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         fields = set(reader.fieldnames or ())
+        time_column = "Unnamed: 0" if "Unnamed: 0" in fields else "" if "" in fields else None
+        if time_column is None:
+            raise ValueError("Historical CSV missing its timestamp/index column")
         missing = REQUIRED_COLUMNS - fields
         if missing:
             raise ValueError(f"Historical CSV missing columns: {sorted(missing)}")
         for row in reader:
+            row["_timestamp"] = row[time_column]
             grouped[row["Date"]].append(row)
 
     sessions: list[Session] = []
@@ -43,7 +47,7 @@ def load_v161_sessions(
         if len(rows) != SESSION_ROWS:
             raise ValueError(f"{date}: expected {SESSION_ROWS} rows, got {len(rows)}")
 
-        times = [datetime.fromisoformat(row["Unnamed: 0"]) for row in rows]
+        times = [datetime.fromisoformat(row["_timestamp"]) for row in rows]
         expected_start = datetime.fromisoformat(f"{date}T01:00:00+00:00")
         if times[0] != expected_start or times[-1] != expected_start + timedelta(minutes=SESSION_ROWS - 1):
             raise ValueError(f"{date}: unexpected session boundaries")
