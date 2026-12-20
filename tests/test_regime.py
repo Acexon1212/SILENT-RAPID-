@@ -12,7 +12,7 @@ class Trade:
     net_pnl: float
 
 
-def test_regime_tagger_uses_warmup_then_classifies():
+def test_regime_tagger_uses_warmup_then_classifies_spread():
     tagger = RegimeTagger(
         min_observations=3,
         max_observations=20,
@@ -29,7 +29,10 @@ def test_regime_tagger_uses_warmup_then_classifies():
     assert third.spread_bucket == "WARMUP"
     assert fourth.ready is True
     assert fourth.spread_bucket == "EXTREME"
-    assert fourth.volatility_bucket in {"LOW", "NORMAL", "HIGH"}
+    assert fourth.session_bucket in {
+        "ASIA_EARLY", "EUROPE_MORNING", "EUROPE_US_OVERLAP",
+        "US_LATE", "ROLLOVER",
+    }
 
 
 def test_regime_tagger_rejects_out_of_order_ticks():
@@ -39,7 +42,7 @@ def test_regime_tagger_rejects_out_of_order_ticks():
         tagger.update(Tick(1_000, 100.0, 100.2))
 
 
-def test_trade_attribution_uses_latest_prior_snapshot_and_counts_warmup():
+def test_trade_attribution_groups_independent_dimensions_and_warmup():
     tagger = RegimeTagger(
         min_observations=2,
         volatility_lookback_ms=500,
@@ -54,5 +57,6 @@ def test_trade_attribution_uses_latest_prior_snapshot_and_counts_warmup():
     report = summarize_trades_by_regime(trades, snapshots)
 
     assert report.unclassified_trades == 1
-    assert sum(group.trades for group in report.groups) == 1
-    assert report.groups[0].net_pnl == pytest.approx(-0.5)
+    assert len(report.groups) == 4
+    assert all(group.trades == 1 for group in report.groups)
+    assert all(group.net_pnl == pytest.approx(-0.5) for group in report.groups)
