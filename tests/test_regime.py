@@ -63,8 +63,8 @@ def test_trade_attribution_groups_strategy_and_independent_regimes():
     assert report.unclassified_trades == 1
     assert len(report.groups) == 5
     strategy_rows = [row for row in report.groups if row.dimension == "strategy"]
-    assert len(strategy_rows) == 1
-    assert strategy_rows[0].bucket == "pullback"
-    assert strategy_rows[0].net_pnl == pytest.approx(-0.5)
+    assert len(strategy_rows) == 2
+    strategy_totals = {row.bucket: row.net_pnl for row in strategy_rows}
+    assert strategy_totals == {"momentum": 1.0, "pullback": -0.5}
     assert all(row.trades == 1 for row in report.groups)
     assert all(row.net_pnl == pytest.approx(-0.5) for row in report.groups)
