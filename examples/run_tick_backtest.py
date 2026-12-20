@@ -15,6 +15,8 @@ def main() -> None:
     parser.add_argument("--value-per-price-unit-per-lot", type=float, required=True)
     parser.add_argument("--commission-per-lot", type=float, default=0.0,
                         help="Total round-trip commission in account currency per lot")
+    parser.add_argument("--opening-fee-per-lot", type=float, default=0.0,
+                        help="Broker fee charged once on entry, in account currency per lot")
     parser.add_argument("--slippage-per-side", type=float, default=0.0,
                         help="Adverse slippage in price units per fill; calibrate from broker fills")
     parser.add_argument("--latency-ms", type=int, default=0)
@@ -30,6 +32,7 @@ def main() -> None:
         PaperConfig(
             value_per_price_unit_per_lot=args.value_per_price_unit_per_lot,
             round_trip_commission_per_lot=args.commission_per_lot,
+            opening_fee_per_lot=args.opening_fee_per_lot,
             adverse_slippage_per_side=args.slippage_per_side,
             entry_latency_ms=args.latency_ms,
             max_entry_wait_ms=args.max_entry_wait_ms,
