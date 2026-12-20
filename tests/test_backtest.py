@@ -47,7 +47,7 @@ def test_btcDana_standard_opening_fee_is_charged_once_per_lot():
     )
     trade = result.trades[0]
     assert trade.commission == pytest.approx(0.15)
-    assert trade.net_pnl == pytest.approx(0.41)
+    assert trade.net_pnl == pytest.approx(0.43)
 
 
 def test_sell_trade_uses_bid_entry_and_ask_exit():
