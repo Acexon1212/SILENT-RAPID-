@@ -23,6 +23,10 @@ The example contract in the unit tests is a synthetic arithmetic fixture, not a 
 
 Slippage is measured as adverse difference between requested executable price and fill price. The estimator uses the median of previously observed adverse slippage samples and charges an estimate on both entry and exit. A live execution adapter would be needed to gather real fills; this repository intentionally contains no order sender.
 
+## Starter thresholds
+
+The values in `GateConfig` are software defaults for tests and initial wiring only. They are not broker-calibrated settings and must not be treated as suitable live-trading thresholds. Calibrate them on training ticks by symbol, broker, account type and session, then freeze them before chronological holdout validation.
+
 ## Entry gate
 
 The gate rejects stale quotes, excessive or expanded spread, insufficient/excessive velocity when configured, misaligned velocity when configured, non-positive expected net value and inadequate expected-gross-to-cost ratio.
