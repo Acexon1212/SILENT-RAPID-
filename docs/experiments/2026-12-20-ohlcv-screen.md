@@ -100,3 +100,18 @@ Three previously selected candidate configurations were replayed unchanged, then
 The spread-filtered positive holdout results are not promotions: each corresponding training result was negative, and the trade counts (3–11 per segment) are far too small to establish an edge. None of these candidates reached $50 on any reported holdout day. The unfiltered Bollinger and Supertrend variants also produced multiple $0 failure days.
 
 **Conclusion:** using actual bid/ask candle sides made the execution-cost problem clearer; none of the three candidates generalized across training and holdout. This dataset is still minute OHLC, not tick-by-tick quotes, and the estimated commission/slippage must be replaced with the target broker's verified specifications before any promotion.
+
+
+## Fourth screening cycle: spread-aware entry filter on bid/ask data
+
+The training period was used to choose an entry spread cap from $0.25, $0.50, $0.75, $1.00, $1.50, $2.00 and $3.00. The selected cap was then evaluated unchanged on the holdout period.
+
+| Candidate | Selected cap | Training result | Holdout result | Trades (train / holdout) |
+|---|---:|---:|---:|---:|
+| RSI reversal 20/80 | $0.50 | +$3.38 | -$2.82 | 9 / 11 |
+| Bollinger/RSI fade | $0.25 | -$3.77 | +$0.74 | 8 / 9 |
+| Supertrend 10x4 | $0.25 | -$2.25 | +$0.01 | 4 / 3 |
+
+No candidate was positive in both segments. The tiny positive holdout results for Bollinger and Supertrend are not meaningful evidence: their training results were negative and they generated only 3–9 trades per segment. The RSI candidate's training gain did not persist in holdout.
+
+**Decision:** spread filtering reduces some bad trades but has not revealed a repeatable edge or any $50 challenge wins. Do not promote these configurations.
