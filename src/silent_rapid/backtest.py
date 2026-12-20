@@ -117,6 +117,7 @@ class BacktestResult:
     trades: tuple[PaperTradeResult, ...]
     daily: tuple[DailyResult, ...]
     skipped_signals: int
+    risk_rejected_signals: int = 0
 
 
 def _day_key(time_msc: int, offset_minutes: int) -> str:
@@ -174,6 +175,7 @@ def run_backtest(
     results: list[PaperTradeResult] = []
     daily_results: list[DailyResult] = []
     skipped = 0
+    risk_rejected = 0
     signal_index = 0
     active_day: str | None = None
     challenge: DailyChallenge | None = None
@@ -323,6 +325,7 @@ def run_backtest(
                     risk_budget = challenge.balance * config.max_risk_per_trade_fraction
                     if estimated_stop_risk > risk_budget:
                         skipped += 1
+                        risk_rejected += 1
                         continue
                 eligible_after = instruction.signal_time_msc + config.entry_latency_ms
                 if tick.time_msc <= eligible_after:
@@ -371,7 +374,7 @@ def run_backtest(
             challenge.balance, challenge.trades
         ))
 
-    return BacktestResult(tuple(results), tuple(daily_results), skipped)
+    return BacktestResult(tuple(results), tuple(daily_results), skipped, risk_rejected)
 
 
 
@@ -441,8 +444,9 @@ def run_sniper_backtest(
 ) -> BacktestResult:
     """Generate closed-candle sniper signals and replay them with agreed controls.
 
-    This enforces the user's fixed 13:00–17:00 WAT session, three-entry daily
-    maximum, $1.25 net break-even trigger, and daily equity profit lock.
+    This enforces 13:00–17:00 WAT, a three-entry maximum, 1% max risk per
+    trade, 2% daily equity drawdown lock, $1.25 net break-even and the $50
+    daily equity profit lock. Broker minimum volume can make trades ineligible.
     """
     instructions = build_sniper_instructions(
         m5_closed,
