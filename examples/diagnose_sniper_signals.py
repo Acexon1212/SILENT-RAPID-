@@ -44,6 +44,7 @@ def main() -> None:
     signals = builder(m5, m15, lots=args.lots, max_hold_ms=45 * 60 * 1000)
     ticks = list(read_ticks(args.ticks_csv))
     tick_times = [tick.time_msc for tick in ticks]
+    available_wat_days = {wat_day(t.time_msc) for t in ticks}
     counts: dict[str, int] = {}
     rows = []
     for signal in signals:
@@ -55,7 +56,7 @@ def main() -> None:
                           * signal.lots * args.value_per_price_unit_per_lot
                           + args.opening_fee_per_lot * signal.lots)
         risk_budget = 10.0 * 0.01
-        if wat_day(signal.signal_time_msc) not in {wat_day(t.time_msc) for t in ticks}:
+        if wat_day(signal.signal_time_msc) not in available_wat_days:
             reason = "NO_TICK_DATA_FOR_SIGNAL_DAY"
         elif idx >= len(ticks):
             reason = "NO_LATER_QUOTE"
@@ -65,6 +66,8 @@ def main() -> None:
             spread = tick.spread
             if wat_day(tick.time_msc) != wat_day(signal.signal_time_msc):
                 reason = "SIGNAL_DAY_BOUNDARY"
+            elif tick.time_msc - (signal.signal_time_msc + args.latency_ms) > 2_000:
+                reason = "ENTRY_WAIT_TIMEOUT"
             else:
                 local = datetime.fromtimestamp(tick.time_msc / 1000, timezone.utc) + timedelta(hours=1)
                 minute = local.hour * 60 + local.minute
