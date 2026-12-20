@@ -24,6 +24,11 @@ def main() -> None:
     parser.add_argument("--max-entry-spread", type=float, default=None,
                         help="Skip an entry when the actual fill-time spread exceeds this price value")
     parser.add_argument("--wat-offset-minutes", type=int, default=60)
+    parser.add_argument("--session-start-wat", type=int, default=13)
+    parser.add_argument("--session-end-wat", type=int, default=17)
+    parser.add_argument("--max-trades-per-day", type=int, default=3)
+    parser.add_argument("--break-even-trigger", type=float, default=1.25)
+    parser.add_argument("--trailing-distance-price", type=float, default=0.0)
     parser.add_argument("--trades-output", default="completed_trades.csv")
     parser.add_argument("--daily-output", default="daily_challenge.csv")
     args = parser.parse_args()
@@ -40,6 +45,12 @@ def main() -> None:
             max_entry_wait_ms=args.max_entry_wait_ms,
             max_entry_spread=args.max_entry_spread,
             day_utc_offset_minutes=args.wat_offset_minutes,
+            session_start_hour_wat=args.session_start_wat,
+            session_end_hour_wat=args.session_end_wat,
+            max_trades_per_day=args.max_trades_per_day,
+            break_even_trigger_account=args.break_even_trigger,
+            trailing_distance_price=args.trailing_distance_price,
+            equity_profit_lock=True,
         ),
     )
     write_backtest_results(result, args.trades_output, args.daily_output)
