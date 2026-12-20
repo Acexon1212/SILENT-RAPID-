@@ -40,6 +40,10 @@ Required columns: `time_msc,bid,ask`. Optional columns: `last,volume,flags`.
 
 Use timestamps in Unix milliseconds. Prices must be positive and Ask must be greater than or equal to Bid. The collector writes a header and appends ticks to a CSV file in the MT5 common files folder.
 
+## Daily challenge state
+
+`DailyChallenge` tracks one isolated $10-to-$50 paper day. Net trade P/L compounds intraday; it marks WIN at $50 and FAIL at $0. Create a new instance for each new daily challenge. This is bookkeeping only: it does not generate signals, size positions, or guarantee the target.
+
 ## What the engine measures
 
 1. **Bid/Ask:** BUY is evaluated from Ask and SELL from Bid; mid-price is used only for movement measurements.
