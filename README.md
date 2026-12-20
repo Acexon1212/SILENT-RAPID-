@@ -57,6 +57,23 @@ Use timestamps in Unix milliseconds. Prices must be positive and Ask must be gre
 
 The gate accepts a strategy's expected favourable movement as an input. It does not invent a price forecast. A strategy must produce that estimate using information available at the signal timestamp; otherwise the cost-coverage result is not meaningful.
 
+## Tick-replay paper backtest
+
+The replay engine in `src/silent_rapid/backtest.py` accepts chronological Bid/Ask ticks and a separate CSV of precomputed strategy instructions. It models Ask-entry/Bid-exit for BUY, Bid-entry/Ask-exit for SELL, adverse slippage on both fills, round-trip commission, stop/target triggers, maximum holding time, and one open position at a time. It resets the challenge at Nigeria time (UTC+1) midnight by default. It does **not** invent strategy signals.
+
+Signal CSV columns: `signal_time_msc,side,stop_distance,target_distance,lots`; optional columns: `max_hold_ms,strategy`. Entry uses the first quote strictly after the signal plus configured latency.
+
+Example command (replace every cost input with verified broker values):
+
+```bash
+python examples/run_tick_backtest.py ticks.csv signals.csv \\
+  --value-per-price-unit-per-lot 20 \\
+  --commission-per-lot 15 \\
+  --slippage-per-side 0.02
+```
+
+The example numbers above are placeholders, not verified broker specifications. Do not interpret an empty or synthetic signal file as a strategy result.
+
 ## Next validation milestone
 
 Collect broker-specific XAUUSD ticks in MT5, verify contract settings, replay the ticks chronologically, calibrate spread/slippage on training data only, and validate the frozen configuration on a later unseen period. Only after this should strategy entry logic be integrated and compared against the $10-to-$50 daily challenge.
