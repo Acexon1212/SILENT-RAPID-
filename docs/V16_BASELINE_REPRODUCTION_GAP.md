@@ -54,3 +54,15 @@ The previously reported recovery counts (178 included, 81 missing, 3 inactive) a
 ## Decision
 
 Do not start the F/G/H expanded replay yet. The exact notebook definitions and the correct continuous-equity $30 simulator are prerequisites. Do not change frozen strategy parameters or use the newer $50 wrappers to fill this gap.
+
+
+## Update — 2026-12-21: source and artifact inspection completed
+
+- Extracted the exact frozen F/G/H tuples from notebook V15.2 cell 54 and verified that V16 cell 55 asserts the copied definitions equal `C152`.
+- Recorded the schedule builder, account assumptions, and execution semantics in [V16_FGH_FROZEN_SPEC_AND_ARTIFACT_AUDIT.md](V16_FGH_FROZEN_SPEC_AND_ARTIFACT_AUDIT.md).
+- Downloaded and independently inspected artifact `silent-rapid-v161-xauusd-2024` (ID `17394060657`).
+- Confirmed the artifact's coverage: 178 included dates, 81 missing-download dates, 3 inactive dates; 202,920 rows, exactly 1,140 rows for each included date.
+- Confirmed the included CSV has no negative opening spreads; its maximum spread is about $5.95, so the original $0.80 entry filter remains necessary.
+- The notebook's saved V16 baseline output is now captured in the frozen-spec report, but the baseline has not yet been independently reproduced by standalone repository code.
+
+**Current gate:** implementation and deterministic tests for the extracted V15.1 schedule/execution/account semantics. Do not claim that the 178-day F/G/H replay is complete.
