@@ -226,7 +226,8 @@ def run_backtest(
                 close_position(last_tick, "DAY_END", active_day)
             if challenge is not None and active_day is not None:
                 daily_results.append(DailyResult(
-                    active_day, _reported_status(challenge),
+                    active_day, ("WON_EQUITY_LOCK" if daily_locked else
+                                 "DAILY_DRAWDOWN_LOCK" if daily_drawdown_locked else _reported_status(challenge)),
                     challenge.balance, challenge.trades
                 ))
             active_day = day
