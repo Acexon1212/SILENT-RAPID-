@@ -185,3 +185,81 @@ def test_spread_filter_wait_expires_without_entry():
 def test_max_entry_spread_must_be_positive():
     with pytest.raises(ValueError, match="max_entry_spread"):
         run_backtest([], [], PaperConfig(1.0, 0.0, max_entry_spread=0.0))
+
+
+
+def test_equity_profit_lock_closes_open_position_and_blocks_rest_of_wat_day():
+    t0 = int(datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    ticks = [
+        Tick(t0, 100.0, 100.1),
+        Tick(t0 + 100, 100.0, 100.1),
+        Tick(t0 + 200, 140.3, 140.4),
+        Tick(t0 + 300, 140.3, 140.4),
+    ]
+    signals = [
+        TradeInstruction(t0, Side.BUY, 1.0, 100.0, 0.01, strategy="sniper"),
+        TradeInstruction(t0 + 250, Side.BUY, 1.0, 2.0, 0.01, strategy="sniper"),
+    ]
+    result = run_backtest(
+        ticks, signals,
+        PaperConfig(
+            value_per_price_unit_per_lot=100.0,
+            round_trip_commission_per_lot=0.0,
+            opening_fee_per_lot=15.0,
+            starting_balance=10.0,
+            target_balance=50.0,
+        ),
+    )
+    assert len(result.trades) == 1
+    assert result.trades[0].exit_reason == "DAILY_PROFIT_LOCK"
+    assert result.daily[0].status == "WON_EQUITY_LOCK"
+    assert result.daily[0].ending_balance >= 50.0
+    assert result.skipped_signals >= 1
+
+
+def test_backtest_enforces_configured_wat_session_and_daily_entry_cap():
+    t0 = int(datetime(2027, 1, 5, 11, 59, tzinfo=timezone.utc).timestamp() * 1000)
+    ticks = [
+        Tick(t0, 100.0, 100.1),
+        Tick(t0 + 100, 100.0, 100.1),
+        Tick(t0 + 60_000, 100.0, 100.1),  # 13:00 WAT
+        Tick(t0 + 60_100, 100.0, 100.1),
+        Tick(t0 + 60_200, 101.0, 101.1),
+        Tick(t0 + 60_300, 101.0, 101.1),
+    ]
+    signals = [
+        TradeInstruction(t0, Side.BUY, 0.2, 0.5, 0.01),
+        TradeInstruction(t0 + 60_050, Side.BUY, 0.2, 0.5, 0.01),
+    ]
+    result = run_backtest(
+        ticks, signals,
+        PaperConfig(
+            100.0, 0.0, session_start_hour_wat=13, session_end_hour_wat=17,
+            max_trades_per_day=1,
+        ),
+    )
+    assert len(result.trades) == 1
+    assert result.trades[0].signal_time_msc == t0 + 60_050
+    assert result.skipped_signals == 1
+
+
+def test_break_even_stop_is_activated_after_net_profit_trigger():
+    t0 = int(datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    ticks = [
+        Tick(t0, 100.0, 100.1),
+        Tick(t0 + 100, 100.0, 100.1),
+        Tick(t0 + 200, 101.5, 101.6),
+        Tick(t0 + 300, 100.2, 100.3),
+    ]
+    result = run_backtest(
+        ticks,
+        [TradeInstruction(t0, Side.BUY, 1.0, 10.0, 0.01)],
+        PaperConfig(
+            100.0, 0.0, opening_fee_per_lot=15.0,
+            break_even_trigger_account=1.25,
+        ),
+    )
+    assert len(result.trades) == 1
+    assert result.trades[0].exit_reason == "STOP_LOSS"
+    # The stop protected the opening fee, but the next quote gapped below it.
+    assert result.trades[0].net_pnl < 0
