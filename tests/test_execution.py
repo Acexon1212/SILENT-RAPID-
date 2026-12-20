@@ -9,6 +9,7 @@ def test_buy_uses_ask_and_costs_round_trip():
     signal = Signal(Side.BUY, expected_move_price=1.0)
     result = estimate_round_trip(Side.BUY, 2650.10, 2650.30, signal, contract, slip)
     assert result.entry_price == 2650.30
+    assert result.exit_price_before_slippage == 2651.10
     assert round(result.spread_cost_account, 5) == 0.04
     assert round(result.slippage_cost_account, 5) == 0.008
     assert round(result.total_cost_account, 5) == 0.198
@@ -16,7 +17,7 @@ def test_buy_uses_ask_and_costs_round_trip():
     assert round(result.expected_net_account, 5) == 0.002
 
 
-def test_sell_uses_bid():
+def test_sell_uses_bid_and_exits_at_ask():
     result = estimate_round_trip(
         Side.SELL, 2650.10, 2650.30,
         Signal(Side.SELL, 1.0),
@@ -24,4 +25,11 @@ def test_sell_uses_bid():
         SlippageEstimator(),
     )
     assert result.entry_price == 2650.10
-    assert result.exit_price_before_slippage == 2649.10
+    assert result.exit_price_before_slippage == 2649.30
+
+
+def test_observed_adverse_slippage_is_side_aware():
+    slip = SlippageEstimator()
+    assert slip.record(Side.BUY, 2000.10, 2000.14) == 0.04
+    assert slip.record(Side.SELL, 2000.10, 2000.06) == 0.04
+    assert slip.estimate_per_side() == 0.04
