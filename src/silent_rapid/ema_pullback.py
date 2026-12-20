@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timezone
 
 from .backtest import TradeInstruction
 from .models import Side, Tick
@@ -49,8 +48,8 @@ def aggregate_m1_midpoint(ticks: Iterable[Tick]) -> list[MinuteBar]:
         else:
             finish(current_minute, values)
             current_minute, values = minute, [mid]
-    if current_minute is not None:
-        finish(current_minute, values)
+    # Do not promote the final observed minute to a closed candle: without a
+    # later-minute tick, its close boundary has not been observed in the feed.
     return bars
 
 
