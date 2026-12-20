@@ -91,22 +91,11 @@ jobs:
 
       - name: Generate offline EMA pullback instructions
         run: |
-          python examples/generate_ema_pullback_signals.py ./artifact/xauusd_ticks.csv \\
-            --output ./artifact/ema_pullback_signals.csv
+          python examples/generate_ema_pullback_signals.py ./artifact/xauusd_ticks.csv --output ./artifact/ema_pullback_signals.csv
 
       - name: Run execution-aware daily challenge replay
         run: |
-          python examples/run_tick_backtest.py \\
-            ./artifact/xauusd_ticks.csv \\
-            ./artifact/ema_pullback_signals.csv \\
-            --value-per-price-unit-per-lot 100 \\
-            --commission-per-lot 0 \\
-            --opening-fee-per-lot 15 \\
-            --slippage-per-side 0.02 \\
-            --latency-ms 250 \\
-            --max-entry-wait-ms 2000 \\
-            --trades-output ./artifact/completed_trades.csv \\
-            --daily-output ./artifact/daily_challenge.csv
+          python examples/run_tick_backtest.py ./artifact/xauusd_ticks.csv ./artifact/ema_pullback_signals.csv --value-per-price-unit-per-lot 100 --commission-per-lot 0 --opening-fee-per-lot 15 --slippage-per-side 0.02 --latency-ms 250 --max-entry-wait-ms 2000 --trades-output ./artifact/completed_trades.csv --daily-output ./artifact/daily_challenge.csv
           {
             echo "strategy=EMA20/EMA50 M1 trend pullback; ATR14 stop=1.2x; target=1.5x; max hold=10m"
             echo "lots=0.01"
