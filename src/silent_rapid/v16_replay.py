@@ -1,7 +1,7 @@
 """Standalone reproduction of frozen V16 F/G/H account semantics."""
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Iterable, Mapping, Sequence
+from typing import Mapping, Sequence
 
 EPS = 1e-9
 
