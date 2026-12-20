@@ -83,13 +83,14 @@ These are margin adjustments, not signals or proof of executable quotes. Preserv
 
 ## Read-only MT5 diagnostic
 
-A read-only MQL5 script is now in `mt5/InspectXauUsdSpecification.mq5`. It prints the exact symbol's Digits, Point, tick size, tick value, separate profit/loss tick values, contract size, calculation mode, volume limits/step, stop/freeze levels, execution/filling modes, swap properties and current Bid/Ask. It also calls `OrderCalcProfit` for hypothetical 0.01 and 1.00 lot moves of 0.01 price units in both directions. `OrderCalcProfit` calculates hypothetical P/L in account currency; the script contains no order-send, modify or close function and does not place a trade.
+A read-only MQL5 script is in `mt5/InspectXauUsdSpecification.mq5` (updated with a 1% risk check). It prints the exact symbol's Digits, Point, tick size, tick value, separate profit/loss tick values, contract size, calculation mode, volume limits/step, stop/freeze levels, execution/filling modes, swap properties and current Bid/Ask. It uses `OrderCalcProfit` to estimate BUY and SELL stop losses at the broker's actual minimum volume, including configurable adverse entry/exit slippage allowances and the supplied opening-fee/commission assumptions. It compares the total estimated risk with the configured 1% budget and prints `WITHIN_BUDGET` or `REJECT`. It also prints a one-lot gross stop-loss reference and uses `OrderCalcMargin` to estimate minimum-lot margin. The script contains no order-send, modify or close function and does not place a trade.
 
 How to run when desktop MT5 is available:
 1. Open MetaEditor from the same BtcDana MT5 terminal.
-2. Open `mt5/InspectXauUsdSpecification.mq5` from the repository and compile it.
-3. In MT5, open the exact XAUUSD symbol chart from the BtcDana account and attach/run the script on that chart.
-4. Open the **Experts** tab and copy the lines between `SILENT RAPID READ-ONLY SYMBOL DIAGNOSTIC` and `END DIAGNOSTIC` back here. Do not share account identifiers or login details.
+2. Open `mt5/InspectXauUsdSpecification.mq5` from the repository and compile it. Confirm MetaEditor reports 0 errors; do not run an older local copy.
+3. In MT5, open the exact XAUUSD symbol chart from the BtcDana account and run the script on that chart.
+4. Keep the defaults for the first diagnostic: $2.00 stop distance, $0.02 adverse slippage per side, $15 opening fee per lot, $10 starting equity and 1% risk. The $15 fee is an assumption from the previously supplied broker fee screen; confirm it against the account's current fee schedule.
+5. Open the **Experts** tab and copy the lines between `SILENT RAPID READ-ONLY SYMBOL DIAGNOSTIC` and `END DIAGNOSTIC` back here. Do not share account identifiers or login details.
 
 The script reads live symbol properties and uses a hypothetical calculation only. It is not a trade, and it does not prove execution costs or future fills. If the script still returns zero tick values, compare its `OrderCalcProfit` outputs and `CalculationMode` with the Rules-page values; retain the discrepancy as unresolved if they disagree. MQL5 documents tick size, tick value, separate profit/loss tick values and contract size as distinct symbol properties, and `OrderCalcProfit` as the hypothetical account-currency P/L calculator:
 - https://www.mql5.com/en/docs/constants/environment_state/marketinfoconstants
@@ -118,3 +119,10 @@ The script reads live symbol properties and uses a hypothetical calculation only
 ## Next calibration milestone
 
 Run the read-only diagnostic from the exact BtcDana MT5 terminal and return its Experts-tab output. Then obtain a short BtcDana MT5 Bid/Ask tick export for spread and quote-quality calibration. Do not place a live order to test this. Until resolved, mark P/L conversions and performance estimates PROVISIONAL / NOT BROKER-VALIDATED.
+
+
+## Updated diagnostic interpretation
+
+The updated script uses the broker-reported minimum volume rather than assuming that 0.01 is always the minimum. It calculates hypothetical stop P/L through MT5 for BUY and SELL, then adds the configured fee assumptions and conservative adverse price allowances. With a $10 balance, the 1% budget is $0.10. If the $15/lot opening fee is confirmed and minimum volume is 0.01, the opening fee alone is $0.15, already above the $0.10 budget before market loss, slippage or any exit charge. That means the current $10 / 1% configuration cannot pass the risk gate at 0.01 lot under that fee schedule, even with a zero-distance stop. Do not remove the fee or loosen the risk cap to force a trade; first verify whether the fee is correctly interpreted and whether any permitted smaller contract/volume exists.
+
+The MQL5 script was updated in GitHub, but it has not been compiled or run in MetaEditor. Treat it as pending terminal validation until the user supplies the Experts output.
