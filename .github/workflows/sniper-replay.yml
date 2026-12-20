@@ -126,6 +126,7 @@ jobs:
 
       - name: Diagnose breakout signal eligibility and risk
         run: |
+          set -euo pipefail
           python examples/diagnose_sniper_signals.py \
             ./artifact/xauusd_ticks.csv ./artifact/m5_closed.csv ./artifact/m15_closed.csv \
             --strategy breakout --output ./artifact/sniper_signal_diagnostics.csv \
@@ -133,6 +134,7 @@ jobs:
 
       - name: Diagnose pullback reclaim signal eligibility and risk
         run: |
+          set -euo pipefail
           python examples/diagnose_sniper_signals.py \
             ./artifact/xauusd_ticks.csv ./artifact/m5_closed.csv ./artifact/m15_closed.csv \
             --strategy pullback_reclaim --output ./artifact/pullback_reclaim_signal_diagnostics.csv \
