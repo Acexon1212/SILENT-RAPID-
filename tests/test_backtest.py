@@ -93,7 +93,7 @@ def test_challenge_stops_after_target_and_restarts_next_wat_day():
     assert result.daily[0].ending_balance >= 50.0
     assert result.daily[1].status == "UNRESOLVED"
     assert result.daily[1].ending_balance == 10.0
-    assert result.skipped_signals >= 1
+    assert result.skipped_signals == 0  # the later signal is blocked before it is dequeued
 
 
 def test_incomplete_day_is_reported_as_unresolved():
