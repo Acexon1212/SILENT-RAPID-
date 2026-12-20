@@ -1,0 +1,95 @@
+name: Download XAUUSD research ticks
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "First UTC date (YYYY-MM-DD)"
+        required: true
+        type: string
+      end_date:
+        description: "Last UTC date, inclusive (YYYY-MM-DD)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate date range
+        id: dates
+        shell: bash
+        env:
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from datetime import date, timedelta
+          start = date.fromisoformat(os.environ["START_DATE"])
+          end = date.fromisoformat(os.environ["END_DATE"])
+          if end < start:
+              raise SystemExit("end_date must be on or after start_date")
+          if (end - start).days > 6:
+              raise SystemExit("Limit each free research download to 7 calendar days")
+          print(f"start={start.isoformat()}")
+          print(f"end_exclusive={(end + timedelta(days=1)).isoformat()}")
+          PY
+          echo "start=$START_DATE" >> "$GITHUB_OUTPUT"
+          echo "end_exclusive=$(date -u -d "$END_DATE + 1 day" +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Download Dukascopy XAUUSD tick stream
+        run: |
+          set -euo pipefail
+          npx --yes dukascopy-node@1.52.0 \
+            -i xauusd \
+            -from "${{ steps.dates.outputs.start }}" \
+            -to "${{ steps.dates.outputs.end_exclusive }}" \
+            -t tick -f csv \
+            --batch-size 3 --batch-pause 2000 --retries 3 --cache \
+            --directory ./download
+
+      - name: Normalize and record provenance
+        run: |
+          set -euo pipefail
+          mkdir -p ./artifact
+          raw_csv="$(find ./download -maxdepth 1 -type f -name '*.csv' | head -n 1)"
+          test -n "$raw_csv"
+          cp "$raw_csv" ./artifact/dukascopy_raw_ticks.csv
+          python examples/convert_dukascopy_ticks.py "$raw_csv" \
+            --output ./artifact/xauusd_ticks.csv
+          {
+            echo "source=Dukascopy via dukascopy-node 1.52.0"
+            echo "instrument=xauusd"
+            echo "start_utc=${{ steps.dates.outputs.start }}"
+            echo "end_utc_inclusive=${{ inputs.end_date }}"
+            echo "price_fields=askPrice,bidPrice"
+            echo "execution_feed_match=false"
+            echo "volume_note=Dukascopy ask/bid available size is not traded volume; canonical volume set to zero"
+          } > ./artifact/source_metadata.txt
+
+      - name: Upload research dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-xauusd-ticks-${{ steps.dates.outputs.start }}-to-${{ inputs.end_date }}
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 7
