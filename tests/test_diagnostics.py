@@ -1,3 +1,5 @@
+import pytest
+
 from silent_rapid.backtest import PaperTradeResult
 from silent_rapid.diagnostics import diagnose_trades, summarize_diagnostics
 from silent_rapid.models import Side, Tick
@@ -22,11 +24,11 @@ def test_diagnose_trade_uses_executable_exit_side_and_calculates_excursions():
     ]
     result = diagnose_trades(ticks, [_trade()], value_per_price_unit_per_lot=100)
     item = result[0]
-    assert item.entry_spread == 0.12
-    assert item.exit_spread == 0.10
-    assert item.max_favourable_excursion_price == 0.18
-    assert item.max_adverse_excursion_price == 0.12
-    assert item.max_favourable_excursion_account == 0.18
+    assert item.entry_spread == pytest.approx(0.12)
+    assert item.exit_spread == pytest.approx(0.10)
+    assert item.max_favourable_excursion_price == pytest.approx(0.18)
+    assert item.max_adverse_excursion_price == pytest.approx(0.12)
+    assert item.max_favourable_excursion_account == pytest.approx(0.18)
 
 
 def test_summary_reports_expectancy_profit_factor_and_drawdown():
