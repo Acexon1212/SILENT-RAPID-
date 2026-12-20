@@ -5,7 +5,7 @@ import argparse
 import csv
 
 
-def write_bars(tick_csv: str, output_csv: str, interval_ms: int, price_field: str) -> int:
+def write_bars(tick_csv: str, output_csv: str, interval_ms: int, price_field: str, end_time_msc: int | None) -> int:
     count = 0
     current_bucket: int | None = None
     opening = high = low = close = 0.0
@@ -49,7 +49,7 @@ def write_bars(tick_csv: str, output_csv: str, interval_ms: int, price_field: st
             else:
                 raise ValueError("Tick bucket order moved backwards")
 
-        if current_bucket is not None:
+        if current_bucket is not None and end_time_msc is not None and current_bucket + interval_ms <= end_time_msc:
             flush(current_bucket)
 
     return count
@@ -60,13 +60,15 @@ def main() -> None:
     parser.add_argument("ticks_csv")
     parser.add_argument("--m5-output", default="m5_closed.csv")
     parser.add_argument("--m15-output", default="m15_closed.csv")
-    parser.add_argument("--price-field", choices=("bid", "ask", "mid"), default="bid")
+    parser.add_argument("--price-field", choices=("bid", "ask"), default="bid")
+    parser.add_argument("--end-time-ms", type=int, required=True,
+                        help="Exclusive end of the downloaded UTC range; prevents using a partial final candle")
     args = parser.parse_args()
 
-    if args.price_field == "mid":
-        raise ValueError("Normalized CSV has no mid column; use bid or ask")
-    m5_count = write_bars(args.ticks_csv, args.m5_output, 5 * 60 * 1000, args.price_field)
-    m15_count = write_bars(args.ticks_csv, args.m15_output, 15 * 60 * 1000, args.price_field)
+    if args.end_time_ms <= 0:
+        raise ValueError("--end-time-ms must be a positive Unix millisecond timestamp")
+    m5_count = write_bars(args.ticks_csv, args.m5_output, 5 * 60 * 1000, args.price_field, args.end_time_ms)
+    m15_count = write_bars(args.ticks_csv, args.m15_output, 15 * 60 * 1000, args.price_field, args.end_time_ms)
     print(f"M5 completed bars: {m5_count} -> {args.m5_output}")
     print(f"M15 completed bars: {m15_count} -> {args.m15_output}")
     print(f"Chart price field: {args.price_field}")
