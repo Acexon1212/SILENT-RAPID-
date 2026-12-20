@@ -15,10 +15,10 @@ This repository starts the real SILENT RAPID codebase. The first milestone is ex
 ## Repository layout
 
 ```
-mt5/                  MT5 quote collector (no trading)
+mt5/                  MT5 quote collector and read-only spec diagnostic
 src/silent_rapid/     Tick, microstructure, execution and gate logic
 tests/                Unit tests
-examples/             CSV replay example
+examples/             CSV replay and data tools
 ```
 
 ## Quick start
@@ -73,9 +73,13 @@ python examples/run_tick_backtest.py ticks.csv signals.csv \\
   --slippage-per-side 0.02
 ```
 
-For BtcDana Standard XAUUSD, the public fee help describes $15 per lot charged once on opening; use `--opening-fee-per-lot 15` and do not also set a $15 round-trip commission. The value multiplier for standard XAUUSD is publicly listed as $100 per $1.00 price move per lot, but verify the exact MT5 symbol specification before use. Slippage remains uncalibrated. These inputs do not turn Dukascopy data into BtcDana broker data. Do not interpret an empty or synthetic signal file as a strategy result.
+For BtcDana Standard XAUUSD, the Rules page implies $100 per $1.00 price move per lot and the public fee help describes $15 per lot charged once on opening. However, the user's MT5 Specification screen displayed Tick size 0.00 and Tick value 0. The multiplier is therefore **provisional**; do not treat a replay as broker-validated until the discrepancy is resolved. Use `--opening-fee-per-lot 15` only when the account's fee schedule is confirmed, and do not also set a $15 round-trip commission. Slippage remains uncalibrated. Dukascopy ticks are not BtcDana broker data.
 
 The runner exports actual completed fills and daily challenge outcomes. A day is recorded as `WON` at $50 or above, `FAILED` at $0, and `UNRESOLVED` if the available day ends between those boundaries. It does not silently count an unfinished day as a win or failure.
+
+## BtcDana MT5 specification diagnostic
+
+The read-only script `mt5/InspectXauUsdSpecification.mq5` prints the live symbol properties and uses `OrderCalcProfit` for hypothetical $0.01 price moves at 0.01 and 1.00 lots. It has no order-send, modify or close calls. Run it on the exact XAUUSD chart in the BtcDana desktop MT5 terminal, then return the **Experts** tab output. Full instructions and the unresolved fields are in [docs/BTCDANA_EXECUTION_PROFILE.md](docs/BTCDANA_EXECUTION_PROFILE.md). Do not place a trade to test tick value.
 
 ## Historical tick acquisition
 
@@ -94,8 +98,8 @@ Use the exact symbol name from the broker's Market Watch. The exporter requests 
 After replay, attribute completed trades to the market conditions at their entry time and compare strategy results:
 
 ```bash
-python examples/analyze_regimes.py ticks.csv completed_trades.csv \
-  --output regime_report.csv \
+python examples/analyze_regimes.py ticks.csv completed_trades.csv \\
+  --output regime_report.csv \\
   --min-observations 100
 ```
 
@@ -105,4 +109,4 @@ No real broker tick dataset and matching strategy-instruction dataset are curren
 
 ## Next validation milestone
 
-Collect broker-specific XAUUSD ticks in MT5, verify contract settings, replay the ticks chronologically, calibrate spread/slippage on training data only, and validate the frozen configuration on a later unseen period. Only after this should strategy entry logic be integrated and compared against the $10-to-$50 daily challenge.
+Run the read-only MT5 specification diagnostic, then collect broker-specific XAUUSD ticks, calibrate spread/slippage on training data only, and validate the frozen configuration on a later unseen period. Only after this should strategy entry logic be integrated and compared against the $10-to-$50 daily challenge.
