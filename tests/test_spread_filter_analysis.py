@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from silent_rapid.models import Side, Tick
-from examples.analyze_spread_filter import build_trade_audit_rows, _percentile
+from silent_rapid.spread_filter_analysis import build_trade_audit_rows, _percentile
 
 
 def test_trade_audit_records_actual_entry_spread_and_delay():
