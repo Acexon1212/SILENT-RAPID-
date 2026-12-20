@@ -105,6 +105,12 @@ jobs:
         run: |
           python examples/run_tick_backtest.py ./artifact/xauusd_ticks.csv ./artifact/volatility_breakout_signals.csv --value-per-price-unit-per-lot 100 --commission-per-lot 0 --opening-fee-per-lot 15 --slippage-per-side 0.02 --latency-ms 250 --max-entry-wait-ms 2000 --trades-output ./artifact/breakout_completed_trades.csv --daily-output ./artifact/breakout_daily_challenge.csv
 
+      - name: Explain completed trades with MFE and MAE diagnostics
+        run: |
+          python examples/analyze_trade_diagnostics.py ./artifact/xauusd_ticks.csv ./artifact/ema_completed_trades.csv --value-per-price-unit-per-lot 100 --output ./artifact/ema_trade_diagnostics.csv
+          python examples/analyze_trade_diagnostics.py ./artifact/xauusd_ticks.csv ./artifact/sr_completed_trades.csv --value-per-price-unit-per-lot 100 --output ./artifact/sr_trade_diagnostics.csv
+          python examples/analyze_trade_diagnostics.py ./artifact/xauusd_ticks.csv ./artifact/breakout_completed_trades.csv --value-per-price-unit-per-lot 100 --output ./artifact/breakout_trade_diagnostics.csv
+
       - name: Record shared replay assumptions
         run: |
           {
