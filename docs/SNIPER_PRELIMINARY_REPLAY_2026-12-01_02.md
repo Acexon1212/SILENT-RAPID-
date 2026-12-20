@@ -24,6 +24,7 @@ The strategy produced six candidate signals during the available WAT session, al
 - Trades: 3; wins: 0; losses: 3.
 - Net P/L: **-$6.19**.
 - Win rate: 0%; profit factor: 0.
+- Daily outcomes: Dec 1 WAT — no trades, $10.00, UNRESOLVED (dataset begins one hour into the WAT day); Dec 2 WAT — three trades, $3.81, UNRESOLVED; Dec 3 WAT — no trades, $10.00, UNRESOLVED (partial final WAT day only).
 - Challenge outcome for Dec 2: **UNRESOLVED**, not a win or a failure.
 - The $50 equity lock was never reached.
 - The third trade reached the break-even trigger, but the stop fill still realized a small loss after quote movement, spread and slippage. A stop does not guarantee an exact break-even fill.
