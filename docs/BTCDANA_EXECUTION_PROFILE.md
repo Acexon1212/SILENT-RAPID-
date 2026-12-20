@@ -2,7 +2,7 @@
 
 ## Confirmed research target
 
-The intended account selected for SILENT RAPID is **BtcDana Standard MT5**. This profile records public specifications checked on 2026-12-20. It is a broker-specification reference, not a live quote calibration or proof of fills.
+The intended account selected for SILENT RAPID is **BtcDana Standard MT5**. The user confirmed the account overview shows Standard, MetaTrader 5, USD account currency, Real account mode and 1:500 leverage. This profile records public specifications checked on 2026-12-20 alongside those user-confirmed account fields. It is a broker-specification reference, not a live quote calibration or proof of fills.
 
 Official sources:
 - [Standard XAUUSD contract page](https://www.btcdana.com/products/quotes/XAUUSD)
@@ -11,6 +11,18 @@ Official sources:
 - [BtcDana fee explanation](https://btcdana.zendesk.com/hc/en-us/articles/360062007352-Understanding-Trading-Fees-on-BtcDana)
 - [Opening handling-fee explanation](https://btcdana.zendesk.com/hc/en-us/articles/360062236551-Understanding-the-Handling-Fee-When-Opening-a-Position)
 - [Instrument specifications](https://btcdana.zendesk.com/hc/en-us/articles/4575221992596-Trading-Instrument-Specifications)
+
+## User-confirmed account overview
+
+| Field | Value | Evidence |
+|---|---|---|
+| Account type | Standard | User's account overview |
+| Trading terminal | MetaTrader 5 | User's account overview |
+| Account currency | USD | User's account overview |
+| Account mode | Real | User's account overview |
+| Leverage | 1:500 | User's account overview |
+
+The account overview does not confirm the XAUUSD symbol's contract size, tick value, minimum volume, volume step, stop/freeze levels, current spread or execution quality. Leverage is not a fixed trading-cost input; margin must be calculated from the exact instrument specification and broker margin rules.
 
 ## Published XAUUSD contract values
 
@@ -46,7 +58,7 @@ BtcDana advertises floating spreads. A public website snapshot displayed a $0.22
 4. Actual spread distribution by session and during high-impact news.
 5. Real order latency, slippage, requotes, rejected orders and stop execution.
 6. Whether the user's MT5 account contract values match the public page exactly.
-7. Account currency and margin requirements as exposed by the user's server.
+7. Margin requirements and margin calculation rules as exposed by the user's server.
 
 ## Data and backtest boundary
 
