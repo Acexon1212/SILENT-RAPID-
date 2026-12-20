@@ -66,3 +66,10 @@ Do not start the F/G/H expanded replay yet. The exact notebook definitions and t
 - The notebook's saved V16 baseline output is now captured in the frozen-spec report, but the baseline has not yet been independently reproduced by standalone repository code.
 
 **Current gate:** implementation and deterministic tests for the extracted V15.1 schedule/execution/account semantics. Do not claim that the 178-day F/G/H replay is complete.
+
+
+## Update — 2026-12-21: original 161-date calendar comparison
+
+The notebook's saved excluded-date list was converted into a machine-readable calendar manifest at `data/manifests/v16_2024_legacy_161_calendar.json`. Applying it to the V16.1 178-session artifact found only 113 of the original 161 included dates. The remaining 48 original included dates are absent from the newer archive; the newer archive also contains 65 dates that were unavailable in the original run. The calendar-only replay was stopped at the 113-session count check. It did not produce a misleading partial baseline comparison.
+
+A targeted cache-seeded recovery of the 48 original dates is running under workflow `50697208989`, with 2 workers and 7 attempts. If recovered, those quotes will be audited and combined with the 113 shared dates to build a 161-session date-matched replay. The original 161-session quote hashes remain unavailable, so even a matching aggregate result cannot establish exact quote-level parity.
