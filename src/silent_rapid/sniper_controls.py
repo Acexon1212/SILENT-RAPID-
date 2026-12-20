@@ -214,7 +214,7 @@ def generate_sniper_signal(
     """
     if breakout_lookback < 5 or body_atr_minimum <= 0 or stop_atr <= 0 or reward_risk <= 0:
         raise ValueError("Invalid sniper strategy parameters")
-    if len(m5_closed) < max(15, breakout_lookback + 1) or len(m15_closed) < 50:
+    if len(m5_closed) < max(15, breakout_lookback + 1) or len(m15_closed) < 120:
         return None
     for bar in (*m5_closed, *m15_closed):
         bar.validate()
@@ -225,7 +225,7 @@ def generate_sniper_signal(
 
     m15_closes = [bar.close for bar in m15_closed]
     fast = _ema(m15_closes[-80:], 20)
-    slow = _ema(m15_closes[-120:], 50) if len(m15_closes) >= 120 else _ema(m15_closes, 50)
+    slow = _ema(m15_closes[-120:], 50)
     latest = m5_closed[-1]
     if not in_session_wat(latest.time_msc):
         return None
