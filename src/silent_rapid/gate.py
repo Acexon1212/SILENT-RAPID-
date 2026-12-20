@@ -13,20 +13,26 @@ from .slippage import SlippageEstimator
 @dataclass(frozen=True, slots=True)
 class GateConfig:
     max_quote_age_ms: int = 1500
+    max_signal_age_ms: int = 1500
     max_spread_price: float = 0.50
     max_spread_to_median: float = 2.0
     min_abs_velocity: float = 0.0
     max_abs_velocity: float = float("inf")
     min_reward_to_cost: float = 3.0
+    max_favourable_chase_price: float = float("inf")
     require_velocity_direction: bool = False
 
     def validate(self) -> None:
-        if self.max_quote_age_ms < 0 or self.max_spread_price <= 0:
-            raise ValueError("Invalid quote-age or spread limit")
-        if self.max_spread_to_median <= 0 or self.min_reward_to_cost < 0:
-            raise ValueError("Invalid spread ratio or reward-to-cost threshold")
+        if self.max_quote_age_ms < 0 or self.max_signal_age_ms < 0:
+            raise ValueError("Age limits cannot be negative")
+        if self.max_spread_price <= 0 or self.max_spread_to_median <= 0:
+            raise ValueError("Spread limits must be positive")
+        if self.min_reward_to_cost < 0:
+            raise ValueError("Reward-to-cost threshold cannot be negative")
         if self.min_abs_velocity < 0 or self.max_abs_velocity <= 0:
             raise ValueError("Invalid velocity limits")
+        if self.max_favourable_chase_price <= 0:
+            raise ValueError("Maximum favourable chase must be positive")
 
 
 class ExecutionGate:
@@ -52,6 +58,22 @@ class ExecutionGate:
 
         if snapshot.age_ms > cfg.max_quote_age_ms:
             reasons.append("STALE_QUOTE")
+        if signal.created_time_msc is not None:
+            signal_age = now_msc - signal.created_time_msc
+            if signal_age < 0:
+                reasons.append("SIGNAL_TIMESTAMP_IN_FUTURE")
+            elif signal_age > cfg.max_signal_age_ms:
+                reasons.append("STALE_SIGNAL")
+        if signal.reference_mid_price is not None and signal.max_entry_drift_price is not None:
+            favourable_drift = (
+                tick.mid - signal.reference_mid_price
+                if signal.side.value == "BUY"
+                else signal.reference_mid_price - tick.mid
+            )
+            allowed_chase = min(cfg.max_favourable_chase_price, signal.max_entry_drift_price)
+            if favourable_drift > allowed_chase:
+                reasons.append("ENTRY_TOO_LATE")
+
         if tick.spread > cfg.max_spread_price:
             reasons.append("SPREAD_ABOVE_ABSOLUTE_LIMIT")
         if (
