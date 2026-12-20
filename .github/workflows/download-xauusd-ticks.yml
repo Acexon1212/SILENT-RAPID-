@@ -74,8 +74,7 @@ jobs:
           raw_csv="$(find ./download -maxdepth 1 -type f -name '*.csv' | head -n 1)"
           test -n "$raw_csv"
           cp "$raw_csv" ./artifact/dukascopy_raw_ticks.csv
-          python examples/convert_dukascopy_ticks.py "$raw_csv" \
-            --output ./artifact/xauusd_ticks.csv
+          python examples/convert_dukascopy_ticks.py "$raw_csv" --output ./artifact/xauusd_ticks.csv
           {
             echo "source=Dukascopy via dukascopy-node 1.52.0"
             echo "instrument=xauusd"
@@ -89,28 +88,43 @@ jobs:
       - name: Install SILENT RAPID
         run: python -m pip install .
 
-      - name: Generate offline EMA pullback instructions
+      - name: Generate all offline strategy instructions
         run: |
           python examples/generate_ema_pullback_signals.py ./artifact/xauusd_ticks.csv --output ./artifact/ema_pullback_signals.csv
+          python examples/generate_alternative_signals.py ./artifact/xauusd_ticks.csv --sr-output ./artifact/support_resistance_signals.csv --breakout-output ./artifact/volatility_breakout_signals.csv
 
-      - name: Run execution-aware daily challenge replay
+      - name: Replay EMA trend pullback
         run: |
-          python examples/run_tick_backtest.py ./artifact/xauusd_ticks.csv ./artifact/ema_pullback_signals.csv --value-per-price-unit-per-lot 100 --commission-per-lot 0 --opening-fee-per-lot 15 --slippage-per-side 0.02 --latency-ms 250 --max-entry-wait-ms 2000 --trades-output ./artifact/completed_trades.csv --daily-output ./artifact/daily_challenge.csv
+          python examples/run_tick_backtest.py ./artifact/xauusd_ticks.csv ./artifact/ema_pullback_signals.csv --value-per-price-unit-per-lot 100 --commission-per-lot 0 --opening-fee-per-lot 15 --slippage-per-side 0.02 --latency-ms 250 --max-entry-wait-ms 2000 --trades-output ./artifact/ema_completed_trades.csv --daily-output ./artifact/ema_daily_challenge.csv
+
+      - name: Replay support resistance rejection
+        run: |
+          python examples/run_tick_backtest.py ./artifact/xauusd_ticks.csv ./artifact/support_resistance_signals.csv --value-per-price-unit-per-lot 100 --commission-per-lot 0 --opening-fee-per-lot 15 --slippage-per-side 0.02 --latency-ms 250 --max-entry-wait-ms 2000 --trades-output ./artifact/sr_completed_trades.csv --daily-output ./artifact/sr_daily_challenge.csv
+
+      - name: Replay volatility breakout
+        run: |
+          python examples/run_tick_backtest.py ./artifact/xauusd_ticks.csv ./artifact/volatility_breakout_signals.csv --value-per-price-unit-per-lot 100 --commission-per-lot 0 --opening-fee-per-lot 15 --slippage-per-side 0.02 --latency-ms 250 --max-entry-wait-ms 2000 --trades-output ./artifact/breakout_completed_trades.csv --daily-output ./artifact/breakout_daily_challenge.csv
+
+      - name: Record shared replay assumptions
+        run: |
           {
-            echo "strategy=EMA20/EMA50 M1 trend pullback; ATR14 stop=1.2x; target=1.5x; max hold=10m"
-            echo "lots=0.01"
+            echo "common_lots=0.01"
             echo "latency_ms=250 (assumed, not measured)"
             echo "adverse_slippage_per_side_price_units=0.02 (assumed, not measured)"
             echo "value_per_price_unit_per_lot=100 (provisional broker-rules assumption; MT5 tick spec discrepancy unresolved)"
-            echo "opening_fee_per_lot=15; charged once on entry; 0.01 lot fee=$0.15"
+            echo "opening_fee_per_lot=15; charged once on entry; 0.01 lot fee=0.15 account currency"
             echo "feed=Dukascopy; not BtcDana executable quotes"
             echo "research_only=true; no orders sent"
+            echo "EMA=EMA20/EMA50 M1 trend pullback; ATR14 stop=1.2x; target=1.5x; max hold=10m"
+            echo "support_resistance=30-bar prior extreme rejection; ATR14; wick rejection; target=1.5R; max hold=10m"
+            echo "breakout=20-bar prior range close breakout; ATR14 stop=1.0x; target=1.5x; max hold=10m"
+            echo "comparison=identical tick stream and execution-cost assumptions; no parameter optimization"
           } > ./artifact/replay_assumptions.txt
 
       - name: Upload research dataset and replay outputs
         uses: actions/upload-artifact@v4
         with:
-          name: silent-rapid-xauusd-replay-${{ steps.dates.outputs.start }}-to-${{ inputs.end_date }}
+          name: silent-rapid-xauusd-three-strategy-replay-${{ steps.dates.outputs.start }}-to-${{ inputs.end_date }}
           path: artifact/
           if-no-files-found: error
           retention-days: 7
