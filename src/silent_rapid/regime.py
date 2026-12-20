@@ -203,10 +203,10 @@ def summarize_trades_by_regime(
     trades: Iterable[TradeLike],
     snapshots: Iterable[RegimeSnapshot],
 ) -> RegimeReport:
-    """Attribute trades to the latest ready regime at or before entry.
+    """Group results by strategy and by each independent market dimension.
 
-    Results are grouped independently by each dimension. This avoids hiding
-    useful sample sizes inside a sparse four-way cross-tabulation.
+    Each trade is assigned the latest ready regime snapshot at or before its
+    entry. Strategy grouping is independent of regime grouping.
     """
     ordered = sorted(snapshots, key=lambda item: item.time_msc)
     times = [item.time_msc for item in ordered]
@@ -224,12 +224,13 @@ def summarize_trades_by_regime(
         if index < 0 or not ordered[index].ready:
             unclassified += 1
             continue
+        pnl = float(trade.net_pnl)
+        strategy = str(getattr(trade, "strategy", "unknown") or "unknown")
+        grouped.setdefault(("strategy", strategy), []).append(pnl)
         regime = ordered[index]
         for dimension in dimensions:
             bucket = getattr(regime, dimension)
-            grouped.setdefault((dimension, bucket), []).append(
-                float(trade.net_pnl)
-            )
+            grouped.setdefault((dimension, bucket), []).append(pnl)
 
     rows = []
     for (dimension, bucket), pnl_values in sorted(grouped.items()):
