@@ -49,3 +49,5 @@ jobs:
           path: v16_legacy_161_results/
           if-no-files-found: error
           retention-days: 30
+
+# Workflow registration checkpoint.
