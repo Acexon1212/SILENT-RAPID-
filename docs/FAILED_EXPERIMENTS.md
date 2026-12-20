@@ -17,3 +17,6 @@ This file preserves negative evidence. Add new rows; do not delete failed experi
 | Tick sniper | 2026-12-15 to 19 | 0 trades; risk rejections; Dec 19 had no ticks | No evidence of a working strategy |
 
 Negative outcomes remain part of the research record. A new version may address a diagnosed implementation flaw, but it must not erase the old run or relabel the old result.
+
+
+| SR-V16-161-CALENDAR | Reconstructed original V16 161-date calendar vs V16.1 archive | Aborted before strategy replay: only 113/161 original included dates were present; 48 original dates missing | Not a strategy failure; the dataset mismatch blocks a valid comparison. Targeted 48-date recovery started in run 50697208989 |
