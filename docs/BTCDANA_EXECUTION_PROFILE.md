@@ -2,29 +2,52 @@
 
 ## Confirmed research target
 
-The intended account selected for SILENT RAPID is **BtcDana Standard MT5**. The user confirmed the account overview shows Standard, MetaTrader 5, USD account currency, Real account mode and 1:500 leverage. On 2026-12-20 the user also supplied the XAUUSD Rules screen values and trading/margin schedule. This profile records those user-visible settings alongside public specifications. It is a broker-specification reference, not a live quote calibration or proof of fills.
+The intended account is BtcDana Standard MT5. The user confirmed Standard, MetaTrader 5, USD account currency, Real account mode and 1:500 leverage. The user has supplied both the XAUUSD Rules screen and MT5 symbol Specification values. This profile records those settings; it is not live quote calibration or proof of fills.
 
 Official sources:
-- [Standard XAUUSD contract page](https://www.btcdana.com/products/quotes/XAUUSD)
-- [Account types and fees](https://www.btcdana.com/account-introduction/free)
-- [Metals trading costs](https://www.btcdana.com/products/variety/3-19)
-- [BtcDana fee explanation](https://btcdana.zendesk.com/hc/en-us/articles/360062007352-Understanding-Trading-Fees-on-BtcDana)
-- [Opening handling-fee explanation](https://btcdana.zendesk.com/hc/en-us/articles/360062236551-Understanding-the-Handling-Fee-When-Opening-a-Position)
-- [Instrument specifications](https://btcdana.zendesk.com/hc/en-us/articles/4575221992596-Trading-Instrument-Specifications)
+- https://www.btcdana.com/products/quotes/XAUUSD
+- https://www.btcdana.com/account-introduction/free
+- https://www.btcdana.com/products/variety/3-19
+- https://btcdana.zendesk.com/hc/en-us/articles/360062007352-Understanding-Trading-Fees-on-BtcDana
+- https://btcdana.zendesk.com/hc/en-us/articles/360062236551-Understanding-the-Handling-Fee-When-Opening-a-Position
+- https://btcdana.zendesk.com/hc/en-us/articles/4575221992596-Trading-Instrument-Specifications
 
 ## User-confirmed account overview
 
-| Field | Value | Evidence |
-|---|---|---|
-| Account type | Standard | User's account overview |
-| Trading terminal | MetaTrader 5 | User's account overview |
-| Account currency | USD | User's account overview |
-| Account mode | Real | User's account overview |
-| Leverage | 1:500 | User's account overview |
+| Field | Value |
+|---|---|
+| Account type | Standard |
+| Trading terminal | MetaTrader 5 |
+| Account currency | USD |
+| Account mode | Real |
+| Leverage | 1:500 |
 
-The account overview does not confirm the XAUUSD symbol's minimum volume, volume step, stop/freeze levels, current spread or execution quality. Leverage is not a fixed trading-cost input; margin must be calculated from the exact instrument specification and broker margin rules.
+## User-provided MT5 XAUUSD symbol specification
 
-## XAUUSD contract values shown in the user's Rules screen
+| Field | Value |
+|---|---:|
+| Stop level | 0 |
+| Tick size | 0.00 (as displayed; underlying precision unresolved) |
+| Tick value | 0 (as displayed; conflicts with Rules screen) |
+| Trade permissions | Full access |
+| Chart mode | By Bid price |
+| Execution | Market Execution |
+| GTC mode | Good till cancelled |
+| Fill policy | Fill or Kill |
+| Expiration | All |
+| Orders | All |
+| Minimum volume | 0.01 lot |
+| Maximum volume | 100 lots |
+| Volume step | 0.01 lot |
+| Swap type | USD |
+| Swap long | -2 |
+| Swap short | -2 |
+
+**Important discrepancy:** MT5 Specification displays Tick size 0.00 and Tick value 0, while the broker's XAUUSD Rules screen states minimum price fluctuation 0.01 and tick value $1 per lot. Do not silently choose one value. Treat the Rules-screen contract economics as provisional, and flag the MT5 zero values for verification against MT5 symbol properties/API output. A zero tick value must never be interpreted as zero financial risk or zero P/L.
+
+The specification confirms 0.01 minimum volume, 100 maximum volume, 0.01 volume step, stop level 0, Market Execution and Fill-or-Kill. No freeze level was supplied. Stop level 0 does not guarantee every stop distance will be accepted under all market conditions.
+
+## XAUUSD contract values shown in Rules
 
 | Field | Displayed value |
 |---|---:|
@@ -38,23 +61,15 @@ The account overview does not confirm the XAUUSD symbol's minimum volume, volume
 | Swap | $2/lot |
 | Position end time | Positions can be held continuously |
 
-The displayed tick value means a $0.01 price change is worth $1.00 gross at 1.00 lot, before costs. Thus, at 0.01 lot, a $0.01 move is $0.01 gross; a $1.00 move is $1.00 gross. The corresponding price-value multiplier is 100 USD per $1.00 price movement per 1.00 lot.
+Under the Rules-screen values, a $0.01 price change is worth $1 gross at 1.00 lot. At 0.01 lot, a $0.01 move is $0.01 gross and a $1.00 move is $1.00 gross. The implied multiplier is 100 USD per $1.00 price movement per 1.00 lot. This remains provisional until the Tick size/Tick value discrepancy is resolved.
 
-The fee help page explains that the $15/lot handling fee is charged once when opening a position, not again on close. The simulator therefore models it separately as an opening fee, not as a round-trip commission. For 0.01 lot, that is $0.15. Confirm the fee schedule remains the same for the user's exact account and symbol.
+The $15/lot handling fee is charged once on opening, not again on close. Model separately as an opening fee: 0.01 lot incurs $0.15. MT5 Specification reports swap type USD, swap long -2 and swap short -2. Both directions therefore show negative swap values. Exact accrual interval, calculation convention and triple-swap day were not supplied; verify before overnight modelling. Intraday-only tests should not accrue swap unless positions cross the applicable rollover.
 
-The Rules screen displays swap as $2/lot. Its charging interval, direction, and any triple-swap day are not specified in the supplied screen; do not assume a precise overnight accrual schedule until verified.
+## Trading hours and margin multiplier schedule
 
-## Trading hours and margin multiplier schedule shown in the user's Rules screen
+Regular hours shown: Monday to Thursday 01:00–23:59 GMT+2; Friday closes 15 minutes earlier. Broker notes times move back one hour during daylight-saving time. The margin table is separately labelled GMT+01:00.
 
-The displayed regular trading hours are:
-- Monday to Thursday: 01:00–23:59 (GMT+2).
-- Friday closes 15 minutes earlier.
-- The broker notes that all trading times move back one hour during daylight-saving time.
-- The Rules screen separately labels the margin-adjustment table in GMT+01:00.
-
-The supplied margin schedule shows a **2.0× margin multiplier** during these GMT+01:00 windows:
-
-| Day | Time window |
+| Day | 2.0x margin window (GMT+01:00) |
 |---|---|
 | Monday | 00:00–00:02 and 22:29–24:00 |
 | Tuesday | 00:00–00:02 and 22:29–24:00 |
@@ -64,38 +79,28 @@ The supplied margin schedule shows a **2.0× margin multiplier** during these GM
 | Saturday | 00:00–24:00 |
 | Sunday | 00:00–24:00 |
 
-These are broker-displayed margin adjustments, not trading signals or proof that quotes are executable throughout every minute. The app's trading-hours and margin table use different timezone labels (GMT+2 versus GMT+1); preserve those labels rather than silently converting or merging them. For Nigeria/WAT (GMT+1), the margin table is already expressed in WAT, while the regular-hours display is GMT+2 and must be converted carefully when used in local-time reports.
+These are margin adjustments, not signals or proof of executable quotes. Preserve the different timezone labels. Nigeria/WAT is GMT+1, so the margin table is already in WAT; convert regular hours from GMT+2 carefully.
 
-## Volume and account funding constraints
+## Cost model and unresolved details
 
-- BtcDana's help centre says the minimum lot size is **0.01 lot**. Confirm that XAUUSD Standard MT5 uses the same minimum and volume step on the user's server.
-- BtcDana's MT5 download FAQ says a **$50 minimum deposit** is required for a Standard MT5 account. Its account-introduction page separately displays a $3 minimum for Standard Account, without clearly reconciling the MT5-specific FAQ. Treat the actual requirement as **CONFLICTING PUBLIC INFORMATION / VERIFY IN ACCOUNT** before funding.
-- A $10-to-$50 challenge can still be researched in simulation, but a $10 starting balance may not satisfy the broker's account-opening or margin requirements.
-
-## Spread is floating
-
-BtcDana advertises floating spreads. A public website snapshot displayed a $0.22 XAUUSD spread, but that is only a momentary quote and must not be used as a constant or historical average. Replay must use observed Bid/Ask from the intended account feed.
-
-## Not yet verified from the user's actual MT5 account
-
-1. Exact MT5 server and symbol spelling.
-2. Whether 0.01 is the actual minimum lot and the exact volume step, maximum lot, stop level and freeze level for this server.
-3. Which published minimum-deposit requirement applies to the user's region and account registration.
-4. Actual spread distribution by session and during high-impact news.
-5. Real order latency, slippage, requotes, rejected orders and stop execution.
-6. Whether the user's MT5 account contract values match the Rules screen and public page exactly.
-7. Margin requirements and margin calculation rules as exposed by the user's server, including how the displayed 2.0× multiplier is applied.
-8. Swap charging interval, long/short direction, and triple-swap handling.
+- Public Standard XAUUSD fee: $15/lot once on opening (0.01 lot = $0.15).
+- Spread floats; measure from BtcDana Bid/Ask ticks. A public $0.22 snapshot is not a fixed or average spread.
+- Swap is USD, -2 long and -2 short; accrual timing and triple-swap treatment remain unknown.
+- Exact MT5 symbol spelling and server name remain unrecorded.
+- Tick size 0.00 / Tick value 0 conflict with Rules-screen 0.01 / $1-per-lot. Resolve before broker-valid P/L conversion.
+- Margin calculation and application of 2x multiplier need verification.
+- Actual spread distribution, latency, slippage, requotes, rejections and stop execution are not measured.
+- Public minimum-deposit information conflicts ($50 MT5 FAQ versus $3 Standard account page). A simulated $10 challenge does not prove $10 can fund or safely margin a real account.
 
 ## Data and backtest boundary
 
-- The 2026-12-01 to 2026-12-02 Dukascopy dataset is cross-venue research data. It is **not BtcDana executable data**.
-- Do not apply BtcDana's $100-per-price-unit contract multiplier and fee model to Dukascopy ticks and call the result broker-validated. A separate explicitly labelled assumption scenario may be used only for sensitivity analysis.
-- Broker-specific replay requires BtcDana MT5 Bid/Ask ticks, exact symbol contract details, and measured execution costs.
-- No strategy instructions are currently established by the dataset audit; the tick data alone cannot produce strategy profitability.
+- The Dec 1–2, 2026 Dukascopy dataset is cross-venue research data, not BtcDana executable data.
+- Do not label Dukascopy replay broker-validated. Assumption-based sensitivity scenarios must be labelled clearly.
+- Broker-specific replay requires BtcDana MT5 Bid/Ask ticks, resolved contract values and measured execution costs.
+- Tick data alone does not establish strategy profitability.
 - Keep the $10 start, $50 WIN, $0 FAIL and otherwise UNRESOLVED daily challenge unchanged.
 - Research only. No live order execution.
 
 ## Next calibration milestone
 
-Obtain the user's BtcDana MT5 symbol specification and a short tick export from that account. Use these to validate the contract multiplier, volume constraints, spread distribution and slippage. Until then, all BtcDana-specific performance estimates must be marked **ASSUMPTION-BASED / NOT BROKER-VALIDATED**.
+Resolve the MT5 Tick size/Tick value zero display against the Rules page, preferably through MT5 symbol properties/API output and a non-trading calculation. Then obtain a short BtcDana MT5 Bid/Ask tick export for spread and quote-quality calibration. Do not place a live order to test this. Until resolved, mark P/L conversions and performance estimates PROVISIONAL / NOT BROKER-VALIDATED.
