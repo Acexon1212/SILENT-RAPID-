@@ -70,6 +70,7 @@ def main() -> None:
     write_backtest_results(result, args.trades_output, args.daily_output)
     print(f"Sniper paper trades: {len(result.trades)}")
     print(f"Skipped signals: {result.skipped_signals}")
+    print(f"Risk-limit rejections: {result.risk_rejected_signals}")
     wins = sum(trade.net_pnl > 0 for trade in result.trades)
     net = sum(trade.net_pnl for trade in result.trades)
     gross_profit = sum(trade.net_pnl for trade in result.trades if trade.net_pnl > 0)
