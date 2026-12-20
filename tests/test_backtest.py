@@ -2,7 +2,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from silent_rapid.backtest import PaperConfig, TradeInstruction, run_backtest
+from silent_rapid.backtest import (PaperConfig, TradeInstruction, build_sniper_instructions, run_backtest)
+from silent_rapid.sniper_controls import Bar
 from silent_rapid.models import Side, Tick
 
 
@@ -263,3 +264,41 @@ def test_break_even_stop_is_activated_after_net_profit_trigger():
     assert result.trades[0].exit_reason == "STOP_LOSS"
     # The stop protected the opening fee, but the next quote gapped below it.
     assert result.trades[0].net_pnl < 0
+
+
+
+def test_closed_candle_m15_m5_pipeline_builds_causal_sniper_instruction():
+    t0 = int(datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    m15 = [
+        Bar(t0 - (119 - i) * 900_000, 100 + i * 0.1, 100.2 + i * 0.1,
+            99.8 + i * 0.1, 100 + i * 0.1)
+        for i in range(120)
+    ]
+    m5 = [
+        Bar(t0 - (20 - i) * 300_000, 100.0, 100.5, 99.5, 100.0)
+        for i in range(20)
+    ]
+    m5.append(Bar(t0, 100.2, 101.6, 100.1, 101.5))
+    instructions = build_sniper_instructions(m5, m15, lots=0.01)
+    assert len(instructions) == 1
+    signal = instructions[0]
+    assert signal.signal_time_msc == t0
+    assert signal.side is Side.BUY
+    assert signal.strategy == "M15_TREND_M5_BREAKOUT"
+    assert signal.stop_distance > 0
+    assert signal.target_distance > signal.stop_distance
+    assert signal.lots == pytest.approx(0.01)
+
+
+def test_sniper_pipeline_requires_full_m15_ema50_warmup():
+    t0 = int(datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    m15 = [
+        Bar(t0 - (49 - i) * 900_000, 100 + i, 101 + i, 99 + i, 100 + i)
+        for i in range(50)
+    ]
+    m5 = [
+        Bar(t0 - (20 - i) * 300_000, 100.0, 100.5, 99.5, 100.0)
+        for i in range(20)
+    ]
+    m5.append(Bar(t0, 100.2, 101.6, 100.1, 101.5))
+    assert build_sniper_instructions(m5, m15) == ()
