@@ -14,7 +14,25 @@ from silent_rapid.backtest import (
     build_sniper_instructions,
 )
 from silent_rapid.replay import read_ticks
-from examples.run_sniper_backtest import read_bars
+from silent_rapid.sniper_controls import Bar
+
+
+def read_bars(path: str) -> list[Bar]:
+    bars: list[Bar] = []
+    with open(path, newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        required = {"time_msc", "open", "high", "low", "close"}
+        if not required.issubset(reader.fieldnames or ()):
+            raise ValueError(f"{path} must contain columns: {', '.join(sorted(required))}")
+        for row in reader:
+            bars.append(Bar(
+                time_msc=int(row["time_msc"]),
+                open=float(row["open"]),
+                high=float(row["high"]),
+                low=float(row["low"]),
+                close=float(row["close"]),
+            ))
+    return bars
 
 
 def wat_day(time_msc: int) -> str:
