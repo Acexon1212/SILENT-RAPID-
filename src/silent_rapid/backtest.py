@@ -44,12 +44,17 @@ class PaperConfig:
     starting_balance: float = 10.0
     target_balance: float = 50.0
     failure_balance: float = 0.0
+    opening_fee_per_lot: float = 0.0
 
     def validate(self) -> None:
         if self.value_per_price_unit_per_lot <= 0:
             raise ValueError("value_per_price_unit_per_lot must be positive")
-        if self.round_trip_commission_per_lot < 0 or self.adverse_slippage_per_side < 0:
-            raise ValueError("Commission and slippage cannot be negative")
+        if (
+            self.round_trip_commission_per_lot < 0
+            or self.opening_fee_per_lot < 0
+            or self.adverse_slippage_per_side < 0
+        ):
+            raise ValueError("Fees and slippage cannot be negative")
         if self.entry_latency_ms < 0 or self.max_entry_wait_ms < 0:
             raise ValueError("Latency and entry wait cannot be negative")
 
@@ -126,6 +131,8 @@ def run_backtest(
     Signals are evaluated only after their signal timestamp. Entry occurs at
     the first later quote after configured latency. A position is closed by
     executable-side TP/SL, max holding time, WAT day end, or end of data.
+    Fees are included in realized P/L at close; opening_fee_per_lot models a
+    broker fee charged on entry but reconciled into the completed trade here.
     """
     config.validate()
     tick_list = list(ticks)
@@ -157,7 +164,9 @@ def run_backtest(
         multiplier = config.value_per_price_unit_per_lot * instruction.lots
         direction = 1.0 if instruction.side is Side.BUY else -1.0
         gross = (exit_fill - position["entry_fill"]) * multiplier * direction
-        commission = config.round_trip_commission_per_lot * instruction.lots
+        commission = (
+            config.round_trip_commission_per_lot + config.opening_fee_per_lot
+        ) * instruction.lots
         net = gross - commission
         challenge.apply_net_pnl(net)
         results.append(PaperTradeResult(
