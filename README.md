@@ -59,7 +59,7 @@ The gate accepts a strategy's expected favourable movement as an input. It does 
 
 ## Tick-replay paper backtest
 
-The replay engine in `src/silent_rapid/backtest.py` accepts chronological Bid/Ask ticks and a separate CSV of precomputed strategy instructions. It models Ask-entry/Bid-exit for BUY, Bid-entry/Ask-exit for SELL, adverse slippage on both fills, round-trip commission and a separately modelled one-time opening fee, stop/target triggers, maximum holding time, and one open position at a time. It resets the challenge at Nigeria time (UTC+1) midnight by default. It does **not** invent strategy signals.
+The replay engine in `src/silent_rapid/backtest.py` accepts chronological Bid/Ask ticks and either a CSV of precomputed strategy instructions or closed M5/M15 candles through the sniper pipeline. It models Ask-entry/Bid-exit for BUY, Bid-entry/Ask-exit for SELL, adverse slippage on both fills, round-trip commission and a separately modelled one-time opening fee, stop/target triggers, maximum holding time, and one open position at a time. It resets the challenge at Nigeria time (UTC+1) midnight by default. It does **not** invent strategy signals.
 
 Signal CSV columns: `signal_time_msc,side,stop_distance,target_distance,lots`; optional columns: `max_hold_ms,strategy`. Entry uses the first quote strictly after the signal plus configured latency.
 
@@ -136,7 +136,19 @@ python examples/analyze_regimes.py ticks.csv completed_trades.csv \\
 
 The report separates strategy totals from spread, volatility, tick-activity and WAT-session groups. Strategy totals include all completed trades; regime attribution excludes trades without a ready prior snapshot. Thresholds use only observations before each tick. See [docs/REGIME_EXPERIMENT.md](docs/REGIME_EXPERIMENT.md) for definitions and validation safeguards.
 
-No real broker tick dataset and matching strategy-instruction dataset are currently committed, so the repository does not yet contain a verified profitability result.
+The closed-candle sniper pipeline requires at least 120 completed M15 bars for a stable EMA50 context. Each M5 decision uses only M5 candles closed by that timestamp and M15 candles whose close timestamps are no later than the M5 close. The strategy is M15 EMA20/EMA50 trend alignment plus a completed M5 close beyond the preceding 20-bar range with an impulse body of at least 0.60 ATR. It uses a 1 ATR initial stop and 1.8R target. These are research parameters, not evidence of an edge.
+
+Run the integrated sniper replay with three CSVs (tick Bid/Ask, M5 OHLC, M15 OHLC):
+
+```bash
+python examples/run_sniper_backtest.py broker_ticks.csv m5_closed.csv m15_closed.csv \\
+  --value-per-price-unit-per-lot 100 \\
+  --opening-fee-per-lot 15 \\
+  --slippage-per-side 0.02 \\
+  --lots 0.01
+```
+
+OHLC files require `time_msc,open,high,low,close`; `time_msc` must represent the candle **close** time in Unix milliseconds. The integrated runner enforces 13:00–17:00 WAT, a maximum of three entries per WAT day, a $1.25 net break-even trigger and the daily equity lock. It still needs broker-matched tick data and an unseen out-of-sample period. No real broker tick dataset is currently committed, so the repository does not yet contain a verified profitability result.
 
 ## Next validation milestone
 
