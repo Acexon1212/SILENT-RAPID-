@@ -34,7 +34,7 @@ def test_frozen_candidate_definitions_are_exact():
 
 
 def test_schedule_builder_uses_prior_only_ranges_and_15m_deduplication():
-    times = [datetime(2024, 1, 2, 2, 0, tzinfo=timezone.utc) + timedelta(minutes=i)
+    times = [datetime(2024, 1, 2, 1, 0, tzinfo=timezone.utc) + timedelta(minutes=i)
              for i in range(180)]
     highs = [10.5] * len(times)
     lows = [9.5] * len(times)
