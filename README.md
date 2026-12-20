@@ -78,7 +78,9 @@ The runner exports actual completed fills and daily challenge outcomes. A day is
 
 ## Historical tick acquisition
 
-For broker-specific historical Bid/Ask data, see [docs/HISTORICAL_TICK_DATA.md](docs/HISTORICAL_TICK_DATA.md). On a Windows desktop with MT5 installed, the read-only exporter can request the broker's historical ticks:
+For broker-specific historical Bid/Ask data, see [docs/HISTORICAL_TICK_DATA.md](docs/HISTORICAL_TICK_DATA.md). If you are using a phone and cannot run desktop MT5, the repository also has a [manual GitHub Actions workflow](.github/workflows/download-xauusd-ticks.yml) that downloads up to 7 calendar days of Dukascopy XAUUSD tick data and uploads a short-lived artifact. Open the repository's **Actions** tab, select **Download XAUUSD research ticks**, choose the UTC start/end dates and run it. The artifact includes raw and normalized ticks plus source metadata. This is independent research data, not your broker's execution feed.
+
+On a Windows desktop with MT5 installed, the read-only exporter can request the broker's historical ticks:
 
 ```bash
 python examples/export_mt5_ticks.py --symbol XAUUSD --from-date 2026-01-05 --to-date 2026-01-09 --output broker_ticks.csv
