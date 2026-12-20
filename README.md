@@ -59,7 +59,7 @@ The gate accepts a strategy's expected favourable movement as an input. It does 
 
 ## Tick-replay paper backtest
 
-The replay engine in `src/silent_rapid/backtest.py` accepts chronological Bid/Ask ticks and a separate CSV of precomputed strategy instructions. It models Ask-entry/Bid-exit for BUY, Bid-entry/Ask-exit for SELL, adverse slippage on both fills, round-trip commission, stop/target triggers, maximum holding time, and one open position at a time. It resets the challenge at Nigeria time (UTC+1) midnight by default. It does **not** invent strategy signals.
+The replay engine in `src/silent_rapid/backtest.py` accepts chronological Bid/Ask ticks and a separate CSV of precomputed strategy instructions. It models Ask-entry/Bid-exit for BUY, Bid-entry/Ask-exit for SELL, adverse slippage on both fills, round-trip commission and a separately modelled one-time opening fee, stop/target triggers, maximum holding time, and one open position at a time. It resets the challenge at Nigeria time (UTC+1) midnight by default. It does **not** invent strategy signals.
 
 Signal CSV columns: `signal_time_msc,side,stop_distance,target_distance,lots`; optional columns: `max_hold_ms,strategy`. Entry uses the first quote strictly after the signal plus configured latency.
 
@@ -68,11 +68,12 @@ Example command (replace every cost input with verified broker values):
 ```bash
 python examples/run_tick_backtest.py ticks.csv signals.csv \\
   --value-per-price-unit-per-lot 20 \\
-  --commission-per-lot 15 \\
+  --commission-per-lot 0 \\
+  --opening-fee-per-lot 15 \\
   --slippage-per-side 0.02
 ```
 
-The example numbers above are placeholders, not verified broker specifications. Do not interpret an empty or synthetic signal file as a strategy result.
+For BtcDana Standard XAUUSD, the public fee help describes $15 per lot charged once on opening; use `--opening-fee-per-lot 15` and do not also set a $15 round-trip commission. The value multiplier for standard XAUUSD is publicly listed as $100 per $1.00 price move per lot, but verify the exact MT5 symbol specification before use. Slippage remains uncalibrated. These inputs do not turn Dukascopy data into BtcDana broker data. Do not interpret an empty or synthetic signal file as a strategy result.
 
 The runner exports actual completed fills and daily challenge outcomes. A day is recorded as `WON` at $50 or above, `FAILED` at $0, and `UNRESOLVED` if the available day ends between those boundaries. It does not silently count an unfinished day as a win or failure.
 
