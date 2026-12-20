@@ -124,6 +124,20 @@ jobs:
             --trades-output ./artifact/pullback_reclaim_trades.csv \
             --daily-output ./artifact/pullback_reclaim_daily.csv | tee ./artifact/pullback_reclaim_console_summary.txt
 
+      - name: Diagnose breakout signal eligibility and risk
+        run: |
+          python examples/diagnose_sniper_signals.py \
+            ./artifact/xauusd_ticks.csv ./artifact/m5_closed.csv ./artifact/m15_closed.csv \
+            --strategy breakout --output ./artifact/sniper_signal_diagnostics.csv \
+            | tee ./artifact/sniper_diagnostic_summary.txt
+
+      - name: Diagnose pullback reclaim signal eligibility and risk
+        run: |
+          python examples/diagnose_sniper_signals.py \
+            ./artifact/xauusd_ticks.csv ./artifact/m5_closed.csv ./artifact/m15_closed.csv \
+            --strategy pullback_reclaim --output ./artifact/pullback_reclaim_signal_diagnostics.csv \
+            | tee ./artifact/pullback_reclaim_diagnostic_summary.txt
+
       - name: Record research assumptions and provenance
         run: |
           {
