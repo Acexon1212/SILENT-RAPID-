@@ -23,7 +23,9 @@ MT5 documents that `copy_ticks_range` returns tick time, Bid, Ask, Last and flag
 
 ## Alternative: Dukascopy historical data
 
-[Dukascopy-node's XAU/USD page](https://www.dukascopy-node.app/instrument/xauusd) advertises downloadable historical tick data. This can support independent market research, but it is not the intended broker's quote stream. Do not mix it with broker ticks or label its fills as broker-executable. If using Dukascopy, preserve source, download command, date range and price-side metadata with the dataset.
+[Dukascopy-node's XAU/USD page](https://www.dukascopy-node.app/instrument/xauusd) advertises historical ticks. The tick stream includes both best Bid and Ask at each tick, with millisecond timestamps. Dukascopy's documented CSV fields are `timestamp,askPrice,bidPrice,askVolume,bidVolume`; the normalizer maps timestamps and prices to SILENT RAPID's schema and deliberately leaves trade volume at zero because displayed available size is not traded volume. See the [tick download guide](https://www.dukascopy-node.app/downloading-tick-data) and [CSV field specification](https://www.dukascopy-node.app/output-formats).
+
+For phone-only access, open the repository's **Actions** tab, choose **Download XAUUSD research ticks**, enter a UTC date range of up to seven calendar days and run the workflow. Download the generated artifact from that run. It is retained for seven days. This is a free-source research convenience, not the intended broker's quote stream. Do not mix it with broker ticks or label its fills as broker-executable.
 
 ## Data-handling rules
 
