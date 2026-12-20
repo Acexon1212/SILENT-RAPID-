@@ -21,6 +21,8 @@ def main() -> None:
                         help="Adverse slippage in price units per fill; calibrate from broker fills")
     parser.add_argument("--latency-ms", type=int, default=0)
     parser.add_argument("--max-entry-wait-ms", type=int, default=2000)
+    parser.add_argument("--max-entry-spread", type=float, default=None,
+                        help="Skip an entry when the actual fill-time spread exceeds this price value")
     parser.add_argument("--wat-offset-minutes", type=int, default=60)
     parser.add_argument("--trades-output", default="completed_trades.csv")
     parser.add_argument("--daily-output", default="daily_challenge.csv")
@@ -36,6 +38,7 @@ def main() -> None:
             adverse_slippage_per_side=args.slippage_per_side,
             entry_latency_ms=args.latency_ms,
             max_entry_wait_ms=args.max_entry_wait_ms,
+            max_entry_spread=args.max_entry_spread,
             day_utc_offset_minutes=args.wat_offset_minutes,
         ),
     )
