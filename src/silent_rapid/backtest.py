@@ -93,6 +93,15 @@ def _day_key(time_msc: int, offset_minutes: int) -> str:
     return local.date().isoformat()
 
 
+def _reported_status(challenge: DailyChallenge) -> str:
+    # A day that ends between $0 and $50 is not a win or a failure.
+    return (
+        "UNRESOLVED"
+        if challenge.status is ChallengeStatus.ACTIVE
+        else challenge.status.value
+    )
+
+
 def _exit_quote(side: Side, tick: Tick) -> float:
     return tick.bid if side is Side.BUY else tick.ask
 
@@ -150,7 +159,7 @@ def run_backtest(
         gross = (exit_fill - position["entry_fill"]) * multiplier * direction
         commission = config.round_trip_commission_per_lot * instruction.lots
         net = gross - commission
-        status = challenge.apply_net_pnl(net)
+        challenge.apply_net_pnl(net)
         results.append(PaperTradeResult(
             signal_time_msc=instruction.signal_time_msc,
             entry_time_msc=position["entry_time_msc"],
@@ -168,17 +177,16 @@ def run_backtest(
             balance_after=challenge.balance,
         ))
         position = None
-        if status is not ChallengeStatus.ACTIVE:
-            pass
 
-    for index, tick in enumerate(tick_list):
+    for tick in tick_list:
         day = _day_key(tick.time_msc, config.day_utc_offset_minutes)
         if active_day != day:
             if position is not None and last_tick is not None and active_day is not None:
                 close_position(last_tick, "DAY_END", active_day)
             if challenge is not None and active_day is not None:
                 daily_results.append(DailyResult(
-                    active_day, challenge.status.value, challenge.balance, challenge.trades
+                    active_day, _reported_status(challenge),
+                    challenge.balance, challenge.trades
                 ))
             active_day = day
             challenge = DailyChallenge(
@@ -212,7 +220,6 @@ def run_backtest(
                     continue
                 eligible_after = instruction.signal_time_msc + config.entry_latency_ms
                 if tick.time_msc <= eligible_after:
-                    # Keep it pending until the first quote strictly after latency.
                     signal_index -= 1
                     break
                 if tick.time_msc - eligible_after > config.max_entry_wait_ms:
@@ -243,7 +250,7 @@ def run_backtest(
         close_position(last_tick, "END_OF_DATA", active_day)
     if challenge is not None and active_day is not None:
         daily_results.append(DailyResult(
-            active_day, challenge.status.value, challenge.balance, challenge.trades
+            active_day, _reported_status(challenge), challenge.balance, challenge.trades
         ))
 
     return BacktestResult(tuple(results), tuple(daily_results), skipped)
