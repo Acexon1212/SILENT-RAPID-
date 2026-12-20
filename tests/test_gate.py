@@ -27,3 +27,21 @@ def test_gate_blocks_stale_quote():
     decision = gate.evaluate(Signal(Side.BUY, 1.0), now_msc=5000)
     assert not decision.allowed
     assert "STALE_QUOTE" in decision.reasons
+
+
+def test_gate_rejects_stale_signal():
+    gate = make_gate(GateConfig(max_signal_age_ms=500))
+    signal = Signal(Side.BUY, 1.0, created_time_msc=1000)
+    decision = gate.evaluate(signal, now_msc=2000)
+    assert not decision.allowed
+    assert "STALE_SIGNAL" in decision.reasons
+
+
+def test_gate_rejects_late_chase_entry():
+    gate = make_gate(GateConfig(max_favourable_chase_price=0.10))
+    signal = Signal(
+        Side.BUY, 1.0, reference_mid_price=2000.10, max_entry_drift_price=0.10
+    )
+    decision = gate.evaluate(signal, now_msc=2000)
+    assert not decision.allowed
+    assert "ENTRY_TOO_LATE" in decision.reasons
