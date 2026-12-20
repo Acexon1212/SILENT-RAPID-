@@ -8,7 +8,7 @@ from silent_rapid.v16_data import load_v161_sessions
 def test_v161_adapter_preserves_bid_ask_order_and_builds_ranked_schedules(tmp_path):
     path = tmp_path / "sample.csv.gz"
     fields = [
-        "Unnamed: 0", "Date", "BID_open", "BID_close", "BID_low", "BID_high",
+        "", "Date", "BID_open", "BID_close", "BID_low", "BID_high",
         "ASK_open", "ASK_close", "ASK_low", "ASK_high", "Spread",
     ]
     start = datetime(2024, 1, 2, 1, 0, tzinfo=timezone.utc)
@@ -20,7 +20,7 @@ def test_v161_adapter_preserves_bid_ask_order_and_builds_ranked_schedules(tmp_pa
             mid = 2000.0 + (i % 7) * 0.01
             stamp = (start + timedelta(minutes=i)).isoformat()
             writer.writerow({
-                "Unnamed: 0": stamp,
+                "": stamp,
                 "Date": "2024-01-02",
                 "BID_open": mid,
                 "BID_close": mid + 0.005,
