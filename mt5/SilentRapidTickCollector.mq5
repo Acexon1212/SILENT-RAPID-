@@ -1,13 +1,14 @@
 // SILENT RAPID - quote collector only. NO TRADING / NO ORDER SEND.
 #property strict
-#property version   "0.10"
+#property version   "0.11"
 #property description "Exports Bid/Ask ticks for SILENT RAPID research; never places trades."
 
 input string OutputFile = "SilentRapid_XAUUSD_ticks.csv";
 input bool   WriteHeader = true;
+input int    FlushEveryTicks = 100;
 
 int fileHandle = INVALID_HANDLE;
-long lastTimeMsc = 0;
+int ticksSinceFlush = 0;
 
 int OnInit()
 {
@@ -31,11 +32,10 @@ void OnTick()
    MqlTick quote;
    if(!SymbolInfoTick(_Symbol, quote))
       return;
-
-   if(quote.time_msc <= 0 || quote.time_msc == lastTimeMsc)
+   if(quote.time_msc <= 0 || quote.bid <= 0 || quote.ask < quote.bid)
       return;
 
-   lastTimeMsc = quote.time_msc;
+   // Do not deduplicate by millisecond: distinct quotes can share one timestamp.
    FileWrite(
       fileHandle,
       (string)quote.time_msc,
@@ -45,7 +45,13 @@ void OnTick()
       (string)quote.volume,
       (string)quote.flags
    );
-   FileFlush(fileHandle);
+
+   ticksSinceFlush++;
+   if(ticksSinceFlush >= MathMax(1, FlushEveryTicks))
+   {
+      FileFlush(fileHandle);
+      ticksSinceFlush = 0;
+   }
 }
 
 void OnDeinit(const int reason)
