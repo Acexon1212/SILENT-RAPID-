@@ -1,8 +1,8 @@
-"""Attribute completed paper trades to causal market regimes.
+"""Attribute completed paper trades to causal regimes and strategies.
 
 Inputs:
   ticks.csv: time_msc,bid,ask (optional last,volume,flags)
-  trades.csv: entry_time_msc,net_pnl
+  trades.csv: completed replay export containing entry_time_msc,net_pnl,strategy
 
 The trade file must contain actual replay outputs, not hand-created or
 future-derived labels. This is a diagnostic report, not a strategy optimizer.
@@ -30,13 +30,15 @@ def read_trade_outcomes(path: str):
             yield _TradeOutcome(
                 entry_time_msc=int(row["entry_time_msc"]),
                 net_pnl=float(row["net_pnl"]),
+                strategy=row.get("strategy") or "unknown",
             )
 
 
 class _TradeOutcome:
-    def __init__(self, entry_time_msc: int, net_pnl: float) -> None:
+    def __init__(self, entry_time_msc: int, net_pnl: float, strategy: str) -> None:
         self.entry_time_msc = entry_time_msc
         self.net_pnl = net_pnl
+        self.strategy = strategy
 
 
 def main() -> None:
