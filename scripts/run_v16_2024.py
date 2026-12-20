@@ -27,12 +27,21 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("csv_gz", type=Path)
     parser.add_argument("--audit", type=Path)
+    parser.add_argument("--exclude-dates-json", type=Path, help="Optional calendar manifest; exclude its listed dates before replay")
     parser.add_argument("--output", type=Path, default=Path("v16_2024_results"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
 
     config = AccountConfig()
     sessions = load_v161_sessions(args.csv_gz, config)
+    calendar_manifest = None
+    if args.exclude_dates_json:
+        calendar_manifest = json.loads(args.exclude_dates_json.read_text(encoding="utf-8"))
+        excluded = set(calendar_manifest.get("excluded_dates", []))
+        sessions = [session for session in sessions if session.date not in excluded]
+        expected = calendar_manifest.get("expected_included_sessions")
+        if expected is not None and len(sessions) != int(expected):
+            raise ValueError(f"Calendar manifest expected {expected} sessions, found {len(sessions)}")
     summary_rows: list[dict] = []
     daily_rows: list[dict] = []
     trade_rows: list[dict] = []
@@ -71,6 +80,8 @@ def main() -> None:
     metadata = {
         "dataset": args.csv_gz.name,
         "included_sessions": len(sessions),
+        "calendar_manifest": calendar_manifest.get("manifest_id") if calendar_manifest else None,
+        "calendar_reconstruction_only": bool(calendar_manifest),
         "first_date": sessions[0].date if sessions else None,
         "last_date": sessions[-1].date if sessions else None,
         "missing_weekdays_not_synthesized": True,
