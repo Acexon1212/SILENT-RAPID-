@@ -111,6 +111,20 @@ jobs:
           python examples/analyze_trade_diagnostics.py ./artifact/xauusd_ticks.csv ./artifact/sr_completed_trades.csv --value-per-price-unit-per-lot 100 --output ./artifact/sr_trade_diagnostics.csv
           python examples/analyze_trade_diagnostics.py ./artifact/xauusd_ticks.csv ./artifact/breakout_completed_trades.csv --value-per-price-unit-per-lot 100 --output ./artifact/breakout_trade_diagnostics.csv
 
+      - name: Run causal spread-filter sensitivity experiment
+        run: |
+          python examples/analyze_spread_filter.py ./artifact/xauusd_ticks.csv \\
+            --strategy EMA=./artifact/ema_pullback_signals.csv \\
+            --strategy SupportResistance=./artifact/support_resistance_signals.csv \\
+            --strategy VolatilityBreakout=./artifact/volatility_breakout_signals.csv \\
+            --thresholds 0.45,0.50,0.55,0.60 \\
+            --value-per-price-unit-per-lot 100 \\
+            --opening-fee-per-lot 15 \\
+            --slippage-per-side 0.02 \\
+            --latency-ms 250 \\
+            --max-entry-wait-ms 2000 \\
+            --output ./artifact/spread_filter_experiment.csv
+
       - name: Record shared replay assumptions
         run: |
           {
@@ -124,7 +138,7 @@ jobs:
             echo "EMA=EMA20/EMA50 M1 trend pullback; ATR14 stop=1.2x; target=1.5x; max hold=10m"
             echo "support_resistance=30-bar prior extreme rejection; ATR14; wick rejection; target=1.5R; max hold=10m"
             echo "breakout=20-bar prior range close breakout; ATR14 stop=1.0x; target=1.5x; max hold=10m"
-            echo "comparison=identical tick stream and execution-cost assumptions; no parameter optimization"
+            echo "comparison=identical tick stream and execution-cost assumptions; baseline plus exploratory fill-time spread thresholds 0.45,0.50,0.55,0.60; thresholds are not selected for deployment"
           } > ./artifact/replay_assumptions.txt
 
       - name: Upload research dataset and replay outputs
