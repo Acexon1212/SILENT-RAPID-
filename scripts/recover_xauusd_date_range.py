@@ -16,7 +16,6 @@ import zipfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import requests
 
 BASE_URL = "https://datafeed.dukascopy.com/datafeed/XAUUSD"
 SIDES = ("BID", "ASK")
@@ -43,6 +42,7 @@ def source_url(day: date, side: str) -> str:
 
 
 def fetch_one(day: date, side: str, cache: Path, attempts: int, timeout: tuple[int, int]) -> tuple[str, str, str, int | None]:
+    import requests
     date_text = day.isoformat()
     target = cache / f"{date_text}_{side}.bi5"
     if target.exists():
