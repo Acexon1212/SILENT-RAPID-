@@ -53,8 +53,8 @@ def run(dataset: Path, output: Path) -> dict:
     sessions = prepare_v13_4_sessions(features)
 
     signal_rows = features.loc[features["SELL_REJECTION"]].copy()
-    signal_rows.insert(0, "Date", signal_rows.index.date)
-    signal_rows.insert(1, "Time", signal_rows.index)
+    signal_rows["Date"] = signal_rows.index.date
+    signal_rows["Time"] = signal_rows.index
     signal_columns = [
         "Date", "Time", "Hour", "ATR5", "ATR15",
         "WickPct", "RangeATR", "RSI5", *FILTER_NAMES_134,
