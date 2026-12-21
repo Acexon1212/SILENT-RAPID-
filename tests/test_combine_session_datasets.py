@@ -11,11 +11,11 @@ def write_session_csv(path, dates):
         "", "Date", "BID_open", "BID_high", "BID_low", "BID_close",
         "ASK_open", "ASK_high", "ASK_low", "ASK_close", "Spread",
     ]
-    start = datetime(2024, 1, 2, 1, 0, tzinfo=timezone.utc)
     with gzip.open(path, "wt", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for day in dates:
+            start = datetime.fromisoformat(f"{day}T01:00:00+00:00")
             for i in range(1140):
                 mid = 2000.0 + (i % 7) * 0.01
                 writer.writerow({
