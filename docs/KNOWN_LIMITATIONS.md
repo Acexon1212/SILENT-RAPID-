@@ -42,3 +42,5 @@
 
 
 23. The controlled dispatcher currently exposes only implemented data recovery, calendar validation, frozen V13.4/V16 replay, failed-job resume and the approved validation chain. New strategy research, ML, survival, sequential-target, stress-test and report-generation actions remain pending implementation. The mobile dashboard is also pending.
+
+24. The mobile HTML dashboard and automatic status refresher are implemented, but the repository's GitHub Pages setting is currently disabled (`has_pages=false`). A public dashboard URL cannot be claimed until Pages is enabled once and the manual deployment workflow succeeds.
