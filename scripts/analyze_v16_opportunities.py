@@ -96,7 +96,9 @@ def causal_features(session, index: int) -> dict:
         for key, value in result.items()
     }
 
-\ndef opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[dict]:
+
+
+def opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[dict]:
     records: list[dict] = []
     for session in sessions:
         for name, candidate in CANDIDATES.items():
