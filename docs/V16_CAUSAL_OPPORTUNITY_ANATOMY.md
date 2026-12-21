@@ -23,9 +23,9 @@ Artifact name: `silent-rapid-v16-causal-opportunity-anatomy`
 |---|---:|---:|---:|---:|---:|
 | F | 178 | 1 (0.56%) | 158 (88.76%) | 19 (10.67%) | 0 |
 | G | 178 | 27 (15.17%) | 149 (83.71%) | 2 (1.12%) | 0 |
-| H | 3,191 | 76 (2.38%) | 2,335 (73.18%) | 780 (24.44%) | 0 |
+| H | 3,191 | 76 (2.38%) | 2,335 (73.17%) | 780 (24.44%) | 0 |
 
-For H, the 3,191 opportunities are repeated intraday candidate timestamps. Their forward windows overlap and are not independent trials. The SL/SL-gap count is 2,335 (2,326 SL + 9 SL gaps); the table's 73.18% uses the exact total of 3,191. The TP-first count includes one TP gap for H.
+For H, the 3,191 opportunities are repeated intraday candidate timestamps. Their forward windows overlap and are not independent trials. The SL/SL-gap count is 2,335 (2,326 SL + 9 SL gaps); the table's 73.17% uses the exact total of 3,191. The TP-first count includes one TP gap for H.
 
 ## Excursion distribution
 
