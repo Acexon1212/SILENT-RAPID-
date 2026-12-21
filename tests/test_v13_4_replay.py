@@ -97,3 +97,13 @@ def test_daily_target_is_capped_at_30_net_and_one_trade_per_day():
     assert report["FinalBalance"] == 40.0
     assert trades.iloc[0]["Profit"] == 30.0
     assert daily.iloc[0]["Trades"] == 1
+
+
+def test_prepare_sessions_rejects_incomplete_session_rows():
+    frame = make_features().iloc[:-1]
+    try:
+        prepare_v13_4_sessions(frame)
+    except ValueError as exc:
+        assert "continuous 01:00" in str(exc)
+    else:
+        raise AssertionError("incomplete session must be rejected")
