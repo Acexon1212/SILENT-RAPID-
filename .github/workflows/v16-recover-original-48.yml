@@ -1,11 +1,6 @@
 name: Recover original V16 48 missing XAUUSD sessions
 
 on:
-  push:
-    paths:
-      - ".github/workflows/v16-recover-original-48.yml"
-      - "data/manifests/v16_2024_original_161_missing_48.json"
-      - "scripts/recover_v16_2024.py"
   workflow_dispatch:
 
 permissions:
@@ -36,7 +31,7 @@ jobs:
           curl -fL --retry 5 --retry-all-errors --retry-delay 3 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/Acexon1212/SILENT-RAPID-/actions/artifacts/17395667575/zip \
+            https://api.github.com/repos/Acexon1212/SILENT-RAPID-/actions/artifacts/17396477907/zip \
             -o seed/source_artifact.zip
           unzip -q seed/source_artifact.zip -d seed/unpacked
           test -s seed/unpacked/v161_recovery_artifacts.zip
@@ -50,7 +45,7 @@ jobs:
           python scripts/recover_v16_2024.py \
             --year 2024 \
             --workers 2 \
-            --attempts 5 --connect-timeout 5 --read-timeout 15 \
+            --attempts 8 --connect-timeout 5 --read-timeout 20 \
             --only-dates-json data/manifests/v16_2024_original_161_missing_48.json \
             --cache artifacts/bi5_cache \
             --output artifacts/v162_original_48 \
