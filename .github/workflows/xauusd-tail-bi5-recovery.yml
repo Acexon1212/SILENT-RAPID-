@@ -1,0 +1,48 @@
+name: Recover missing December 2026 XAUUSD BI5 sessions
+
+on:
+  push:
+    branches: [xauusd-demo-preparation]
+    paths:
+      - ".github/workflows/xauusd-tail-bi5-recovery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-tail-bi5-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover-tail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install bounded downloader dependency
+        run: python -m pip install requests
+      - name: Retry missing December 2026 BID/ASK BI5 dates
+        run: |
+          python scripts/recover_xauusd_date_range.py \
+            --start-date 2026-12-05 \
+            --end-date 2026-12-18 \
+            --workers 2 \
+            --attempts 5 \
+            --connect-timeout 5 \
+            --read-timeout 15 \
+            --cache artifacts/xauusd_tail_bi5_cache \
+            --output artifacts/xauusd_tail_bi5_recovery
+      - name: Upload tail recovery audit and cache
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-december-2026-tail-bi5-recovery
+          path: |
+            artifacts/xauusd_tail_bi5_recovery/
+            artifacts/xauusd_tail_bi5_cache/
+          if-no-files-found: warn
+          retention-days: 90
