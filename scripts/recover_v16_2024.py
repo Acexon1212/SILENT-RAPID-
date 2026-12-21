@@ -186,6 +186,7 @@ def main() -> int:
     parser.add_argument("--cache", default="artifacts/bi5_cache")
     parser.add_argument("--output", default="artifacts/v161")
     parser.add_argument("--only-dates-json", type=Path, help="Optional JSON manifest with a dates array to limit recovery to specific dates")
+    parser.add_argument("--require-included-count", type=int, default=None, help="Fail unless this many dates pass the full session audit")
     args = parser.parse_args()
     if args.year < 2003 or args.workers < 1 or args.workers > 4 or args.attempts < 1 or args.attempts > 5 or args.connect_timeout < 1 or args.read_timeout < 1:
         parser.error("year must be >=2003 and workers must be 1..4")
@@ -262,7 +263,7 @@ def main() -> int:
                 zf.write(path, path.name)
         for path in cache.glob("*.bi5"):
             zf.write(path, f"bi5_cache/{path.name}")
-    return 0 if included > 0 else 2
+    if args.require_included_count is not None and included != args.require_included_count:\n        print(f"RECOVERY INCOMPLETE: expected {args.require_included_count} included dates, got {included}")\n        return 3\n    return 0 if included > 0 else 2
 
 
 if __name__ == "__main__":
