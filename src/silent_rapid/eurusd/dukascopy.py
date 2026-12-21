@@ -6,7 +6,7 @@ volume float. EURUSD price scale is 1e-5. Verify format and provenance against
 source metadata before promoting any archive to a research dataset.
 """
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import lzma
 import struct
 from typing import Iterable
@@ -29,7 +29,10 @@ def decode_bi5(payload: bytes, hour_start: datetime) -> list[Tick]:
         raise ValueError("hour_start must be timezone-aware")
     if hour_start.minute or hour_start.second or hour_start.microsecond:
         raise ValueError("hour_start must be aligned to an hour")
-    raw = lzma.decompress(payload) if payload else b""
+    try:
+        raw = lzma.decompress(payload) if payload else b""
+    except lzma.LZMAError as exc:
+        raise ValueError("corrupt BI5 payload: invalid LZMA stream") from exc
     if len(raw) % RECORD.size:
         raise ValueError("corrupt BI5 payload: byte count is not record-aligned")
     base = hour_start.astimezone(timezone.utc)
@@ -42,10 +45,7 @@ def decode_bi5(payload: bytes, hour_start: datetime) -> list[Tick]:
         ask, bid = ask_i / PRICE_SCALE, bid_i / PRICE_SCALE
         if bid <= 0 or ask < bid:
             raise ValueError("invalid or crossed Bid/Ask quote")
-        ticks.append(Tick(
-            base.replace(tzinfo=timezone.utc) + __import__("datetime").timedelta(milliseconds=ms),
-            bid, ask, ask_vol, bid_vol
-        ))
+        ticks.append(Tick(base + timedelta(milliseconds=ms), bid, ask, ask_vol, bid_vol))
         previous_ms = ms
     return ticks
 
@@ -55,6 +55,8 @@ def validate_ticks(ticks: Iterable[Tick]) -> dict:
     previous = None
     gaps = 0
     for tick in ticks:
+        if tick.timestamp.tzinfo is None:
+            raise ValueError("tick timestamps must be timezone-aware")
         if tick.bid <= 0 or tick.ask < tick.bid:
             raise ValueError("invalid quote")
         if previous is not None:
