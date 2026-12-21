@@ -120,7 +120,7 @@ def build_full_day_dataset(cache: Path, calendar_path: Path, output: Path) -> di
                         row_hash.update(
                             json.dumps(values, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
                         )
-                        row_hash.update(b"\\n")
+                        row_hash.update(b"\n")
                     sessions.append({
                         "date": day,
                         "rows": ROWS_PER_DAY,
@@ -150,7 +150,7 @@ def build_full_day_dataset(cache: Path, calendar_path: Path, output: Path) -> di
         "sessions": sessions,
     }
     (output / "full_day_manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps({
         "included_sessions": len(dates),
