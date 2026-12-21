@@ -39,3 +39,6 @@
 
 
 22. The second original-161 recovery attempt reached 27/48 missing dates, leaving 21 unavailable. The exact V16 161-session replay remains unverified. The V13.4 development data recovery proceeds independently.
+
+
+23. The controlled dispatcher currently exposes only implemented data recovery, calendar validation, frozen V13.4/V16 replay, failed-job resume and the approved validation chain. New strategy research, ML, survival, sequential-target, stress-test and report-generation actions remain pending implementation. The mobile dashboard is also pending.
