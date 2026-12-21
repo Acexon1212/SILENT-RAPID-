@@ -7,9 +7,14 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      seed_run_id:
+        description: "Prior V13 raw-recovery run ID to resume from (optional)"
+        required: false
+        type: string
 
 permissions:
-  actions: read
+  actions: write
   contents: read
 
 concurrency:
@@ -28,6 +33,26 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Restore prior raw-data cache checkpoint when supplied
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED_RUN_ID: ${{ inputs.seed_run_id }}
+        run: |
+          mkdir -p seed seed/cache_archive artifacts/v13_bi5_cache
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$SEED_RUN_ID" ]; then
+            gh run download "$SEED_RUN_ID" \
+              --repo Acexon1212/SILENT-RAPID- \
+              --name silent-rapid-v13-245-raw-bi5-recovery \
+              --dir seed
+            ARCHIVE="$(find seed -name 'v13_245_raw_bi5_cache.zip' -print -quit)"
+            if [ -n "$ARCHIVE" ]; then
+              unzip -q "$ARCHIVE" -d seed/cache_archive
+            fi
+            find seed seed/cache_archive -type f \
+              \( -name '*.bi5' -o -name '*.bi5.meta.json' \) \
+              -exec cp {} artifacts/v13_bi5_cache/ \;
+          fi
+          echo "Restored raw quote cache files: $(find artifacts/v13_bi5_cache -type f | wc -l)"
       - name: Install bounded recovery dependency
         run: python -m pip install requests
       - name: Recover original development date range
@@ -41,10 +66,13 @@ jobs:
             --read-timeout 12 \
             --cache artifacts/v13_bi5_cache \
             --output artifacts/v13_245_raw_recovery
-      - name: Upload raw recovery cache and audit
+      - name: Upload raw recovery cache and audit checkpoint
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: silent-rapid-v13-245-raw-bi5-recovery
-          path: artifacts/v13_245_raw_recovery/
-          if-no-files-found: error
+          path: |
+            artifacts/v13_245_raw_recovery/
+            artifacts/v13_bi5_cache/
+          if-no-files-found: warn
           retention-days: 90
