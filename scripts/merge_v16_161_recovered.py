@@ -84,7 +84,7 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
     try:
         with gzip.open(temp_path, "wt", newline="", encoding="utf-8") as handle:
             writer = None
-            for timestamp, date_text, row, source in merged:
+            for timestamp, date_text, row, _source in merged:
                 if date_text not in date_set:
                     continue
                 if header is None:
