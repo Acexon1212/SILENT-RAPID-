@@ -208,3 +208,13 @@ Latest CI verification after V16 provenance enhancements: run `50704728735` — 
 - Frozen candidate workflow `50706585967` produced a blocked-status artifact; no V13.4 account replay was executed. A successful workflow status must not be misreported as successful data recovery or strategy validation.
 - Latest XAUUSD MQL5 monitor compile `50734181224` completed with 0 errors and 0 warnings. The file remains a read-only signal monitor, not an order-executing EA.
 - Decision: no candidate promoted; profitability unproven; historical data parity remains blocked. Next work must focus on auditable data recovery and a cost-aware, chronological strategy research engine—not additional execution infrastructure.
+
+## 2026-12-21 — daily uncertainty metrics and tick-mirror fallback
+
+- Added `src/silent_rapid/profitability_diagnostics.py`: daily target hit frequency and mean daily net with circular moving-block bootstrap 95% intervals, percentiles, best/worst day, average loss day and longest losing-day streak. No-trade days remain in the denominator. Samples under 30 sessions are labelled insufficient.
+- Integrated the diagnostics into each V13.4 candidate/margin report as `DailyProfitabilityDiagnostics`.
+- Added tests in `tests/test_profitability_diagnostics.py`. CI run `50735124582` passed after fixing the default block length for short samples. Earlier runs failed because the initial default block length exceeded the one-session unit-test fixture; this is corrected.
+- Identified public weekly XAUUSD tick mirrors for 2025 and 2026. The 2026 mirror's machine-readable manifest currently ends at 2026-12-04, while the V13 development calendar ends 2026-12-18. The mirror has the same Dukascopy-origin data provenance, so it is a recovery path, not an independent vendor.
+- Added `scripts/recover_xauusd_tick_mirror.py` and workflow `xauusd-tick-mirror-recovery.yml`. It downloads 2025 weeks 51–53 and available 2026 weeks, verifies source metadata/2026 file sizes, reconstructs M1 BID/ASK OHLC, records synthetic forward-filled minutes and daily completeness, and runs frozen candidates only as a partial-reference diagnostic.
+- Added `docs/TICK_MIRROR_RECOVERY.md` documenting the pipeline and its limitations.
+- Pending: the large tick-mirror recovery workflow is queued/running. Until its artifact is audited, no dataset coverage, candidate outcome, or new profitability claim is asserted.
