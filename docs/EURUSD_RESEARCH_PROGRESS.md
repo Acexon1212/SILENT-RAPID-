@@ -13,6 +13,7 @@
 | Dukascopy BI5 decoder | INITIAL IMPLEMENTATION | `dukascopy.py`; full downloader, manifests, recovery and archive validation not implemented |
 | BTCDana EURUSD terms | UNVERIFIED | Obtain exact account/symbol evidence |
 | Data archive / manifest | NOT STARTED | No tick dataset is claimed |
+| V1.1 target arithmetic | IMPLEMENTED | Cost-aware gross-pip requirements and equal target partitions; scenario math only |
 | V1.1 feasibility ceiling | BLOCKED | Requires audited historical Bid/Ask data and validated simulator |
 | Multi-strategy / AI | NOT STARTED | Deliberately gated behind feasibility |
 
