@@ -26,4 +26,4 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]"
       - run: pytest -q tests/test_eurusd*.py
-      - run: ruff check src/silent_rapid/eurusd tests/test_eurusd*.py
+      - run: ruff check --select E,F src/silent_rapid/eurusd tests/test_eurusd*.py
