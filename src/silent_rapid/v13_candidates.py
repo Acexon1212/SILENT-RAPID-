@@ -93,7 +93,14 @@ def select_v134_entry(
 
     valid_rank = 0
     qualifying_rank = 0
-    for index, setup_valid, affordable, qualifies in opportunities:
+    for opportunity in opportunities:
+        if len(opportunity) == 3:
+            index, setup_valid, qualifies = opportunity
+            affordable = True
+        elif len(opportunity) == 4:
+            index, setup_valid, affordable, qualifies = opportunity
+        else:
+            raise ValueError("opportunities must contain 3 or 4 fields")
         if not setup_valid or not affordable:
             continue
         qualifies = bool(qualifies)
