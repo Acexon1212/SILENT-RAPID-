@@ -36,3 +36,6 @@
 
 
 21. The V13 calendar reconstruction distinguishes 600-row 08:00–17:59 session eligibility from the separate 1,440-row full-day quote requirement needed for V8 M5/M15 resampling. A matching session calendar without complete full-day quotes is insufficient to run the V13.4 feature engine.
+
+
+22. The second original-161 recovery attempt reached 27/48 missing dates, leaving 21 unavailable. The exact V16 161-session replay remains unverified. The V13.4 development data recovery proceeds independently.
