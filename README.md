@@ -192,3 +192,6 @@ Useful records:
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)
 
 No causal predictive candidate has passed the original continuous $10-to-$30-every-day challenge. The V14 perfect-hindsight result is an oracle upper bound, not a predictive strategy. Do not use these research outputs for live trading.
+
+
+Dispatcher update: it now also exposes the merged original V16 161-session parity replay and optional cache-seed run IDs for resuming V13 and V16 historical recovery. The parity workflow combines the 178-session base archive with the recovered original-date artifact, filters to the notebook's 161-date calendar, verifies 1,140 continuous UTC bars per date, and only then runs F/G/H.
