@@ -9,7 +9,7 @@ This repository starts the real SILENT RAPID codebase. The first milestone is ex
 - Research and paper simulation only. No order-send function is included.
 - The MT5 Expert Advisor in `mt5/SilentRapidTickCollector.mq5` only records quotes; it never trades.
 - Do not use assumed contract specifications for live decisions. Confirm symbol contract size, tick value, volume step/minimum, commission, and execution rules with the broker.
-- The $10 start / $50 daily target / $0 failure challenge is an experimental objective, not a promise or forecast. The code does not assume that target is achievable.
+- The official research benchmark is one continuous $10 account seeking $30 NET new profit on each required trading day, with fixed 0.01 lot, 1:500 leverage, no deposits/resets/martingale, one open position at a time, no overnight positions, and all costs included. A missed day fails the challenge while account measurement continues. This is an experimental objective, not a promise or forecast.
 - Candle OHLCV data cannot reconstruct true historical Bid/Ask ticks or actual slippage. Use broker-exported ticks for meaningful execution validation.
 
 ## Repository layout
@@ -40,9 +40,9 @@ Required columns: `time_msc,bid,ask`. Optional columns: `last,volume,flags`.
 
 Use timestamps in Unix milliseconds. Prices must be positive and Ask must be greater than or equal to Bid. The collector writes a header and appends ticks to a CSV file in the MT5 common files folder.
 
-## Daily challenge state
+## Legacy daily challenge prototype
 
-`DailyChallenge` tracks one isolated $10-to-$50 paper day. Net trade P/L compounds intraday; it marks WIN at $50 and FAIL at $0. Create a new instance for each new daily challenge. This is bookkeeping only: it does not generate signals, size positions, or guarantee the target.
+`DailyChallenge` is an older isolated $10-to-$50 paper-day bookkeeping prototype. It is **not** the official SILENT RAPID objective and must not be used to reset or combine the continuous research account. The current $10-start / $30-net-per-day continuous-account research is implemented in the V13.4 and V16 replay modules below.
 
 ## What the engine measures
 
@@ -165,3 +165,30 @@ The integrated runner enforces 13:00–17:00 WAT, a maximum of three entries per
 ## Next validation milestone
 
 Run the read-only MT5 specification diagnostic, then collect broker-specific XAUUSD ticks, calibrate spread/slippage on training data only, and validate the frozen configuration on a later unseen period. Only after this should strategy entry logic be integrated and compared against the $10-to-$50 daily challenge.
+
+
+## Current SILENT RAPID research programme
+
+**Official rules:** XAUUSD, BTCDana broker reference, $10 starting balance once, $30 net new profit per eligible trading day, fixed 0.01 lot (1 oz exposure at the assumed 100 oz standard contract), 1:500 leverage, and no live execution. Primary margin is entry price / 500; $4.57 fixed margin is a separate diagnostic. Entry/exit commission, slippage, spread, stop-out and margin rejection are modelled as documented research assumptions, not independently verified broker fills. See [BROKER_ASSUMPTIONS.md](docs/BROKER_ASSUMPTIONS.md).
+
+### Current research status
+
+- V16.1 replay: 178 recovered 2024 sessions, all six F/G/H margin variants ended below the initial $10. H reached the $30 daily target once, then gave back most of its peak.
+- Original V16 161-session parity: 27/48 missing original dates recovered; 21 remain missing. Exact parity has not been claimed.
+- V13.4: source-derived causal M5/M15 feature builder and frozen A–E/CONTROL replay engine are implemented. The saved Colab baseline achieved only 0–2 $30 target days out of 245 for each candidate/margin variant; none passed the full challenge. Independent replay is pending recovered data.
+- V13.4 raw development-data recovery is running through GitHub Actions; the calendar and full-day quote checks will gate the frozen replay.
+- CI: 108 unit tests passed and Ruff passed on the latest verified run. This validates software behavior, not trading profitability.
+
+### Run research from a phone
+
+Open [SILENT RAPID controlled research dispatcher](https://github.com/Acexon1212/SILENT-RAPID-/actions/workflows/research-dispatcher.yml), choose **Run workflow**, then select a bounded task. The current dispatcher supports historical recovery, calendar validation, frozen V13.4/V16 replay, resuming failed jobs, and the explicitly approved validation chain. Strategy sweeps, ML training, account-survival research, sequential daily-target experiments, stress testing and a consolidated dashboard are still under development.
+
+Useful records:
+- [Research progress](docs/RESEARCH_PROGRESS.md)
+- [Experiment registry](docs/EXPERIMENT_REGISTRY.md)
+- [Data provenance](docs/DATA_PROVENANCE.md)
+- [V13.4 frozen candidate specification and saved baseline](docs/V13_4_FROZEN_CANDIDATE_SPEC.md)
+- [V16.1 2024 replay results](docs/V16_2024_REPLAY_RESULTS.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)
+
+No strategy has passed the original continuous $10-to-$30-every-day challenge. Do not use these research outputs for live trading.
