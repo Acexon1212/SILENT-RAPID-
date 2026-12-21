@@ -7,9 +7,11 @@ import csv
 import gzip
 import hashlib
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.build_full_day_dataset import FIELDS, build_full_day_dataset, decode_bi5
 
 SESSION_SECONDS = range(8 * 3600, 18 * 3600, 60)
