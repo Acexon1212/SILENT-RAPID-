@@ -152,16 +152,18 @@ void OnTick()
       const double entry = tick.ask;
       const double sl = entry - atr1 * InpATRStopMultiple;
       const double tp = entry + (entry - sl) * InpRewardRisk;
-      g_status = StringFormat("CONDITIONAL BUY | entry %.*f | SL %.*f | TP %.*f | RSI %.1f | spread %.1f pts",
-                              digits, entry, digits, sl, digits, tp, rsi1, spread_points);
+      g_status = StringFormat("CONDITIONAL BUY | entry %s | SL %s | TP %s | RSI %.1f | spread %.1f pts",
+                              DoubleToString(entry, digits), DoubleToString(sl, digits),
+                              DoubleToString(tp, digits), rsi1, spread_points);
    }
    else if(sell_cross)
    {
       const double entry = tick.bid;
       const double sl = entry + atr1 * InpATRStopMultiple;
       const double tp = entry - (sl - entry) * InpRewardRisk;
-      g_status = StringFormat("CONDITIONAL SELL | entry %.*f | SL %.*f | TP %.*f | RSI %.1f | spread %.1f pts",
-                              digits, entry, digits, sl, digits, tp, rsi1, spread_points);
+      g_status = StringFormat("CONDITIONAL SELL | entry %s | SL %s | TP %s | RSI %.1f | spread %.1f pts",
+                              DoubleToString(entry, digits), DoubleToString(sl, digits),
+                              DoubleToString(tp, digits), rsi1, spread_points);
    }
    else
    {
