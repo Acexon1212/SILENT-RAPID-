@@ -15,7 +15,7 @@ def daily_profitability_diagnostics(
     daily_net: Sequence[float],
     daily_target: float,
     *,
-    block_length: int = 5,
+    block_length: int | None = None,
     bootstrap_replicates: int = 2_000,
     seed: int = 134,
 ) -> dict:
@@ -32,6 +32,8 @@ def daily_profitability_diagnostics(
         raise ValueError("daily_net must contain only finite values")
     if not math.isfinite(float(daily_target)) or daily_target <= 0:
         raise ValueError("daily_target must be finite and positive")
+    if block_length is None:
+        block_length = min(5, int(values.size))
     if not 1 <= int(block_length) <= values.size:
         raise ValueError("block_length must be between 1 and session count")
     if int(bootstrap_replicates) < 100:
