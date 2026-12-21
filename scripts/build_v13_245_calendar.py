@@ -117,6 +117,7 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
         and len(inactive_dates) == inactive_expected_count
         and inactive_match
         and len(included_dates) == expected_included
+        and bool(included_dates)
         and included_dates[0] == spec["original_v5_first_timestamp_utc"][:10]
         and included_dates[-1] == spec["original_v5_last_timestamp_utc"][:10]
     )
