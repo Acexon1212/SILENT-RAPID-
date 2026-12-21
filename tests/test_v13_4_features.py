@@ -59,3 +59,25 @@ def test_v13_features_reject_non_utc_or_incomplete_days():
         build_v13_4_features(frame)
     with pytest.raises(ValueError):
         build_v13_4_features(synthetic_day().iloc[:-1])
+
+
+def test_sell_rejection_requires_sweep_reclaim_wick_and_closed_m15():
+    frame = synthetic_day()
+    block = pd.date_range("2024-01-02T02:15:00Z", periods=15, freq="1min")
+    for j, stamp in enumerate(block):
+        open_ = 2000.0 if j == 0 else 1998.0
+        frame.loc[stamp, ["BID_open", "BID_high", "BID_low", "BID_close"]] = [
+            open_, 2010.0, 1997.0, 1998.0
+        ]
+        frame.loc[stamp, ["ASK_open", "ASK_high", "ASK_low", "ASK_close"]] = [
+            open_ + 0.2, 2010.2, 1997.2, 1998.2
+        ]
+        frame.loc[stamp, "Spread"] = 0.2
+    features = build_v13_4_features(frame)
+    signal_time = pd.Timestamp("2024-01-02T02:30:00Z")
+    assert bool(features.loc[signal_time, "NewM15"])
+    assert features.loc[signal_time, "M15_High"] > features.loc[signal_time, "M15_High6"]
+    assert features.loc[signal_time, "M15_Close"] < features.loc[signal_time, "M15_High6"]
+    assert features.loc[signal_time, "M15_UpperWick"] >= 0.40
+    assert bool(features.loc[signal_time, "M15_Bearish"])
+    assert bool(features.loc[signal_time, "SELL_REJECTION"])
