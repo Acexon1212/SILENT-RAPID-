@@ -38,7 +38,7 @@ def test_reconstruct_v13_245_calendar_from_600_row_sessions(tmp_path):
     spec_path = tmp_path / "spec.json"
     spec_path.write_text(json.dumps(spec))
     manifest = build_calendar(cache, spec_path, tmp_path / "out")
-    assert manifest["calendar_match_to_notebook"] is True
+    assert manifest["calendar_rule_match"] is True
     assert manifest["included_dates"] == ["2024-01-01", "2024-01-03", "2024-01-04"]
     assert manifest["inactive_dates"] == ["2024-01-02"]
     assert manifest["weekday_dates_requested"] == 5
