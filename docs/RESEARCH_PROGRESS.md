@@ -121,3 +121,11 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - Exact standalone 245-date list was not preserved in the notebook or repository. The recovery will rebuild it from BI5 data using the original 600-row session and inactive-date rules. Matching 248/3/245 counts and endpoints is a rule-and-aggregate match, not independent exact date-list parity.
 - Added a bounded 259-weekday raw BI5 recovery workflow (4 workers, 3 attempts, 5s connect / 12s read timeout) that will start after V16 161-session parity completes.
 - A second workflow will classify the original 245 calendar and build a full-day 245-session quote archive only if the recovered data matches the source rules. Otherwise it preserves the audit and marks parity unverified.
+
+
+## 2026-12-21 — 48-date recovery retry
+
+- First bounded recovery workflow `50699454036` completed at workflow level but recovered only 11/48 original dates; 37 remained unavailable after HTTP 503/timeouts. Its artifact `17395667575` is retained as the cache seed for retry.
+- The first 161-session parity workflow `50700017605` failed during date combination because 37 original dates were still missing. No F/G/H replay was run on a partial 113+11 dataset.
+- The recovery job now seeds from artifact `17395667575`, uses 2 workers, up to 5 attempts, 5-second connect and 15-second read timeouts, and requires exactly 48 included dates before it can finish successfully.
+- Corrected retry run `50700334207` is in progress. The downstream 161-session parity workflow runs only after a successful complete recovery.
