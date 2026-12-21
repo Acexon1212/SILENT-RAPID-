@@ -95,3 +95,8 @@ Recovery workflow `50701843480` is in progress. Its output will include raw-file
 - `src/silent_rapid/v13_4_replay.py`: frozen rank selection, ATR stop/3R target, affordability, execution costs, conservative stop-first handling and continuous account replay.
 - `scripts/run_v13_4_candidates.py`: all 12 candidate/margin variants, filter availability, daily/trade CSVs and run manifest.
 - These are tested reference implementations. Exact quote/date and per-trade parity remain unverified until the 245-session data is recovered and compared.
+
+
+### Per-file retrieval metadata
+
+The range-recovery script now records, for future downloads, per-file retrieval time, source URL, HTTP Date, Last-Modified, ETag, Content-Length, Content-Type and file SHA-256 in CSV and `.meta.json` sidecars. These headers document the transport response and file identity; they do **not** prove when the historical prices first became available to market participants. The currently running V13 recovery job `50701843480` started before this metadata enhancement, so its first artifact will not contain the new per-file header sidecars; any retry will.
