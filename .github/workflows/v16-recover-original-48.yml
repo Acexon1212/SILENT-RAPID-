@@ -39,9 +39,11 @@ jobs:
             --repo Acexon1212/SILENT-RAPID- \
             --name silent-rapid-v162-original-48-recovery \
             --dir seed/unpacked
-          test -s seed/unpacked/v161_recovery_artifacts.zip
-          unzip -q seed/unpacked/v161_recovery_artifacts.zip -d seed/cache_contents
-          find seed/cache_contents/bi5_cache -type f \
+          ARCHIVE="$(find seed/unpacked -name 'v161_recovery_artifacts.zip' -print -quit)"
+          if [ -n "$ARCHIVE" ]; then
+            unzip -q "$ARCHIVE" -d seed/cache_contents
+          fi
+          find seed/unpacked seed/cache_contents -type f \
             \( -name '*.bi5' -o -name '*.bi5.meta.json' \) \
             -exec cp {} artifacts/bi5_cache/ \;
           echo "Restored cache files: $(find artifacts/bi5_cache -type f | wc -l)"
