@@ -8,8 +8,8 @@ MQL5_FILES = (
     ROOT / "mt5" / "InspectXauUsdSpecification.mq5",
 )
 ORDER_API = re.compile(
-    r"(?i)\b(?:OrderSend(?:Async)?|CTrade|PositionOpen|PositionModify|"
-    r"PositionClose|OrderDelete|OrderModify|OrderClose|Buy|Sell)\s*(?:\.|\()"
+    r"(?i)\b(?:OrderSend(?:Async)?|PositionOpen|PositionModify|PositionClose|"
+    r"OrderDelete|OrderModify|OrderClose|Buy|Sell)\s*\("
 )
 
 
@@ -17,7 +17,7 @@ def test_xauusd_preparation_sources_are_read_only():
     for path in MQL5_FILES:
         source = path.read_text(encoding="utf-8")
         assert not ORDER_API.search(source), f"Order API detected in {path.name}"
-        assert not re.search(r"(?i)\\bCTrade\\b", source), f"CTrade wrapper detected in {path.name}"
+        assert not re.search(r"(?i)\bCTrade\b", source), f"CTrade wrapper detected in {path.name}"
 
 
 def test_xauusd_signal_monitor_has_demo_and_symbol_allowlist():
@@ -36,7 +36,6 @@ def test_xauusd_diagnostic_refuses_wrong_account_or_symbol():
     assert 'accountCurrency != "USD"' in source
     assert "OrderCalcProfit" in source
     assert "OrderCalcMargin" in source
-
 
 
 def test_tradeWill_xauusd_probe_is_demo_only_and_read_only():
