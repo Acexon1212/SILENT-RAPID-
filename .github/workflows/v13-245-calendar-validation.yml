@@ -48,7 +48,7 @@ jobs:
             --output calendar
       - name: Build full-day quote dataset only if calendar matches
         run: |
-          MATCH=$(python -c 'import json; print(str(json.load(open("calendar/v13_245_development_calendar.json"))["calendar_match_to_notebook"]).lower())')
+          MATCH=$(python -c 'import json; print(str(json.load(open("calendar/v13_245_development_calendar.json"))["calendar_rule_match"]).lower())')
           if [ "$MATCH" = "true" ]; then
             python scripts/build_full_day_dataset.py \
               --cache cache_archive/bi5_cache \
