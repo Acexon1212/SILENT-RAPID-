@@ -166,6 +166,7 @@ def build_v13_4_features(full_day: pd.DataFrame) -> pd.DataFrame:
         session = aligned.loc[in_session].copy()
         session["SESSION"] = (session.index.hour >= 12) & (session.index.hour < 17)
         session["WICK60"] = session["M15_UpperWick"] * 100 >= 60
+        session["WICK65"] = session["M15_UpperWick"] * 100 >= 65
         session["RANGE"] = session["M15_Range"] / session["M15_ATR14"] >= 1.0
         session["RSI"] = session["M5_RSI14"] <= 60
         session["EMA"] = (
@@ -173,8 +174,11 @@ def build_v13_4_features(full_day: pd.DataFrame) -> pd.DataFrame:
             & (session["M15_EMA9"] >= session["M15_EMA20"])
         )
         session["BELOW_EMA"] = session["M5_Close"] < session["M5_EMA20"]
+        session["SESSION_WICK"] = session["SESSION"] & session["WICK60"]
         session["SESSION_RANGE"] = session["SESSION"] & session["RANGE"]
+        session["SESSION_RSI"] = session["SESSION"] & session["RSI"]
         session["SESSION_EMA"] = session["SESSION"] & session["EMA"]
+        session["SESSION_WICK_RSI"] = session["SESSION"] & session["WICK60"] & session["RSI"]
         session["CONTROL"] = True
         session["SELL_A"] = session["SELL_REJECTION"] & session["SESSION_EMA"]
         session["SELL_B"] = session["SELL_REJECTION"] & session["SESSION"]
