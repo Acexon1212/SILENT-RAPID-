@@ -1,0 +1,65 @@
+name: Run frozen V13.4 candidates on reconstructed 245-session data
+
+on:
+  workflow_run:
+    workflows:
+      - "Validate original V13 245-session calendar"
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: v13-245-frozen-candidate-replay
+  cancel-in-progress: false
+
+jobs:
+  replay-frozen-candidates:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download V13 calendar and quote artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input results
+          RUN_ID="${{ github.event.workflow_run.id }}"
+          for attempt in 1 2 3 4 5; do
+            if gh run download "$RUN_ID" \
+              --repo Acexon1212/SILENT-RAPID- \
+              --name silent-rapid-v13-245-calendar-validation \
+              --dir input; then
+              break
+            fi
+            sleep 5
+          done
+          test -s input/calendar/v13_245_development_calendar.json
+      - name: Install research dependencies
+        run: python -m pip install ".[dev]"
+      - name: Run all frozen candidates when source calendar rule matches
+        run: |
+          DATASET="input/v13_245_full_day/xauusd_v13_245_development_full_day.csv.gz"
+          if [ -s "$DATASET" ]; then
+            python scripts/run_v13_4_candidates.py \
+              --dataset "$DATASET" \
+              --output results/v13_4
+          else
+            echo "Original V13 calendar rule did not validate; no candidate replay run." > results/STATUS.txt
+            cp input/calendar/v13_245_development_calendar.json results/
+          fi
+      - name: Upload frozen V13.4 results or blocked-status report
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-v13-4-frozen-candidate-replay
+          path: results/
+          if-no-files-found: error
+          retention-days: 90
