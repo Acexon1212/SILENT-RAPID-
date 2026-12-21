@@ -118,10 +118,12 @@ def merge(mirror_dir: Path, tail_cache: Path, tail_recovery_path: Path, output: 
         and set(inactive) == EXPECTED_INACTIVE
         and dates[0] == "2025-12-23" and dates[-1] == "2026-12-18"
     )
+    recovered_tail_set = set(tail_dates)
     incomplete_weekdays = [
         x["date"] for x in mirror_manifest.get("daily_audit", [])
         if x.get("status") == "INCOMPLETE_08_18_SESSION"
         and datetime.fromisoformat(x["date"]).weekday() < 5
+        and x["date"] not in recovered_tail_set
     ]
     manifest = {
         "dataset_id": "XAUUSD-HYBRID-REFERENCE-2025-12-23_TO_2026-12-18",
