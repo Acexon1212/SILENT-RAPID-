@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Bounded recovery of raw Dukascopy XAUUSD BI5 files over an explicit date range."""
+"""Bounded recovery of raw Dukascopy XAUUSD BI5 files over an explicit date range.
+
+Use narrow date windows for targeted retries when the primary source is flaky.
+"""
 from __future__ import annotations
 
 import argparse
