@@ -93,6 +93,26 @@ def prepare_v13_4_sessions(features: pd.DataFrame):
     return sessions
 
 
+def _validate_v13_4_config(config: AccountConfig) -> None:
+    expected = {
+        "start": 10.0,
+        "daily_target": 30.0,
+        "units": 1.0,
+        "leverage": 500.0,
+        "fixed_margin": 4.57,
+        "entry_fee": 0.15,
+        "exit_fee": 0.15,
+        "entry_slippage": 0.05,
+        "exit_slippage": 0.05,
+        "round_trip_cost": 0.35,
+        "max_spread": 0.80,
+        "stop_out_level": 0.50,
+    }
+    for field, value in expected.items():
+        if not math.isclose(float(getattr(config, field)), value, rel_tol=0, abs_tol=EPS):
+            raise ValueError(f"Frozen V13.4 account rule changed: {field} must be {value}")
+
+
 def _setup_v13_4(bars, atr, i, side, margin_mode, config: AccountConfig):
     if i >= len(bars) - 1:
         return None
@@ -204,6 +224,7 @@ def run_v13_4(
     config: AccountConfig = AccountConfig(),
     selected=None,
 ):
+    _validate_v13_4_config(config)
     if candidate_id not in CANDIDATES_134:
         raise ValueError(f"Unknown V13.4 candidate: {candidate_id}")
     filter_name, method, rank = CANDIDATES_134[candidate_id]
@@ -416,6 +437,9 @@ def run_v13_4(
         "Rank": rank,
         "MarginMode": margin_mode,
         "StartingBalance": config.start,
+        "LotSize": 0.01,
+        "ContractSizeOuncesPerStandardLot": 100,
+        "ExposureOunces": 1.0,
         "DailyNetTarget": config.daily_target,
         "FinalBalance": balance,
         "NetNewProfit": round(balance - config.start, 2),
