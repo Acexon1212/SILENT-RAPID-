@@ -7,7 +7,6 @@ from silent_rapid.v13_4_replay import (
     prepare_v13_4_sessions,
     run_v13_4,
 )
-from silent_rapid.v16_replay import AccountConfig
 
 
 def make_features(days=1, signals=None, flags=None, atr=10.12):
