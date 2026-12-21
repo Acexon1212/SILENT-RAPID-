@@ -22,28 +22,28 @@ CANDIDATES_134 = {
 
 NOTEBOOK_BASELINE_134 = {
     "A": {
-        "FIXED": {"final": 177.76, "peak": 177.76, "trades": 17, "wins": 11, "losses": 6, "targets": 2, "failed": False},
-        "LEVERAGE": {"final": 177.76, "peak": 177.76, "trades": 17, "wins": 11, "losses": 6, "targets": 2, "failed": False},
+        "FIXED": {"final": 177.76, "peak": 177.76, "trades": 17, "wins": 11, "losses": 6, "targets": 2, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
+        "LEVERAGE": {"final": 177.76, "peak": 177.76, "trades": 17, "wins": 11, "losses": 6, "targets": 2, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
     },
     "B": {
-        "FIXED": {"final": 174.98, "peak": 174.98, "trades": 20, "wins": 12, "losses": 8, "targets": 2, "failed": False},
-        "LEVERAGE": {"final": 174.98, "peak": 174.98, "trades": 20, "wins": 12, "losses": 8, "targets": 2, "failed": False},
+        "FIXED": {"final": 174.98, "peak": 174.98, "trades": 20, "wins": 12, "losses": 8, "targets": 2, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
+        "LEVERAGE": {"final": 174.98, "peak": 174.98, "trades": 20, "wins": 12, "losses": 8, "targets": 2, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
     },
     "C": {
-        "FIXED": {"final": 2.09, "peak": 10.00, "trades": 2, "wins": 0, "losses": 2, "targets": 0, "failed": True},
-        "LEVERAGE": {"final": 20.38, "peak": 42.52, "trades": 10, "wins": 4, "losses": 6, "targets": 0, "failed": False},
+        "FIXED": {"final": 2.09, "peak": 10.00, "trades": 2, "wins": 0, "losses": 2, "targets": 0, "failed": True, "first_date": "2026-01-15", "first_profit": -3.37},
+        "LEVERAGE": {"final": 20.38, "peak": 42.52, "trades": 10, "wins": 4, "losses": 6, "targets": 0, "failed": False, "first_date": "2026-05-05", "first_profit": 5.47},
     },
     "D": {
-        "FIXED": {"final": 90.10, "peak": 90.10, "trades": 11, "wins": 7, "losses": 4, "targets": 1, "failed": False},
-        "LEVERAGE": {"final": 90.10, "peak": 90.10, "trades": 11, "wins": 7, "losses": 4, "targets": 1, "failed": False},
+        "FIXED": {"final": 90.10, "peak": 90.10, "trades": 11, "wins": 7, "losses": 4, "targets": 1, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
+        "LEVERAGE": {"final": 90.10, "peak": 90.10, "trades": 11, "wins": 7, "losses": 4, "targets": 1, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
     },
     "E": {
-        "FIXED": {"final": 59.56, "peak": 59.56, "trades": 7, "wins": 5, "losses": 2, "targets": 0, "failed": False},
-        "LEVERAGE": {"final": 23.06, "peak": 23.06, "trades": 5, "wins": 3, "losses": 2, "targets": 0, "failed": False},
+        "FIXED": {"final": 59.56, "peak": 59.56, "trades": 7, "wins": 5, "losses": 2, "targets": 0, "failed": False, "first_date": "2026-01-26", "first_profit": 15.07},
+        "LEVERAGE": {"final": 23.06, "peak": 23.06, "trades": 5, "wins": 3, "losses": 2, "targets": 0, "failed": False, "first_date": "2026-06-15", "first_profit": 12.49},
     },
     "CONTROL": {
-        "FIXED": {"final": 100.96, "peak": 132.05, "trades": 62, "wins": 21, "losses": 41, "targets": 2, "failed": False},
-        "LEVERAGE": {"final": 100.96, "peak": 132.05, "trades": 62, "wins": 21, "losses": 41, "targets": 2, "failed": False},
+        "FIXED": {"final": 100.96, "peak": 132.05, "trades": 62, "wins": 21, "losses": 41, "targets": 2, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
+        "LEVERAGE": {"final": 100.96, "peak": 132.05, "trades": 62, "wins": 21, "losses": 41, "targets": 2, "failed": False, "first_date": "2026-01-09", "first_profit": 8.38},
     },
 }
 
@@ -461,6 +461,8 @@ def run_v13_4(
         and losses == expected["losses"]
         and target_days == expected["targets"]
         and failed == expected["failed"]
+        and (trades[0]["Date"] if trades else None) == expected["first_date"]
+        and (round(trades[0]["Profit"], 2) if trades else None) == expected["first_profit"]
     )
     return report, pd.DataFrame(daily), pd.DataFrame(trades)
 
