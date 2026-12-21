@@ -114,7 +114,7 @@ def fetch_one(day: date, side: str, cache: Path, attempts: int, timeout: tuple[i
                     "file_sha256": file_hash,
                     "availability_caveat": "HTTP Last-Modified/Date headers are transport metadata, not proof of historical publication time.",
                 }
-                sidecar.write_text(json.dumps(metadata, indent=2) + "\\n", encoding="utf-8")
+                sidecar.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
                 return result("DOWNLOADED", count, last_fetched_at, response.headers, file_hash)
         except requests.RequestException as exc:
             last_status = type(exc).__name__
