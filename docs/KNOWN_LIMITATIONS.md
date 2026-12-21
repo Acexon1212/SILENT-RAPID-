@@ -33,3 +33,6 @@
 
 
 20. The new V13.4 feature builder is source-derived and unit-tested, but it has not yet been compared row-for-row with the original Colab `v8` feature table. Its filters and feature outputs must remain classified as reconstructed until the original 245-session data and reference outputs are recovered or the independent reference is validated.
+
+
+21. The V13 calendar reconstruction distinguishes 600-row 08:00–17:59 session eligibility from the separate 1,440-row full-day quote requirement needed for V8 M5/M15 resampling. A matching session calendar without complete full-day quotes is insufficient to run the V13.4 feature engine.
