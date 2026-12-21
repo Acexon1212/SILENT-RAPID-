@@ -157,7 +157,7 @@ def recover(start: date, end: date, cache: Path, output: Path, workers: int, att
         "point_in_time_caveat": "Retrieval time does not establish when the historical data first became available. Recovered files may not be byte-identical to the original Colab download.",
     }
     (output / "recovery_manifest.json").write_text(
-        json.dumps(summary, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
     archive = output / "v13_245_raw_bi5_cache.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
