@@ -20,3 +20,7 @@ Negative outcomes remain part of the research record. A new version may address 
 
 
 | SR-V16-161-CALENDAR | Reconstructed original V16 161-date calendar vs V16.1 archive | Aborted before strategy replay: only 113/161 original included dates were present; 48 original dates missing | Not a strategy failure; the dataset mismatch blocks a valid comparison. Targeted 48-date recovery started in run 50697208989 |
+
+
+| SR-V16-RECOVERY-48-TRY1 | Recover the 48 original 2024 V16 dates | 11/48 dates recovered; 37 remained MISSING_DOWNLOAD after HTTP 503/ReadTimeout | Data recovery attempt incomplete; workflow's initial success condition was too permissive. Artifact 17395667575 retained as cache seed; strict 48-date retry is running |
+| SR-V16-161-PARITY-TRY1 | Combine original 161 dates and replay F/G/H | Stopped at dataset construction because 37 of 48 required dates were absent | No strategy replay performed; incomplete dataset rejected. Retry only after strict recovery passes |
