@@ -23,8 +23,10 @@ def test_sell_opportunity_uses_ask_for_forward_mfe_and_mae():
     rows=opportunity_rows([make_session(bars)],AccountConfig())
     h=next(row for row in rows if row["candidate"]=="H")
     assert h["status"]=="ANALYZED"
-    assert h["mfe_price_units"]==3.95
-    assert h["mae_price_units"]==0.25
+    assert h["mfe_until_first_exit"]==3.95
+    assert h["mae_until_first_exit"]==0.25
+    assert h["mfe_remaining_session"]==3.95
+    assert h["mae_remaining_session"]==0.25
     assert h["forward_labels_are_not_features"] is True
 
 
