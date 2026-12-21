@@ -43,3 +43,12 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - The date-only 161 replay was deliberately stopped when the runner found 113 rather than 161 sessions. No mismatched-sample performance comparison was published.
 - Targeted recovery workflow run `50697208989` is recovering only those 48 missing dates, seeded from the prior BI5 cache, with 2 workers and 7 attempts. Its artifact must be audited before use.
 - Latest tests after the targeted recovery change: run `50697199746` — success.
+
+
+## 2026-12-21 — V13.4 source reconstruction audit
+
+- Inspected original notebook cells 48A, 48B and 49A.
+- Recovered the exact frozen A–E/CONTROL filter definitions, SELL signal universe, filter formulas, and the distinct ORIGINAL_THIRD vs FILTERED_THIRD counting rules.
+- Added `docs/V13_4_RECONSTRUCTION_SPEC.md` with source-derived formulas, execution assumptions, required parity gates and prohibited shortcuts.
+- No V13.4 P/L replay has been run. Exact V8 feature aggregation/reset, source dataset, and cost/stop-out parity are still required. This is intentionally not approximated.
+- Source audit commit: `dc2bf57e61604a5219f8e692b44c5c98b0713e97`.
