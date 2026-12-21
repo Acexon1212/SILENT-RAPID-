@@ -11,13 +11,13 @@ class EURUSDConfig:
     instrument: str = "EURUSD"
     starting_balance_usd: Decimal = D("10")
     daily_net_target_usd: Decimal = D("30")
-    target_day_rate_low: Decimal = D("0.50")
-    target_day_rate_high: Decimal = D("0.70")
     pip_size: Decimal = D("0.0001")
     contract_size: Decimal = D("100000")
     leverage_scenarios: tuple[int, ...] = (100, 200, 500, 1000, 2000)
     primary_leverage: int = 500
-    lot_scenarios: tuple[Decimal, ...] = tuple(map(D, ("0.01", "0.02", "0.03", "0.04", "0.05", "0.06", "0.08", "0.10")))
+    lot_scenarios: tuple[Decimal, ...] = tuple(
+        map(D, ("0.01", "0.02", "0.03", "0.04", "0.05", "0.06", "0.08", "0.10"))
+    )
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,7 @@ class BrokerSpecification:
     None means unknown/unverified; it must never be silently replaced by a
     generic EUR/USD convention in a broker-valid result.
     """
+
     broker: str = "BTCDana"
     symbol: Optional[str] = None
     account_currency: Optional[str] = None
