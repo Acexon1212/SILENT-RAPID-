@@ -1,18 +1,26 @@
 # EUR/USD Research Progress
 
-**Current state:** V1.0 scaffold started; no historical EUR/USD results yet.
+**Current state:** V1.0 scaffold started; no historical EUR/USD results yet.  
+**Official challenge:** $30 net every required valid trading day, 100% pass criterion, one continuous $10 account.
 
 | Gate | Status | Evidence / next action |
 |---|---|---|
 | Isolated branch | STARTED | `eurusd-v1-research`; XAUUSD main untouched |
 | EUR/USD config | IMPLEMENTED | `src/silent_rapid/eurusd/config.py` |
-| Pip/margin arithmetic | IMPLEMENTED, unit tests pending CI | `maths.py`; margin is a documented approximation |
-| Continuous ledger | INITIAL IMPLEMENTATION | `account.py`; independent event-driven execution model still required |
+| Pip/margin arithmetic | IMPLEMENTED, CI not yet confirmed | `maths.py`; margin is a documented approximation |
+| Continuous ledger | INITIAL IMPLEMENTATION | `account.py`; independent event-driven execution model and permanent missed-target state still required |
+| Costs / margin diagnostics | INITIAL IMPLEMENTATION | `costs.py`, `margin.py`; no broker calibration |
+| Dukascopy BI5 decoder | INITIAL IMPLEMENTATION | `dukascopy.py`; full downloader, manifests, recovery and archive validation not implemented |
 | BTCDana EURUSD terms | UNVERIFIED | Obtain exact account/symbol evidence |
-| Dukascopy tick adapter | NOT IMPLEMENTED | Next coding task after V1.0 contracts/tests |
 | Data archive / manifest | NOT STARTED | No tick dataset is claimed |
-| V1.1 feasibility | BLOCKED | Requires audited historical Bid/Ask data |
-| Strategies / ML | NOT STARTED | Deliberately gated behind feasibility |
+| V1.1 feasibility ceiling | BLOCKED | Requires audited historical Bid/Ask data and validated simulator |
+| Multi-strategy / AI | NOT STARTED | Deliberately gated behind feasibility |
+
+## Official daily challenge
+A valid required day passes only if continuous-account realized net profit for that day is at least USD 30 after all costs. No-trade, losing and below-target days fail the official challenge. Continue the account chronologically after a miss where possible, but preserve the permanent FAILED flag. No resets or added capital. Missing-data days are separately reported and are not silently counted as wins, losses or no-trade days.
+
+## Research milestones
+Report 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 95%, 99%, and 100% target-day achievement. Only 100% passes the historical challenge.
 
 ## Important
 No broker-valid pip/tick value, minimum lot, commission, spread distribution, margin, stop-out or execution restriction has yet been confirmed for BTCDana EUR/USD. The standard-contract arithmetic is a research convention only. No performance or target-day rate has been measured.
