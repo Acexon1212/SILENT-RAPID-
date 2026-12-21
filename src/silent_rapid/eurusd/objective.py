@@ -42,16 +42,16 @@ class DailyObjectiveChallenge:
         if pnl is None:
             raise ValueError("account must expose daily_realized_net")
         traded = getattr(account, "trade_count", 0) > 0
-        result = self.record_day(
-            session_date, D(str(pnl)), data_complete=data_complete, traded=traded
-        )
         if data_complete:
             account_balance = D(str(getattr(account, "balance")))
-            if account_balance != self.balance:
+            expected_balance = self.balance + D(str(pnl))
+            if account_balance != expected_balance:
                 raise ValueError(
-                    "challenge balance and continuous account ledger diverged"
+                    "challenge balance and continuous account ledger would diverge"
                 )
-        return result
+        return self.record_day(
+            session_date, D(str(pnl)), data_complete=data_complete, traded=traded
+        )
 
     def record_day(self, session_date: str, net_realized_pnl: Decimal = D("0"),
                    data_complete: bool = True, traded: bool = False) -> dict:
