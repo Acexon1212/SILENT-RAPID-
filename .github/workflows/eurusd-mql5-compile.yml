@@ -1,0 +1,60 @@
+name: SILENT RAPID EURUSD MQL5 compile check
+
+on:
+  push:
+    branches: [demo-ea-preparation]
+    paths:
+      - "mt5/SilentRapidEURUSDSignalMonitor.mq5"
+      - ".github/workflows/eurusd-mql5-compile.yml"
+  pull_request:
+    branches: [eurusd-v1-research]
+    paths:
+      - "mt5/SilentRapidEURUSDSignalMonitor.mq5"
+      - ".github/workflows/eurusd-mql5-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MetaTrader 5 and MetaEditor
+        shell: powershell
+        run: |
+          $installer = Join-Path $env:TEMP "mt5setup.exe"
+          Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList @("/auto", "/path:C:\mt5") -Wait
+          if (-not (Test-Path "C:\mt5\metaeditor64.exe")) {
+            throw "MetaEditor was not found at C:\mt5\metaeditor64.exe"
+          }
+      - name: Compile read-only EURUSD monitor
+        shell: powershell
+        run: |
+          $source = (Resolve-Path "mt5/SilentRapidEURUSDSignalMonitor.mq5").Path
+          $log = Join-Path $env:GITHUB_WORKSPACE "metaeditor-compile.log"
+          $editor = "C:\mt5\metaeditor64.exe"
+          $process = Start-Process -FilePath $editor -ArgumentList @("/compile:$source", "/log:$log") -Wait -PassThru
+          if (-not (Test-Path $log)) {
+            throw "MetaEditor did not produce a compile log. Exit code: $($process.ExitCode)"
+          }
+          Get-Content $log
+          $logText = Get-Content $log -Raw
+          if ($logText -notmatch "0 errors") {
+            throw "MQL5 compile did not report zero errors."
+          }
+          $compiled = Join-Path (Split-Path $source -Parent) "SilentRapidEURUSDSignalMonitor.ex5"
+          if (-not (Test-Path $compiled)) {
+            throw "MetaEditor did not produce the expected EX5 binary."
+          }
+      - name: Upload compiler log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eurusd-mql5-compile-log
+          path: metaeditor-compile.log
+          if-no-files-found: ignore
+          retention-days: 14
