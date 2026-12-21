@@ -48,8 +48,15 @@ jobs:
             fi
             sleep 5
           done
-          test -s recovery/v13_245_raw_bi5_cache.zip
-          unzip -q recovery/v13_245_raw_bi5_cache.zip -d cache_archive
+          ARCHIVE="$(find recovery -name 'v13_245_raw_bi5_cache.zip' -print -quit)"
+          if [ -n "$ARCHIVE" ]; then
+            unzip -q "$ARCHIVE" -d cache_archive
+          fi
+          find recovery cache_archive -type f \
+            \( -name '*.bi5' -o -name '*.bi5.meta.json' \) \
+            -exec cp {} cache_archive/bi5_cache/ \;
+          test -d cache_archive/bi5_cache
+          echo "Available raw quote files: $(find cache_archive/bi5_cache -name '*.bi5' | wc -l)"
       - name: Reconstruct 245-session date calendar from source rules
         run: |
           python scripts/build_v13_245_calendar.py \
