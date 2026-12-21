@@ -14,6 +14,7 @@ from silent_rapid.v13_4_features import build_v13_4_features
 from silent_rapid.v13_4_replay import (
     ATR_MULTIPLIER_134,
     CANDIDATES_134,
+    FILTER_NAMES_134,
     NOTEBOOK_BASELINE_134,
     REWARD_MULTIPLE_134,
     prepare_v13_4_sessions,
@@ -50,6 +51,28 @@ def run(dataset: Path, output: Path) -> dict:
     raw = load_full_day_csv(dataset)
     features = build_v13_4_features(raw)
     sessions = prepare_v13_4_sessions(features)
+
+    signal_rows = features.loc[features["SELL_REJECTION"]].copy()
+    signal_rows.insert(0, "Date", signal_rows.index.date)
+    signal_rows.insert(1, "Time", signal_rows.index)
+    signal_columns = [
+        "Date", "Time", "Hour", "ATR5", "ATR15",
+        "WickPct", "RangeATR", "RSI5", *FILTER_NAMES_134,
+    ]
+    signal_rows[signal_columns].to_csv(output / "v13_4_sell_signal_features.csv", index=False)
+    filter_availability = []
+    total_signals = len(signal_rows)
+    for filter_name in FILTER_NAMES_134:
+        selected_signals = signal_rows.loc[signal_rows[filter_name]]
+        filter_availability.append({
+            "Filter": filter_name,
+            "Signals": len(selected_signals),
+            "Dates": int(pd.Series(selected_signals["Date"]).nunique()),
+            "Pct": round(100 * len(selected_signals) / total_signals, 2) if total_signals else 0.0,
+        })
+    pd.DataFrame(filter_availability).to_csv(
+        output / "filter_availability.csv", index=False
+    )
     config = AccountConfig()
     summary, details = run_all_v13_4_candidates(sessions, config)
 
@@ -85,6 +108,7 @@ def run(dataset: Path, output: Path) -> dict:
         "decision_rows_per_session_min": int(session_lengths.min()) if len(session_lengths) else 0,
         "decision_rows_per_session_max": int(session_lengths.max()) if len(session_lengths) else 0,
         "base_rejection_signals": int(features["SELL_REJECTION"].sum()),
+        "filter_availability": filter_availability,
         "base_rejection_signal_days": int((signal_counts > 0).sum()),
         "candidate_signal_counts": candidate_signal_counts,
         "candidates": CANDIDATES_134,
