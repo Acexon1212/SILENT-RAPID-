@@ -36,7 +36,7 @@ def test_v13_features_are_causal_and_use_original_session_window():
 def test_m15_high6_uses_only_six_preceding_completed_bars():
     features = build_v13_4_features(synthetic_day())
     time = pd.Timestamp("2024-01-02T03:00:00Z")
-    prior = features.loc[features.index < time, "M15_High"].dropna().tail(6)
+    prior = features.loc[features["NewM15"] & (features.index < time), "M15_High"].dropna().tail(6)
     actual = features.loc[time, "M15_High6"]
     assert len(prior) == 6
     assert actual == pytest.approx(prior.max())
