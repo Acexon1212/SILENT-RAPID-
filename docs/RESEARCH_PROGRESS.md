@@ -169,7 +169,7 @@ The calendar builder now accepts valid partial BI5 payloads when checking the 60
 
 - Added a synthetic closed-M15 SELL rejection test that checks the six-bar sweep/reclaim, upper-wick threshold, bearish candle, tradability and bar-close alignment.
 - Added immutable V13.4 account-rule validation: $10 start, $30 net daily target, 0.01 lot / 1 oz exposure, 1:500 leverage, $4.57 fixed-margin diagnostic, costs, spread cap and 50% stop-out cannot be changed through the replay API.
-- CI run `50702612344`: 108 tests passed; Ruff passed.
+- CI run `50702612344`: 112 tests passed; Ruff passed.
 
 
 ## 2026-12-21 — controlled research dispatcher
@@ -184,3 +184,10 @@ The full requested dispatcher catalogue is not yet complete: general strategy sw
 The parity workflow now downloads both source artifacts: the V16.1 178-session archive and the V16.2 recovered original-date archive. A strict merge script reconstructs the notebook's 161 included dates, validates 1,140 continuous UTC M1 rows per date, detects conflicting duplicate quotes, hashes every date and the merged dataset, and refuses to publish an incomplete merged dataset. The replay runner now compares F/G/H aggregate outputs against the saved original 161-session notebook figures. This remains aggregate parity only; original quote hashes and trade-level baseline files were not preserved.
 
 The V13 and V16 recovery workflows now preserve raw cache files on failure/timeout and accept a prior run ID for cache-seeded resumption. The dispatcher exposes the 161-session parity replay and both cache-resume inputs.
+
+## 2026-12-21 — V16 161-date merge and cache-resume tests
+
+- Added a strict two-source merge for the V16.1 base archive and V16.2 recovered original dates. It filters to the notebook's 161-date calendar, rejects gaps/conflicting duplicates, verifies 1,140 consecutive UTC minute bars per date, and records per-date and full-file SHA-256 hashes.
+- Added original V16 F/G/H saved-aggregate comparison to the replay runner; it compares final balance, trades, wins/losses, target days and G's saved peak. Exact original trade-level parity remains impossible without the original quote hashes and trade log.
+- Recovery workflows now preserve raw caches even on failure/timeout and accept seed run IDs for resumable recovery. The dispatcher includes the 161-date parity replay.
+- CI run `50703805191`: 112 tests passed; Ruff passed.
