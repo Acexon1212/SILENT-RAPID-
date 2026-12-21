@@ -17,7 +17,7 @@ class EURUSDConfig:
     contract_size: Decimal = D("100000")
     leverage_scenarios: tuple[int, ...] = (100, 200, 500, 1000, 2000)
     primary_leverage: int = 500
-    lot_scenarios: tuple[Decimal, ...] = tuple(map(D, ("0.01", "0.02", "0.03", "0.04", "0.05", "0.06", "0.08", "0.10"))
+    lot_scenarios: tuple[Decimal, ...] = tuple(map(D, ("0.01", "0.02", "0.03", "0.04", "0.05", "0.06", "0.08", "0.10")))
 
 
 @dataclass(frozen=True)
