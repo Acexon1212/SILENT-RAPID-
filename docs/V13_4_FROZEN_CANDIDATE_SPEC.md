@@ -104,3 +104,8 @@ Before running the six candidates on 2024, the GitHub implementation must:
 5. Only then evaluate A–E and CONTROL on the same recovered 2024 sessions, without parameter tuning.
 
 If original 245-session quotes/features cannot be recovered, report parity as unverified and run only as a clearly labeled independent reference implementation. Never tune these candidates on 2024 to recover their original results.
+
+
+## Original development calendar provenance
+
+The source V5 notebook output (cell 20) reports 248 complete sessions with 600 one-minute rows each from 08:00 to 17:59 UTC, and three inactive sessions excluded: 2025-12-25, 2026-01-01 and 2026-04-03. The resulting 245-session development sample spans 2025-12-23 through 2026-12-18. The original standalone 245-date list was not preserved. GitHub reconstructs it from raw BI5 quotes using these source rules; a matching count and endpoints is a rule/aggregate match, not independent exact date-list parity.
