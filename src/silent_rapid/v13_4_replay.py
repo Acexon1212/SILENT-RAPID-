@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
-from typing import Sequence
 
 import numpy as np
 import pandas as pd
@@ -233,7 +231,6 @@ def run_v13_4(
         day_profit = 0.0
         day_wins = 0
         day_losses = 0
-        first_trade_today = None
 
         if not candidates:
             inactive_days += 1
@@ -274,7 +271,6 @@ def run_v13_4(
             balance = round(float(balance + execution["profit"]), 2)
             day_profit = round(balance - start_balance, 2)
             traded = True
-            first_trade_today = execution
             day_wins = int(execution["profit"] > 0)
             day_losses = int(execution["profit"] < 0)
             stopouts += int(execution["reason"] == "STOP_OUT")
