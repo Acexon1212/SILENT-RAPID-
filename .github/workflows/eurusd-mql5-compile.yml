@@ -46,8 +46,9 @@ jobs:
           if ($logText -notmatch "0 errors") {
             throw "MQL5 compile did not report zero errors."
           }
-          if ($process.ExitCode -ne 0) {
-            throw "MetaEditor returned exit code $($process.ExitCode)"
+          $compiled = Join-Path (Split-Path $source -Parent) "SilentRapidEURUSDSignalMonitor.ex5"
+          if (-not (Test-Path $compiled)) {
+            throw "MetaEditor did not produce the expected EX5 binary."
           }
       - name: Upload compiler log
         if: always()
