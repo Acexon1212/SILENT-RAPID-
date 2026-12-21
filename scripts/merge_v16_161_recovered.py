@@ -37,6 +37,11 @@ def expected_dates(calendar: dict) -> list[str]:
     return dates
 
 
+def read_header(path: Path) -> list[str]:
+    with gzip.open(path, "rt", newline="", encoding="utf-8") as handle:
+        return list(csv.reader(handle).__next__())
+
+
 def iter_dataset(path: Path, label: str):
     with gzip.open(path, "rt", newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
@@ -62,6 +67,10 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
     date_set = set(dates)
     expected_count = len(dates)
 
+    base_header = read_header(base_path)
+    recovery_header = read_header(recovery_path)
+    if base_header != recovery_header:
+        raise ValueError("Base and recovered CSV schemas differ")
     base_iter = iter_dataset(base_path, "V16.1_BASE_178")
     recovery_iter = iter_dataset(recovery_path, "V16.2_RECOVERED_48")
     merged = heapq.merge(base_iter, recovery_iter, key=lambda item: item[0])
@@ -88,9 +97,8 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
                 if date_text not in date_set:
                     continue
                 if header is None:
-                    # Preserve the base artifact's column order.
-                    with gzip.open(base_path, "rt", newline="", encoding="utf-8") as base_handle:
-                        header = next(csv.reader(base_handle))
+                    # Preserve the identical source schema and column order.
+                    header = base_header
                     writer = csv.DictWriter(handle, fieldnames=header, extrasaction="ignore")
                     writer.writeheader()
                 parsed = datetime.fromisoformat(timestamp)
