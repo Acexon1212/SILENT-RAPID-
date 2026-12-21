@@ -66,12 +66,21 @@ def prepare_v13_4_sessions(features: pd.DataFrame):
         raise ValueError(f"V13.4 feature frame missing columns: {sorted(missing)}")
     if not isinstance(features.index, pd.DatetimeIndex) or features.index.tz is None:
         raise ValueError("V13.4 features require timezone-aware decision timestamps")
+    if str(features.index.tz) != "UTC":
+        raise ValueError("V13.4 decision timestamps must be UTC")
     if features.index.has_duplicates or not features.index.is_monotonic_increasing:
         raise ValueError("V13.4 decision timestamps must be unique and increasing")
 
     sessions = []
     for day, group in features.groupby(features.index.date, sort=True):
         group = group.sort_index()
+        expected = pd.date_range(
+            pd.Timestamp(day, tz="UTC") + pd.Timedelta(hours=1),
+            periods=1140,
+            freq="1min",
+        )
+        if not group.index.equals(expected):
+            raise ValueError(f"{day}: expected continuous 01:00–19:59 UTC session rows")
         times = list(group.index)
         bars = group.loc[:, BAR_COLUMNS_134].to_numpy(dtype=float)
         atr = group["M5_ATR14"].to_numpy(dtype=float)
