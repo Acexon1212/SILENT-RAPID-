@@ -51,3 +51,13 @@ Definitions are recovered from notebook cells 31, 32, 36, 45, 51, 54, 60, 61 and
 All are SELL-only M15 rejection signals. Stop distance is M5 ATR14 × 1.00, rounded to $0.01; TP distance is 3 × stop distance, rounded to $0.01. The V13.3 source semantics count valid, affordable entries before rank selection; ORIGINAL_THIRD and FILTERED_THIRD are not interchangeable.
 
 **Status:** frozen historical candidates; definitions recovered, but original 245-session M1/feature data and full exact parity are not yet available. Do not tune on 2024.
+
+
+## Implementation status update — 2026-12-21
+
+The GitHub reference implementation now exists:
+- `src/silent_rapid/v13_4_features.py`: source-derived causal M5/M15 features and A–E/CONTROL filters.
+- `src/silent_rapid/v13_4_replay.py`: frozen one-trade-per-day replay, ATR14×1 stop, 3R target, $30 net cap and source rank semantics.
+- `scripts/run_v13_4_candidates.py`: all 12 candidate/margin runs, saved-baseline comparison and detailed CSV/JSON exports.
+
+These implementations are unit-tested but remain reconstructions until the original 245-session quote archive and row-level V8 feature parity are checked. The source's exact original 245-date list was not preserved separately. Do not interpret a saved aggregate match as exact trade-level parity. All candidate definitions remain frozen.
