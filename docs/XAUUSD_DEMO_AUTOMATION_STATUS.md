@@ -59,7 +59,7 @@ The $30 daily target is an aspiration only. It cannot override risk, margin, dat
 
 ## Current engineering checks
 
-The Python research test workflow completed successfully on the initial XAUUSD branch commit. The MQL5 compile workflow was still installing MetaTrader 5 at the last status check; do not mark the MQL5 source compiled until the workflow explicitly reports success and both EX5 artifacts are produced. The branch-specific diagnostic was subsequently hardened to require TradeWill DEMO identity before reading the symbol properties. The compile workflow now cancels superseded runs on the same ref to avoid redundant Windows installs.
+The full Python research suite and the added read-only safety tests passed on commit `6491d9e451e355fd4cdc5cad063106aa513fbb72`. Both MQL5 files compiled on Windows MetaEditor with 0 errors and 0 warnings on commit `25fb33584a3adcafd1d7c15c3e5a419f32dc665a`, and the workflow confirmed both EX5 outputs. The branch-specific diagnostic was hardened to require TradeWill DEMO identity before reading symbol properties. The compile workflow cancels superseded runs on the same ref to avoid redundant Windows installs.
 
 ## Phone-accessible broker calibration route
 
