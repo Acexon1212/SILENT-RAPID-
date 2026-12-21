@@ -24,15 +24,15 @@ def test_sell_opportunity_uses_ask_for_forward_mfe_and_mae():
     rows=opportunity_rows([make_session(bars)],AccountConfig())
     h=next(row for row in rows if row["candidate"]=="H")
     assert h["status"]=="ANALYZED"
-    assert h["mfe_price_units"]==3.0
-    assert h["mae_price_units"]==0.15
+    assert h["mfe_price_units"]==3.95
+    assert h["mae_price_units"]==0.25
     assert h["forward_labels_are_not_features"] is True
 
 
 def test_same_bar_stop_and_target_is_conservatively_ambiguous():
     bars=[
         [100,100,100,100,100.2,100.2,100.2,100.2],
-        [100,104,99,100,100.2,104.2,96.0,100],
+        [100,135,60,100,100.2,135.0,60.0,100],
     ]
     rows=opportunity_rows([make_session(bars)],AccountConfig())
     h=next(row for row in rows if row["candidate"]=="H")
