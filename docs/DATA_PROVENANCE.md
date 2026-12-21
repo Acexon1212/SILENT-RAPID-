@@ -65,3 +65,33 @@ BI5 timestamps are seconds from midnight and are decoded into timezone-aware UTC
 - Frozen A/B/C/D/E/CONTROL filter/method/rank definitions and causal feature formulas are documented in `docs/V13_4_FROZEN_RECONSTRUCTION_SPEC.md`.
 - Pure filter and selection semantics are implemented in `src/silent_rapid/v13_candidates.py`, with unit tests in `tests/test_v13_candidates.py`.
 - This is source-level rule reconstruction only. V8 feature-table, exact `setup12` affordability and `execute81` parity remain outstanding.
+
+
+## V16 original 161-session recovery update — 2026-12-21
+
+- The original notebook's 161 included dates were reconstructed from its saved exclusion list.
+- Compared with the V16.1 178-session archive, 113 dates overlap; 48 original included dates were missing from that archive.
+- Targeted recovery attempt 1 retrieved 11/48 dates (artifact `17395667575`). Attempt 2 reused that cache and retrieved 27/48 total; 21 remain missing (artifact `17396477907`).
+- The strict 48-date gate failed as intended, so the 161-session replay did not run. Original quote hashes and trade-level parity remain unverified.
+- A further retry may be performed after the independent V13.4 development-data recovery to avoid competing requests against the historical source.
+
+## V13.4 original 245-session development calendar
+
+Notebook V2/V5 source outputs preserve the derivation rule:
+- Date range: 2025-12-23 through 2026-12-18.
+- Weekdays requested: 259.
+- V2 session requirement: exactly 600 one-minute rows from 08:00 through 17:59 UTC.
+- Complete V2 sessions: 248.
+- V5 inactive dates excluded: 2025-12-25, 2026-01-01 and 2026-04-03.
+- Expected V13.4 development sessions: 245.
+
+The original standalone 245-date list was not saved. GitHub reconstructs it from BI5 data using the source rules and checks the 248/3/245 counts and first/last dates. This is a source-rule and aggregate match, not independent exact date-list parity. In addition, all 245 included dates must have complete 1,440-row full-day BID and ASK files before V8 M5/M15 features can be built.
+
+Recovery workflow `50701843480` is in progress. Its output will include raw-file hashes and per-date status; the calendar validation workflow will separately test session eligibility and full-day quote completeness. The V13.4 feature and replay implementations are in GitHub, but row-level V8 feature parity has not yet been established.
+
+## V13.4 implementation provenance
+
+- `src/silent_rapid/v13_4_features.py`: source-derived M5/M15 resampling, EMA, ATR, RSI, prior-six-bar, rejection, session and filter calculations.
+- `src/silent_rapid/v13_4_replay.py`: frozen rank selection, ATR stop/3R target, affordability, execution costs, conservative stop-first handling and continuous account replay.
+- `scripts/run_v13_4_candidates.py`: all 12 candidate/margin variants, filter availability, daily/trade CSVs and run manifest.
+- These are tested reference implementations. Exact quote/date and per-trade parity remain unverified until the 245-session data is recovered and compared.
