@@ -25,14 +25,15 @@ def test_affordability_rejects_unaffordable_position():
 def test_continuous_balance_carries_forward_and_target_locks():
     account = ContinuousAccount()
     account.open_position("BUY", D("0.01"), D("1.1000"), D("0.02"), "2026-01-01T10:00:00Z")
-    net = account.close_position(D("1.1032"), D("32"), D("2"), "2026-01-01T10:05:00Z")
-    assert net == D("30")
-    assert account.balance == D("39.98")
+    net = account.close_position(D("1.1032"), D("32.02"), D("2"), "2026-01-01T10:05:00Z")
+    assert net == D("30.00")
+    assert account.daily_realized_net == D("30.00")
+    assert account.balance == D("40.00")
     assert account.stopped_for_day is True
     with pytest.raises(ValueError):
         account.open_position("SELL", D("0.01"), D("1.1030"), D("0"), "later")
     account.begin_next_day()
-    assert account.balance == D("39.98")
+    assert account.balance == D("40.00")
     assert account.daily_realized_net == D("0")
 
 
