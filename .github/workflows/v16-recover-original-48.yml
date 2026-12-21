@@ -2,14 +2,20 @@ name: Recover original V16 48 missing XAUUSD sessions
 
 on:
   workflow_dispatch:
+    inputs:
+      seed_run_id:
+        description: "Prior V16.2 recovery run to resume from (defaults to the second attempt)"
+        required: true
+        default: "50700334207"
+        type: string
 
 permissions:
-  actions: read
+  actions: write
   contents: read
 
 concurrency:
   group: v16-original-48-recovery
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   recover-original-48:
@@ -23,21 +29,22 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-      - name: Download prior recovery cache artifact
+      - name: Restore prior recovery cache checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
+          SEED_RUN_ID: ${{ inputs.seed_run_id }}
         run: |
-          mkdir -p seed seed/unpacked artifacts/bi5_cache
-          curl -fL --retry 5 --retry-all-errors --retry-delay 3 \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/Acexon1212/SILENT-RAPID-/actions/artifacts/17396477907/zip \
-            -o seed/source_artifact.zip
-          unzip -q seed/source_artifact.zip -d seed/unpacked
+          mkdir -p seed seed/unpacked seed/cache_contents artifacts/bi5_cache
+          gh run download "$SEED_RUN_ID" \
+            --repo Acexon1212/SILENT-RAPID- \
+            --name silent-rapid-v162-original-48-recovery \
+            --dir seed/unpacked
           test -s seed/unpacked/v161_recovery_artifacts.zip
           unzip -q seed/unpacked/v161_recovery_artifacts.zip -d seed/cache_contents
-          cp seed/cache_contents/bi5_cache/*.bi5 artifacts/bi5_cache/
-          echo "Seeded cache files: $(find artifacts/bi5_cache -name '*.bi5' | wc -l)"
+          find seed/cache_contents/bi5_cache -type f \
+            \( -name '*.bi5' -o -name '*.bi5.meta.json' \) \
+            -exec cp {} artifacts/bi5_cache/ \;
+          echo "Restored cache files: $(find artifacts/bi5_cache -type f | wc -l)"
       - name: Install data tools
         run: python -m pip install --upgrade pip numpy pandas requests
       - name: Recover only the 48 missing original dates
@@ -50,13 +57,13 @@ jobs:
             --cache artifacts/bi5_cache \
             --output artifacts/v162_original_48 \
             --require-included-count 48
-      - name: Upload targeted recovery artifact
+      - name: Upload targeted recovery artifact and checkpoint
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: silent-rapid-v162-original-48-recovery
-          path: artifacts/v162_original_48/
+          path: |
+            artifacts/v162_original_48/
+            artifacts/bi5_cache/
           if-no-files-found: warn
           retention-days: 30
-
-# Recovery workflow activation checkpoint; retry requires all 48 dates.
