@@ -28,6 +28,8 @@ def main() -> None:
     parser.add_argument("csv_gz", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--exclude-dates-json", type=Path, help="Optional calendar manifest; exclude its listed dates before replay")
+    parser.add_argument("--dataset-manifest", type=Path, help="Optional merged dataset provenance manifest")
+    parser.add_argument("--baseline-161", action="store_true", help="Compare results with saved original V16 161-session aggregates")
     parser.add_argument("--output", type=Path, default=Path("v16_2024_results"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -58,6 +60,44 @@ def main() -> None:
             daily_rows.extend({"candidate": name, "margin_mode": margin_mode, **row} for row in daily)
             trade_rows.extend({"candidate": name, "margin_mode": margin_mode, **row} for row in trades)
 
+    original_161_baseline = {
+        "F": {"final": 4.45, "trades": 3, "wins": 0, "losses": 3, "target_days": 0},
+        "G": {"final": 3.88, "peak": 59.35, "trades": 44, "wins": 10, "losses": 34, "target_days": 0},
+        "H": {"final": 2.30, "trades": 2, "wins": 0, "losses": 2, "target_days": 0},
+    }
+    baseline_comparison = None
+    if args.baseline_161:
+        if len(sessions) != 161:
+            raise ValueError(f"Original V16 baseline comparison requires 161 sessions, got {len(sessions)}")
+        checks = []
+        for row in summary_rows:
+            expected = original_161_baseline[row["candidate"]]
+            compared = {}
+            for field, expected_value in expected.items():
+                actual = row[field]
+                if field in {"final", "peak"}:
+                    actual = round(float(actual), 2)
+                else:
+                    actual = int(actual)
+                compared[field] = {"actual": actual, "expected": expected_value, "match": actual == expected_value}
+            row["original_161_aggregate_match"] = all(item["match"] for item in compared.values())
+            row["original_161_baseline_comparison"] = compared
+            checks.append(row["original_161_aggregate_match"])
+        baseline_comparison = {
+            "source": "SILENT_RAPID.ipynb saved V16 161-session outputs",
+            "all_six_aggregate_rows_match": all(checks),
+            "comparison": [
+                {
+                    "candidate": row["candidate"],
+                    "margin_mode": row["margin_mode"],
+                    "match": row["original_161_aggregate_match"],
+                    "fields": row["original_161_baseline_comparison"],
+                }
+                for row in summary_rows
+            ],
+            "exact_trade_level_quote_parity": False,
+        }
+
     write_csv(args.output / "summary.csv", summary_rows)
     write_csv(args.output / "daily.csv", daily_rows)
     write_csv(args.output / "trades.csv", trade_rows)
@@ -82,10 +122,13 @@ def main() -> None:
         "included_sessions": len(sessions),
         "calendar_manifest": calendar_manifest.get("manifest_id") if calendar_manifest else None,
         "calendar_reconstruction_only": bool(calendar_manifest),
+        "dataset_manifest": json.loads(args.dataset_manifest.read_text(encoding="utf-8")) if args.dataset_manifest and args.dataset_manifest.exists() else None,
+        "original_161_baseline_comparison": baseline_comparison,
         "first_date": sessions[0].date if sessions else None,
         "last_date": sessions[-1].date if sessions else None,
         "missing_weekdays_not_synthesized": True,
         "research_only": True,
+        "exact_original_quote_parity": False,
         "execution": "no live orders",
         "assumptions": {
             "starting_balance": config.start,
