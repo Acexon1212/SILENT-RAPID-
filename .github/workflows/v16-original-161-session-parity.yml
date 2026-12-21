@@ -27,20 +27,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 50680461452 \
-            --repo Acexon1212/SILENT-RAPID- \
-            --name silent-rapid-v161-xauusd-2024 \
-            --dir primary
+          mkdir -p primary
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/Acexon1212/SILENT-RAPID-/actions/artifacts/17394060657/zip \
+            -o primary/source_artifact.zip
+          unzip -q primary/source_artifact.zip -d primary
           test -s primary/xauusd_2024_m1_bid_ask_included.csv.gz
       - name: Download targeted 48-date recovery
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           RUN_ID="${{ github.event.workflow_run.id }}"
-          gh run download "$RUN_ID" \
-            --repo Acexon1212/SILENT-RAPID- \
-            --name silent-rapid-v162-original-48-recovery \
-            --dir supplemental
+          curl -fS --retry 5 --retry-all-errors --retry-delay 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/Acexon1212/SILENT-RAPID-/actions/runs/$RUN_ID/artifacts?per_page=100" \
+            -o supplemental/artifacts.json
+          ARTIFACT_ID=$(python -c 'import json; d=json.load(open("supplemental/artifacts.json")); print(next(a["id"] for a in d["artifacts"] if a["name"]=="silent-rapid-v162-original-48-recovery" and not a["expired"]))')
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/Acexon1212/SILENT-RAPID-/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o supplemental/recovery_artifact.zip
+          unzip -q supplemental/recovery_artifact.zip -d supplemental
           test -s supplemental/xauusd_2024_m1_bid_ask_included.csv.gz
       - name: Build exact original 161-date session dataset
         run: |
