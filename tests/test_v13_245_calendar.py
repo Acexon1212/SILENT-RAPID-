@@ -5,10 +5,10 @@ import struct
 from scripts.build_v13_245_calendar import build_calendar
 
 
-def write_day(cache, day, *, active=True):
+def write_day(cache, day, *, active=True, session_only=False):
     for side, offset in (("BID", 0), ("ASK", 200)):
         records = []
-        for minute in range(1440):
+        for minute in (range(480, 1080) if session_only else range(1440)):
             seconds = minute * 60
             open_ = 2_000_000 + offset
             close = open_ + (5 if active else 0)
@@ -23,7 +23,7 @@ def test_reconstruct_v13_245_calendar_from_600_row_sessions(tmp_path):
     cache.mkdir()
     write_day(cache, "2024-01-01", active=True)
     write_day(cache, "2024-01-02", active=False)
-    write_day(cache, "2024-01-03", active=True)
+    write_day(cache, "2024-01-03", active=True, session_only=True)
     write_day(cache, "2024-01-04", active=True)
     spec = {
         "date_range": {"start_inclusive": "2024-01-01", "end_inclusive": "2024-01-05"},
@@ -39,6 +39,8 @@ def test_reconstruct_v13_245_calendar_from_600_row_sessions(tmp_path):
     spec_path.write_text(json.dumps(spec))
     manifest = build_calendar(cache, spec_path, tmp_path / "out")
     assert manifest["calendar_rule_match"] is True
+    assert manifest["full_day_quotes_complete_for_all_included"] is False
+    assert manifest["full_day_missing_included_dates"] == ["2024-01-03"]
     assert manifest["included_dates"] == ["2024-01-01", "2024-01-03", "2024-01-04"]
     assert manifest["inactive_dates"] == ["2024-01-02"]
     assert manifest["weekday_dates_requested"] == 5
