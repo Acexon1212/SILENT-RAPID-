@@ -138,7 +138,7 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
     }
     output.mkdir(parents=True, exist_ok=True)
     (output / "v13_245_development_calendar.json").write_text(
-        json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     with (output / "v13_245_daily_audit.csv").open("w", newline="", encoding="utf-8") as handle:
         fields = sorted({key for row in records for key in row})
