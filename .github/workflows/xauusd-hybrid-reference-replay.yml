@@ -75,7 +75,7 @@ jobs:
           report = json.loads(path.read_text())
           report["run_id"] = f"V13.4-FROZEN-{report['evaluated_sessions']}-SESSION-HYBRID-REFERENCE-REPLAY"
           report["classification"] = "HYBRID_REFERENCE_ONLY"
-          path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\\n")
+          path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
           PY
       - name: Upload hybrid dataset, audit and candidate replay
         if: always()
