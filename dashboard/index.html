@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>SILENT RAPID — Research Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121c2d;--panel2:#172338;--line:#26364f;--text:#edf3fc;--muted:#a5b4ca;--green:#6fe0ad;--red:#ff8d8d;--amber:#f6c76d;--blue:#88b9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101a2a 55%,#0b1220);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{width:min(1100px,100%);margin:auto;padding:20px 14px 48px}
+header{padding:18px 4px 20px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.kicker{color:var(--blue);font-size:12px;letter-spacing:.16em;font-weight:800}
+h1{font-size:clamp(26px,6vw,42px);line-height:1.08;margin:8px 0}
+.sub{color:var(--muted);max-width:760px}
+.notice{margin-top:14px;padding:12px 14px;border:1px solid #725b30;background:#302817;border-radius:12px;color:#ffe4ad;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin:14px 0}
+.card{grid-column:span 12;background:linear-gradient(150deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}
+.span6{grid-column:span 6}.span4{grid-column:span 4}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:0 0 6px;color:var(--muted)}
+.big{font-size:27px;font-weight:800;letter-spacing:-.03em}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;color:var(--muted)}
+.pill.good{color:var(--green);border-color:#2a674f}.pill.warn{color:var(--amber);border-color:#725b30}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:#0c1626;border:1px solid var(--line);border-radius:11px;padding:10px}
+.metric strong{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:700}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+.loss{color:var(--red)}.positive{color:var(--green)}.warning{color:var(--amber)}
+ul{margin:8px 0 0;padding-left:19px;color:var(--muted)}li{margin:6px 0}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.links a{display:block;background:#0c1626;border:1px solid var(--line);padding:11px;border-radius:10px;font-weight:650}
+footer{margin-top:24px;border-top:1px solid var(--line);padding:16px 4px;color:var(--muted);font-size:12px}
+@media(max-width:640px){main{padding:14px 10px 34px}.span6,.span4{grid-column:span 12}.links{grid-template-columns:1fr}.card{padding:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">XAUUSD · QUANTITATIVE RESEARCH</div>
+  <h1>SILENT RAPID</h1>
+  <div class="sub">Continuous-account research programme. Evidence first. Frozen rules. Reproducible experiments. No live order execution.</div>
+  <div class="notice">Research benchmark: $10 initial equity → $30 NET new profit per required trading day. This is a test objective, not a promised return.</div>
+</header>
+<section class="grid">
+  <article class="card span6">
+    <div class="row"><h2>Official account rules</h2><span class="pill">FROZEN</span></div>
+    <div class="metrics">
+      <div class="metric"><h3>Starting balance</h3><strong id="start">$10</strong></div>
+      <div class="metric"><h3>Daily net target</h3><strong id="target">$30</strong></div>
+      <div class="metric"><h3>Fixed lot</h3><strong id="lot">0.01</strong></div>
+      <div class="metric"><h3>Leverage</h3><strong id="leverage">1:500</strong></div>
+    </div>
+    <ul><li>One continuous account; no resets or deposits.</li><li>No martingale or lot increases.</li><li>One open position at a time; no overnight positions.</li><li>All daily profit measured after costs.</li></ul>
+  </article>
+  <article class="card span6">
+    <div class="row"><h2>Pipeline status</h2><span class="pill warn">DATA RECOVERY</span></div>
+    <div id="pipeline" class="muted">Loading status…</div>
+    <p class="small" id="updated"></p>
+  </article>
+  <article class="card">
+    <div class="row"><h2>V16.1 — 178-session replay</h2><span class="pill warn">ALL SIX FINISHED BELOW $10</span></div>
+    <p class="muted">Recovered 2024 sample. Fixed-margin and 1:500 comparisons. One $30 target day occurred for H; no candidate retained capital.</p>
+    <div class="tablewrap"><table><thead><tr><th>Candidate</th><th>Margin</th><th>Final balance</th><th>Net P/L</th><th>Trades</th><th>Win rate</th><th>$30 days</th></tr></thead><tbody id="v16rows"></tbody></table></div>
+    <p class="small">G peak: $58.42. H peak: $65.38. Both suffered severe givebacks before ending below $5.</p>
+  </article>
+  <article class="card span6">
+    <h2>V13.4 — saved 245-session baseline</h2>
+    <div class="big">0–2 / 245</div>
+    <p class="muted">Daily $30 target achievements across each of the 12 saved candidate/margin variants. Zero complete challenge passes.</p>
+    <span class="pill warn">SOURCE-REPORTED — REPLAY PENDING</span>
+  </article>
+  <article class="card span6">
+    <h2>Software verification</h2>
+    <div class="big positive" id="tests">112 tests passed</div>
+    <p class="muted">Ruff passed. This verifies software behavior, not a predictive trading edge or profitability.</p>
+  </article>
+  <article class="card">
+    <h2>Research controls and records</h2>
+    <div class="links" id="links"></div>
+  </article>
+</section>
+<footer>
+  <div>Updated from the committed SILENT RAPID status snapshot. Historical data availability and quote provenance are tracked separately from strategy results.</div>
+  <div style="margin-top:6px">No causal predictive candidate has passed the continuous daily-target challenge. V14 perfect-hindsight results are an oracle upper bound, not a tradable strategy.</div>
+</footer>
+</main>
+<script>
+(async function(){
+ const fallback={};
+ try{
+  const response=await fetch("./status.json",{cache:"no-store"});
+  if(!response.ok) throw new Error("status unavailable");
+  const s=await response.json();
+  document.getElementById("start").textContent="$"+s.objective.starting_balance_usd;
+  document.getElementById("target").textContent="$"+s.objective.daily_net_target_usd;
+  document.getElementById("lot").textContent=s.objective.lot_size.toFixed(2);
+  document.getElementById("leverage").textContent=s.objective.leverage;
+  document.getElementById("tests").textContent=s.verification.tests_passed+" tests passed";
+  document.getElementById("updated").textContent="Last status snapshot: "+s.updated_at_utc;
+  document.getElementById("pipeline").innerHTML=
+   "<p><b>V16 178 replay:</b> "+s.pipeline.v16_178_replay+"</p>"+
+   "<p><b>V16 original 161:</b> "+s.pipeline.v16_161_recovery+"</p>"+
+   "<p><b>V13 245 data:</b> "+s.pipeline.v13_245_raw_recovery+"</p>"+
+   "<p><b>V13.4 engine:</b> "+s.pipeline.v13_4_engine+"</p>"+
+   "<p><b>Dispatcher:</b> "+s.pipeline.dispatcher+"</p>";
+  const rows=s.v16_178_results.map(r=>{
+   const rate=r.trades?((100*r.wins/r.trades).toFixed(1)+"%"):"—";
+   const cls=r.net<0?"loss":"positive";
+   return "<tr><td>"+r.candidate+"</td><td>"+r.margin+"</td><td>$"+r.final.toFixed(2)+"</td><td class='"+cls+"'>$"+r.net.toFixed(2)+"</td><td>"+r.trades+"</td><td>"+rate+"</td><td>"+r.target_days+"</td></tr>";
+  }).join("");
+  document.getElementById("v16rows").innerHTML=rows;
+  document.getElementById("links").innerHTML=Object.entries(s.links).map(([k,v])=>"<a href='"+v+"' target='_blank' rel='noopener'>"+k.replaceAll("_"," ")+" ↗</a>").join("");
+ }catch(e){
+  document.getElementById("pipeline").textContent="Status snapshot could not be loaded. Use the Research Progress document for the latest verified state.";
+  document.getElementById("updated").textContent="Static fallback view.";
+ }
+})();
+</script>
+</body>
+</html>
