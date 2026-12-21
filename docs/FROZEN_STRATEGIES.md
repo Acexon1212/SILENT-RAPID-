@@ -26,3 +26,10 @@ Requested frozen labels:
 Common described execution: SELL-only M15 rejection; M5 ATR14 stop distance ×1; take-profit distance 3× stop; $30 daily net cap.
 
 **Parity incomplete:** labels alone do not fully specify indicator formulae, filter definitions, signal timestamp alignment, session reset behavior, ATR availability/rounding, and exact source-index mapping. Do not implement approximations and call them exact. Recover the original V13.4 notebook cells and source data first.
+
+
+## V13.4 source extraction update (2026-12-21)
+
+The notebook cells 48A–48B and 49A have now been inspected and their exact filter and rank semantics recorded in [V13.4 Reconstruction Specification](V13_4_RECONSTRUCTION_SPEC.md). The source definitions are more precise than the candidate labels alone: ORIGINAL_THIRD counts valid and affordable setups before testing the filter, and stops searching if the third such setup fails the filter; FILTERED_THIRD counts only qualifying valid and affordable setups. These are not interchangeable.
+
+The source extraction does not establish parity. V8 feature construction, exact aggregation/reset behaviour, and all execution constants still need independent porting and comparison. Keep all six configurations frozen.
