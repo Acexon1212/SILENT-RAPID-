@@ -16,11 +16,13 @@ The watcher downloads up to three (or manually selected 1–24) **completed UTC 
 - A missing hour (for example, a weekend or unavailable source hour) is recorded as missing data, not as a zero-price observation or a trading result.
 - Artifacts are temporary workflow outputs with 30-day retention. This does not yet provide a permanent archive or cross-run account ledger.
 
-## Demo EA preparation (approved, not yet implemented)
+## Demo EA preparation (approved; read-only monitor added)
 
-A separate preparation branch `demo-ea-preparation` now records the approved direction for a TradeWill MT5 EURUSD demo Expert Advisor. The detailed build and safety gates are in [EURUSD_DEMO_EA_BUILD_PLAN.md](EURUSD_DEMO_EA_BUILD_PLAN.md).
+A separate preparation branch `demo-ea-preparation` records the approved direction for a TradeWill MT5 EURUSD demo Expert Advisor. The detailed build and safety gates are in [EURUSD_DEMO_EA_BUILD_PLAN.md](EURUSD_DEMO_EA_BUILD_PLAN.md).
 
-This approval is limited to development for demo use. No order-submission code has been added or enabled, no credentials are stored, no paid hosting is authorized, and live trading remains prohibited. Initial native EA installation and MT5 Strategy Tester work will require access to a Windows MT5 desktop terminal. Android MT5 can monitor but cannot host the EA continuously.
+A first MQL5 read-only monitor, `mt5/SilentRapidEURUSDSignalMonitor.mq5`, now checks the exact allow-listed server and DEMO account mode, reads closed M15 EMA/RSI/ATR values, and displays conditional entry/SL/TP reference levels. It has no order submission, modification, or close calls. A Windows MetaEditor compile workflow has also been added; its compile result is not yet verified.
+
+This approval is limited to development for demo use. No order-submission code is enabled, no credentials are stored, no paid hosting is authorized, and live trading remains prohibited. Initial native EA installation and MT5 Strategy Tester work will require access to a Windows MT5 desktop terminal. Android MT5 can monitor but cannot host the EA continuously.
 
 ## Next gates
 
