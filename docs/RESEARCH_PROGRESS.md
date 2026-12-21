@@ -191,3 +191,8 @@ The V13 and V16 recovery workflows now preserve raw cache files on failure/timeo
 - Added original V16 F/G/H saved-aggregate comparison to the replay runner; it compares final balance, trades, wins/losses, target days and G's saved peak. Exact original trade-level parity remains impossible without the original quote hashes and trade log.
 - Recovery workflows now preserve raw caches even on failure/timeout and accept seed run IDs for resumable recovery. The dispatcher includes the 161-date parity replay.
 - CI run `50703805191`: 112 tests passed; Ruff passed.
+
+
+## 2026-12-21 — mobile dashboard scaffold
+
+Added a responsive static dashboard at `dashboard/index.html` with a verified status snapshot, V16.1 result table, V13.4 source-baseline summary, pipeline state and workflow links. Added an automatic status refresh workflow that updates `dashboard/status.json` after research workflows complete, plus a manual GitHub Pages deployment workflow. Repository metadata currently reports `has_pages=false`; the dashboard is built but not publicly deployed. One-time setup required: repository Settings → Pages → Build and deployment → Source: GitHub Actions, then run `Deploy SILENT RAPID mobile dashboard`.
