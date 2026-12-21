@@ -30,7 +30,7 @@ Provisional BtcDana values recorded in the research:
 - Swap shown: -$2 long and -$2 short, with accrual details unresolved.
 - Leverage setting previously reported: 1:500.
 
-There is a material conflict in the earlier broker evidence: the MT5 Specification screen displayed tick size 0.00 and tick value 0, while the Rules page showed $0.01 and $1 per lot. Do not silently resolve this conflict. The read-only script `mt5/InspectXauUsdSpecification.mq5` is retained to query TradeWill's actual terminal properties and hypothetical `OrderCalcProfit` / `OrderCalcMargin` values.
+There is a material conflict in the earlier broker evidence: the MT5 Specification screen displayed tick size 0.00 and tick value 0, while the Rules page showed $0.01 and $1 per lot. Do not silently resolve this conflict. The read-only script `mt5/InspectXauUsdSpecification.mq5` is adapted on this branch to refuse execution unless the connected terminal is exactly `TradewillGlobal-Server`, the account mode is DEMO, the account currency is USD, and the chart symbol is exactly `XAUUSD`. It queries actual terminal properties and hypothetical `OrderCalcProfit` / `OrderCalcMargin` values. It does not read, print or require the account login/password.
 
 ### Small-account affordability gate
 
@@ -41,7 +41,7 @@ The $30 daily target is an aspiration only. It cannot override risk, margin, dat
 ## Next gates (in order)
 
 1. Compile both read-only MQL5 files with the Windows MetaEditor workflow in this branch.
-2. When desktop MT5 is available, run `InspectXauUsdSpecification.mq5` on the exact TradeWill demo XAUUSD chart and capture its Experts output. Do not share account login details.
+2. When desktop MT5 is available, log in to the TradeWill demo terminal, open the exact XAUUSD chart, run `InspectXauUsdSpecification.mq5`, and capture its Experts output. The script blocks itself on a different server, account mode, currency or symbol. Do not share account login details.
 3. Resolve exact symbol name, tick size/value, contract size, min volume/step, fee basis, spread, swap, margin and stop/freeze levels from TradeWill.
 4. Reconcile `OrderCalcProfit` with the broker Rules-page economics. A zero tick value is never interpreted as zero risk.
 5. Backtest only against the frozen research protocol and unseen future data; keep seen samples labelled as development/smoke-test data.
@@ -55,3 +55,8 @@ The $30 daily target is an aspiration only. It cannot override risk, margin, dat
 - No account credentials are stored in the repository.
 - No paid hosting or VPS has been provisioned.
 - Do not merge this branch or enable execution without explicit user approval.
+
+
+## Current engineering checks
+
+The Python research test workflow completed successfully on the initial XAUUSD branch commit. The MQL5 compile workflow was still installing MetaTrader 5 at the last status check; do not mark the MQL5 source compiled until the workflow explicitly reports success and both EX5 artifacts are produced. The branch-specific diagnostic was subsequently hardened to require TradeWill DEMO identity before reading the symbol properties. The compile workflow now cancels superseded runs on the same ref to avoid redundant Windows installs.
