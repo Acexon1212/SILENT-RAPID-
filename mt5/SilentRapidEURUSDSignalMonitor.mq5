@@ -3,7 +3,7 @@
 //| Read-only preparation EA: deliberately contains no order calls.   |
 //+------------------------------------------------------------------+
 #property strict
-#property version   "0.1.0"
+#property version   "1.000"
 #property description "Read-only EURUSD signal monitor; no trading or order execution."
 
 input string InpAllowedServer = "TradewillGlobal-Server";
