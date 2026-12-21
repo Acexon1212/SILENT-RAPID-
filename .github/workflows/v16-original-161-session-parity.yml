@@ -39,6 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p supplemental
           RUN_ID="${{ github.event.workflow_run.id }}"
           curl -fS --retry 5 --retry-all-errors --retry-delay 3 \
             -H "Authorization: Bearer $GH_TOKEN" \
