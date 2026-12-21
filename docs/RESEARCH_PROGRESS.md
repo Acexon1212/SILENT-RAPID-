@@ -147,3 +147,12 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - Added `scripts/run_v13_4_candidates.py` to load the recovered full-day quote archive, build causal features, run all 12 variants and export summary, daily, trade and manifest files.
 - Added a downstream GitHub Actions workflow that will run the frozen candidates only when the recovered 245-session calendar passes its source-rule/aggregate checks. The report explicitly labels aggregate-only comparison; it will not claim exact quote/date parity.
 - CI run `50701257025`: 103 tests passed; Ruff passed. Run `50701287977` completed all steps successfully.
+
+
+## 2026-12-21 — V13 calendar completeness gates clarified
+
+The V13 calendar audit now separates two different requirements:
+1. Original V2/V5 date selection: 600 valid 08:00–17:59 UTC rows and a nonzero active-minute count, yielding 248 complete sessions minus the three recorded inactive dates.
+2. V13.4 feature data: all 245 included dates must additionally have complete 1,440-row full-day BID and ASK files.
+
+The calendar builder now accepts valid partial BI5 payloads when checking the 600-row session rule, records full-day completeness separately, and prevents full-day dataset construction unless every included date has all 1,440 rows on both sides. This avoids incorrectly excluding a valid V2 session merely because quotes outside 08:00–17:59 are unavailable.
