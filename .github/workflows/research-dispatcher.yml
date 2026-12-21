@@ -37,6 +37,14 @@ on:
         description: "Existing failed GitHub Actions run ID (for resume_failed_run)"
         required: false
         type: string
+      v16_seed_run_id:
+        description: "Prior V16.2 recovery run ID to resume from (optional)"
+        required: false
+        type: string
+      v13_seed_run_id:
+        description: "Prior V13 raw-recovery run ID to resume from (optional)"
+        required: false
+        type: string
 
 permissions:
   actions: write
@@ -60,12 +68,19 @@ jobs:
           CALENDAR_RUN_ID: ${{ inputs.calendar_run_id }}
           RECOVERY_RUN_ID: ${{ inputs.recovery_run_id }}
           RUN_ID: ${{ inputs.run_id }}
+          V16_SEED_RUN_ID: ${{ inputs.v16_seed_run_id }}
+          V13_SEED_RUN_ID: ${{ inputs.v13_seed_run_id }}
           REPO: Acexon1212/SILENT-RAPID-
         run: |
           set -euo pipefail
           case "$TASK" in
             recover_v13_data)
-              gh workflow run .github/workflows/v13-245-raw-recovery.yml --repo "$REPO" --ref main
+              if [ -n "$V13_SEED_RUN_ID" ]; then
+                gh workflow run .github/workflows/v13-245-raw-recovery.yml \
+                  --repo "$REPO" --ref main -f seed_run_id="$V13_SEED_RUN_ID"
+              else
+                gh workflow run .github/workflows/v13-245-raw-recovery.yml --repo "$REPO" --ref main
+              fi
               echo "Dispatched V13 raw historical-data recovery."
               ;;
             validate_v13_data)
@@ -100,7 +115,12 @@ jobs:
               echo "Dispatched the 161-date merged replay and saved-baseline comparison."
               ;;
             recover_v16_48)
-              gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
+              if [ -n "$V16_SEED_RUN_ID" ]; then
+                gh workflow run .github/workflows/v16-recover-original-48.yml \
+                  --repo "$REPO" --ref main -f seed_run_id="$V16_SEED_RUN_ID"
+              else
+                gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
+              fi
               echo "Dispatched bounded recovery of the 48 original V16 dates."
               ;;
             resume_failed_run)
@@ -116,7 +136,12 @@ jobs:
                 echo "Explicit approval is required for the chained pipeline."
                 exit 2
               fi
-              gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
+              if [ -n "$V16_SEED_RUN_ID" ]; then
+                gh workflow run .github/workflows/v16-recover-original-48.yml \
+                  --repo "$REPO" --ref main -f seed_run_id="$V16_SEED_RUN_ID"
+              else
+                gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
+              fi
               echo "Started the approved validation chain: V16 date recovery -> V13 raw recovery -> calendar audit -> frozen V13.4 replay when data gates pass."
               ;;
             *)
