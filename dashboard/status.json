@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2026-12-21T00:56:00Z",
+  "updated_at_utc": "2026-12-21T01:18:13.156283+00:00",
   "project": "SILENT RAPID",
-  "mode": "RESEARCH ONLY — NO LIVE ORDER EXECUTION",
+  "mode": "RESEARCH ONLY \u2014 NO LIVE ORDER EXECUTION",
   "objective": {
     "instrument": "XAUUSD",
     "broker_reference": "BTCDana",
@@ -23,11 +23,12 @@
     "software_validation_only": true
   },
   "pipeline": {
-    "v16_178_replay": "complete",
-    "v16_161_recovery": "27/48 recovered; 21 dates remain; exact parity not yet run",
-    "v13_245_raw_recovery": "running",
+    "v16_178_replay": "replay workflow success; inspect result artifact \u2014 run 50703582041",
+    "v16_161_recovery": "recovery incomplete; inspect artifact for current recovered-date count (prior best 27/48) \u2014 run 50700334207",
+    "v13_245_raw_recovery": "raw recovery workflow completed; inspect calendar audit \u2014 run 50701843480",
     "v13_4_engine": "implemented; waiting for 245-session dataset",
-    "dispatcher": "active"
+    "dispatcher": "active",
+    "v16_161_parity": "parity workflow failure; inspect aggregate comparison \u2014 run 50703582051"
   },
   "v16_178_results": [
     {
@@ -109,5 +110,53 @@
     "v13_4_spec": "https://github.com/Acexon1212/SILENT-RAPID-/blob/main/docs/V13_4_FROZEN_CANDIDATE_SPEC.md",
     "data_provenance": "https://github.com/Acexon1212/SILENT-RAPID-/blob/main/docs/DATA_PROVENANCE.md",
     "known_limitations": "https://github.com/Acexon1212/SILENT-RAPID-/blob/main/docs/KNOWN_LIMITATIONS.md"
-  }
+  },
+  "latest_runs": {
+    "v13_raw_recovery": {
+      "name": "Recover original V13 development raw quotes",
+      "run_id": 50701843480,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-21T00:35:33Z",
+      "updated_at": "2026-12-21T01:17:59Z",
+      "url": "https://github.com/Acexon1212/SILENT-RAPID-/actions/runs/50701843480"
+    },
+    "v13_calendar_validation": {
+      "name": "Validate original V13 245-session calendar",
+      "run_id": 50706546917,
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-21T01:18:01Z",
+      "updated_at": "2026-12-21T01:18:01Z",
+      "url": "https://github.com/Acexon1212/SILENT-RAPID-/actions/runs/50706546917"
+    },
+    "v16_48_recovery": {
+      "name": "Recover original V16 48 missing XAUUSD sessions",
+      "run_id": 50700334207,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-21T00:21:46Z",
+      "updated_at": "2026-12-21T00:35:31Z",
+      "url": "https://github.com/Acexon1212/SILENT-RAPID-/actions/runs/50700334207"
+    },
+    "v16_161_parity": {
+      "name": "V16 original 161-session calendar reconstruction",
+      "run_id": 50703582051,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-21T00:51:16Z",
+      "updated_at": "2026-12-21T00:51:30Z",
+      "url": "https://github.com/Acexon1212/SILENT-RAPID-/actions/runs/50703582051"
+    },
+    "v16_178_replay": {
+      "name": "V16.1 XAUUSD frozen FGH replay",
+      "run_id": 50703582041,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-21T00:51:16Z",
+      "updated_at": "2026-12-21T00:51:35Z",
+      "url": "https://github.com/Acexon1212/SILENT-RAPID-/actions/runs/50703582041"
+    }
+  },
+  "api_errors": {}
 }
