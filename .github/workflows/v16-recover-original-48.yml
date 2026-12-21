@@ -53,7 +53,7 @@ jobs:
             --attempts 5 --connect-timeout 5 --read-timeout 15 \
             --only-dates-json data/manifests/v16_2024_original_161_missing_48.json \
             --cache artifacts/bi5_cache \
-            --output artifacts/v162_original_48 \\
+            --output artifacts/v162_original_48 \
             --require-included-count 48
       - name: Upload targeted recovery artifact
         if: always()
@@ -64,4 +64,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-# Recovery workflow activation checkpoint.\n# Retry policy: 4 workers, 3 attempts, 5s connect / 12s read timeout.
+# Recovery workflow activation checkpoint; retry requires all 48 dates.
