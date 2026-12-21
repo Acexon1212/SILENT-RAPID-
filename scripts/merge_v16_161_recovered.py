@@ -39,7 +39,8 @@ def expected_dates(calendar: dict) -> list[str]:
 
 def read_header(path: Path) -> list[str]:
     with gzip.open(path, "rt", newline="", encoding="utf-8") as handle:
-        return list(csv.reader(handle).__next__())
+        reader = csv.reader(handle)
+        return next(reader)
 
 
 def iter_dataset(path: Path, label: str):
