@@ -20,7 +20,9 @@ The watcher downloads up to three (or manually selected 1–24) **completed UTC 
 
 A separate preparation branch `demo-ea-preparation` records the approved direction for a TradeWill MT5 EURUSD demo Expert Advisor. The detailed build and safety gates are in [EURUSD_DEMO_EA_BUILD_PLAN.md](EURUSD_DEMO_EA_BUILD_PLAN.md).
 
-A first MQL5 read-only monitor, `mt5/SilentRapidEURUSDSignalMonitor.mq5`, now checks the exact allow-listed server and DEMO account mode, reads closed M15 EMA/RSI/ATR values, and displays conditional entry/SL/TP reference levels. It has no order submission, modification, or close calls. A Windows MetaEditor compile workflow has also been added; its compile result is not yet verified.
+A first MQL5 read-only monitor, `mt5/SilentRapidEURUSDSignalMonitor.mq5`, checks the exact allow-listed server and DEMO account mode, reads closed M15 EMA/RSI/ATR values, and displays conditional entry/SL/TP reference levels. It has no order submission, modification, or close calls. MetaEditor reported zero compilation errors on the initial compile; the first workflow was marked failed because the pipeline incorrectly treated MetaEditor's nonzero process exit code as a compile failure. The workflow was corrected to validate the generated EX5 file and the source version format was corrected; the corrected run is pending.
+
+A pure-Python pre-trade guard, `src/silent_rapid/eurusd/execution_guard.py`, now rejects non-demo identity, server/login/symbol/currency mismatches, disconnected terminals, disabled algo permissions, invalid broker symbol specifications, too-tight stops, insufficient margin headroom, and any position where broker minimum volume would exceed the risk budget. New unit tests cover these rejection paths. This module is not yet wired to MQL5 order execution.
 
 This approval is limited to development for demo use. No order-submission code is enabled, no credentials are stored, no paid hosting is authorized, and live trading remains prohibited. Initial native EA installation and MT5 Strategy Tester work will require access to a Windows MT5 desktop terminal. Android MT5 can monitor but cannot host the EA continuously.
 
