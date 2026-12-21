@@ -81,3 +81,10 @@ The probe is a one-time read-only calibration step; it is not a 24/7 bot and doe
 Added `src/silent_rapid/xauusd/affordability.py` and focused tests. The function estimates stop exposure using verified tick size and loss tick value, then adds a caller-supplied per-lot commission reserve, spread and slippage allowances. It floors volume to the broker step and rejects when the result is below the broker minimum; it never rounds up to the minimum lot. The commission field is intentionally named an estimate: do not assume the BtcDana $15/lot opening charge is TradeWill's final fee basis, and do not treat it as round-turn unless the broker confirms that. The live TradeWill fee schedule, symbol contract/tick values and exact symbol name remain unverified. This Python module is not connected to any MQL5 order API and cannot place trades.
 
 The latest corrected research-test workflow passed on commit `93e59e2a7a778a679e7215545ef306da5e69bc55` (157 tests). Subsequent commission-field naming/documentation edits are being revalidated. The XAUUSD MQL5 compile workflow is also being checked on the latest branch revision.
+
+
+## Daily entry controls (policy layer only)
+
+Added `src/silent_rapid/xauusd/daily_controls.py` with unit tests. It blocks new entries unless the exact TradeWill demo server, DEMO account, exact XAUUSD symbol, connected terminal and enabled algorithmic trading are confirmed. It enforces one open position maximum, a configurable trades-per-day cap, a daily equity-loss stop measured against fixed starting equity, and a realized-net daily profit stop. This is pure Python policy logic: no durable ledger, broker-time rollover, MT5 integration, open-position management or order execution is implemented yet. The caller must eventually persist and recover the broker-day ledger safely; the module must not be mistaken for an operational EA.
+
+Latest research test workflow passed on commit `2e71d23de84ed8c4c06e1c5da8be7fc33f25a505`. The MQL5 compile workflow is still spending time in the MetaTrader installation step; no new compile result is claimed for this revision.
