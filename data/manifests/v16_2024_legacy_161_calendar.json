@@ -107,7 +107,7 @@
   "expected_included_sessions": 161,
   "quote_data": "Uses V16.1 recovered quotes only for dates in this reconstructed calendar; original 161-session quote archive is not preserved, so quote-hash parity is unavailable.",
   "classification": "calendar reconstruction, not exact quote replay",
-  "start_date": "2024-01-02",
+  "start_date": "2024-01-01",
   "end_date": "2024-12-31",
   "expected_weekdays": 262
 }
