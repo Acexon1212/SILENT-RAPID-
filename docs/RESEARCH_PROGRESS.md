@@ -91,3 +91,15 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - V13.4 is not replay-ready: the original V8 feature table and exact 245-session data remain unavailable. The source-level rules are preserved, but no new backtest result is claimed.
 - Immutable V16.1 manifest generated successfully in workflow `50697931505`; artifact `17395470521`, SHA-256 `75990205fe20b3958286be820173f34b0052aeb2c96d7c8ece363a913f091e83`.
 - Targeted recovery of 48 original V16 dates remains running in workflow `50697208989`; no recovered artifact has been published yet.
+
+
+## 2026-12-21 — causal opportunity anatomy completed
+
+- Patched the analysis to separate MFE/MAE through first modeled exit from excursions over the rest of the session; these are distinct forward labels.
+- Workflow `50698276188` completed successfully; artifact `17394982374`. Report committed at `docs/V16_OPPORTUNITY_ANATOMY_2024.md`.
+- F: 178 raw schedule opportunities; 1 TP-first, 158 SL-or-gap-first, 19 session-close. Median MFE/MAE through first exit: $0.648 / $1.757; median time to first outcome 5 minutes.
+- G: 178 opportunities; 27 TP-first, 149 SL-or-gap-first, 2 session-close. Median MFE/MAE: $1.940 / $3.648; median time 165 minutes.
+- H: 3,191 raw scheduled timestamps; 76 TP-first, 2,335 SL-or-gap-first, 780 session-close. Median MFE/MAE: $1.880 / $3.640; median time 74 minutes. H timestamps overlap within dates and are not independent account trades.
+- This is a schedule-level market-path study, not account replay: no affordability, margin, stop-out, sequential overlap, or continuous balance is modeled. It is not proof of predictive edge.
+- Latest CI after V13.4 selection compatibility and opportunity-test lint fixes: workflow `50698300008` — success (81 tests; Ruff clean).
+- Original 48-date recovery `50697208989` remains in progress at the historical-download step. The second same-group run `50697218489` is pending; no recovery artifact has been accepted.
