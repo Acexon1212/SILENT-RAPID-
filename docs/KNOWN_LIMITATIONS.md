@@ -27,3 +27,6 @@
 
 
 18. The original V13.4 245-date list was not preserved as a standalone manifest. The notebook preserves the date range, 248 complete 600-row session count, three inactive dates and 245 final sessions. Rebuilding the list from current BI5 quotes can match the source rules and aggregate counts, but exact date-list identity remains unverified without the original list or quote hashes.
+
+
+19. The first 48-date recovery attempt retrieved only 11/48 dates. Its artifact is a partial cache seed, not a complete dataset. A strict retry now requires all 48 dates before downstream parity can run.
