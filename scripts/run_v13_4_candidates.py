@@ -117,7 +117,9 @@ def run(dataset: Path, output: Path) -> dict:
         "account_config": {
             "starting_balance": config.start,
             "daily_net_target": config.daily_target,
-            "units_for_0_01_lot": config.units,
+            "lot_size": 0.01,
+            "contract_size_ounces_per_standard_lot": 100,
+            "exposure_ounces": config.units,
             "leverage": config.leverage,
             "fixed_margin": config.fixed_margin,
             "entry_fee": config.entry_fee,
