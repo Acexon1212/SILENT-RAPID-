@@ -88,3 +88,12 @@ The latest corrected research-test workflow passed on commit `93e59e2a7a778a679e
 Added `src/silent_rapid/xauusd/daily_controls.py` with unit tests. It blocks new entries unless the exact TradeWill demo server, DEMO account, exact XAUUSD symbol, connected terminal and enabled algorithmic trading are confirmed. It enforces one open position maximum, a configurable trades-per-day cap, a daily equity-loss stop measured against fixed starting equity, and a realized-net daily profit stop. This is pure Python policy logic: no durable ledger, broker-time rollover, MT5 integration, open-position management or order execution is implemented yet. The caller must eventually persist and recover the broker-day ledger safely; the module must not be mistaken for an operational EA.
 
 Latest research test workflow passed on commit `2e71d23de84ed8c4c06e1c5da8be7fc33f25a505`. The MQL5 compile workflow is still spending time in the MetaTrader installation step; no new compile result is claimed for this revision.
+
+
+## Persistent daily ledger (local policy infrastructure)
+
+Added `src/silent_rapid/xauusd/daily_ledger.py` and `tests/test_xauusd_daily_ledger.py`. The ledger stores the broker-server day, approved server, XAUUSD symbol, account-login binding, fixed starting equity, realized net result, trade count and processed closed-trade identifiers. Writes use a temporary file, flush/fsync and atomic replacement. Duplicate completed-trade identifiers are ignored, preventing a replay from counting the same closed trade twice. Loads reject missing, corrupt, unsupported-schema, stale-day and wrong-account files; the code does not silently create a fresh ledger after a mismatch.
+
+This is deliberately a single-writer Python persistence component. It is not a multi-process lock, not an MT5 integration, and not yet the authoritative broker ledger. The future EA must reconcile broker history and positions on startup and use broker-server date; any missing or inconsistent state must block new entries. Day rollover must be an explicit reconciliation step, not an automatic reset.
+
+Research tests and Ruff passed on commit `b6e26bec1e78e814510d842cbd1e74d4a68cb019`. MQL5 compile status remains separate and must be checked from its own workflow.
