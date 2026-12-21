@@ -61,3 +61,14 @@ Mean MFE / MAE:
 ## Next research step
 
 Build a causal feature table at each frozen candidate timestamp using only information available at or before entry, then compare winners and losers across time-of-day, prior volatility, spread/ATR, trend alignment, wick geometry, and regime. Use chronological splits and do not tune on the full 2024 period. Keep F/G/H unchanged as frozen references.
+
+
+## Reproducibility rerun — 2026-12-21
+
+A second bounded GitHub Actions run completed the same causal opportunity analysis against the immutable V16.1 dataset:
+- Workflow run: [50698205316](https://github.com/Acexon1212/SILENT-RAPID-/actions/runs/50698205316)
+- Artifact ID: `17395156424`
+- Artifact SHA-256: `a0b18cda7eef354e18048260f6a6d903aebd880b79db995acedcd8a9a5007ffe`
+- Artifact contents: `metadata.json` and `opportunities.csv`
+- Metadata confirms 178 included sessions, causal entry-time features, forward-only MFE/MAE/outcome labels, and no margin/affordability/stop-out/account-survival simulation.
+- The rerun's raw candidate counts match the table above: F 178, G 178, H 3,191. It remains an exploratory repeat on the same examined dataset, not new independent evidence.
