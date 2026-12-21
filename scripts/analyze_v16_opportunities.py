@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Exploratory, causal-entry / forward-outcome anatomy for frozen V16 F/G/H.
+
+Features are calculated only from quotes at or before entry. MFE/MAE and
+threshold outcomes are forward labels, never input features. This is not a
+strategy replay and deliberately does not model affordability or margin.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+from silent_rapid.v16_data import load_v161_sessions
+from silent_rapid.v16_replay import AccountConfig, CANDIDATES
+
+
+def opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[dict]:
+    records: list[dict] = []
+    for session in sessions:
+        for name, candidate in CANDIDATES.items():
+            indices = session.schedules.get((candidate.window, candidate.rank), ())
+            for raw_i in indices:
+                i = int(raw_i)
+                if i >= len(session.bars) - 1:
+                    continue
+                spread = float(session.spreads[i])
+                if spread < -1e-9 or spread > config.max_spread + 1e-9:
+                    continue
+                if candidate.stop <= spread + config.entry_slippage + 1e-9:
+                    records.append({
+                        "date": session.date, "candidate": name,
+                        "entry_time_utc": session.times[i].isoformat(),
+                        "entry_index": i, "spread": spread,
+                        "status": "STOP_TOO_SMALL_FOR_COSTS",
+                    })
+                    continue
+
+                # All frozen V16 candidates are SELL. Entry is BID less entry slippage;
+                # exits are ASK-side executable prices.
+                entry = float(session.bars[i][0]) - config.entry_slippage
+                prior_ranges = [
+                    float(session.bars[k][1]) - float(session.bars[k][2])
+                    for k in range(max(0, i - 30), i)
+                ]
+                prior_mean30 = sum(prior_ranges) / 30 if len(prior_ranges) == 30 else None
+                prior60 = session.bars[max(0, i - 60):i]
+                prior_range60 = (
+                    max(float(row[1]) for row in prior60)
+                    - min(float(row[2]) for row in prior60)
+                    if len(prior60) == 60 else None
+                )
+
+                future = session.bars[i:]
+                ask_highs = [float(row[5]) for row in future]
+                ask_lows = [float(row[6]) for row in future]
+                mfe = max(0.0, entry - min(ask_lows))
+                mae = max(0.0, max(ask_highs) - entry)
+                mfe_index = min(range(len(ask_lows)), key=lambda k: ask_lows[k])
+                mae_index = max(range(len(ask_highs)), key=lambda k: ask_highs[k])
+
+                gross_target = candidate.target + config.round_trip_cost
+                first_hit = "SESSION_CLOSE"
+                exit_index = len(session.bars) - 1
+                ambiguous = False
+                for j in range(i, len(session.bars)):
+                    row = session.bars[j]
+                    opening = entry - float(row[4])
+                    if opening <= -candidate.stop + 1e-9:
+                        first_hit, exit_index = "SL_GAP", j
+                        break
+                    if opening >= gross_target - 1e-9:
+                        first_hit, exit_index = "TP_GAP", j
+                        break
+                    stop_hit = float(row[5]) - entry >= candidate.stop - 1e-9
+                    target_hit = entry - float(row[6]) >= gross_target - 1e-9
+                    if stop_hit and target_hit:
+                        ambiguous = True
+                        first_hit, exit_index = "AMBIGUOUS_STOP_FIRST", j
+                        break
+                    if stop_hit:
+                        first_hit, exit_index = "SL", j
+                        break
+                    if target_hit:
+                        first_hit, exit_index = "TP", j
+                        break
+
+                records.append({
+                    "date": session.date,
+                    "candidate": name,
+                    "window": candidate.window,
+                    "rank": candidate.rank,
+                    "entry_time_utc": session.times[i].isoformat(),
+                    "entry_index": i,
+                    "entry_bid_minus_slippage": round(entry, 5),
+                    "spread": round(spread, 5),
+                    "prior_mean_range_30": round(prior_mean30, 5) if prior_mean30 is not None else None,
+                    "prior_range_60": round(prior_range60, 5) if prior_range60 is not None else None,
+                    "stop_distance": candidate.stop,
+                    "net_target_parameter": candidate.target,
+                    "gross_target_distance_including_modeled_cost": round(gross_target, 5),
+                    "mfe_price_units": round(mfe, 5),
+                    "mae_price_units": round(mae, 5),
+                    "minutes_to_mfe": mfe_index,
+                    "minutes_to_mae": mae_index,
+                    "first_threshold_outcome": first_hit,
+                    "minutes_to_first_outcome": exit_index - i,
+                    "intrabar_ambiguous": ambiguous,
+                    "status": "ANALYZED",
+                    "margin_and_affordability_modeled": False,
+                    "forward_labels_are_not_features": True,
+                })
+    return records
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("csv_gz", type=Path)
+    parser.add_argument("--output", type=Path, default=Path("v16_opportunity_research"))
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    config = AccountConfig()
+    sessions = load_v161_sessions(args.csv_gz, config)
+    rows = opportunity_rows(sessions, config)
+    fields = list(dict.fromkeys(key for row in rows for key in row))
+    with (args.output / "opportunities.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    summary = {}
+    for name in CANDIDATES:
+        group = [row for row in rows if row["candidate"] == name and row["status"] == "ANALYZED"]
+        summary[name] = {
+            "opportunities": len(group),
+            "tp_first": sum(row["first_threshold_outcome"] in {"TP", "TP_GAP"} for row in group),
+            "sl_first": sum(row["first_threshold_outcome"] in {"SL", "SL_GAP", "AMBIGUOUS_STOP_FIRST"} for row in group),
+            "session_close": sum(row["first_threshold_outcome"] == "SESSION_CLOSE" for row in group),
+            "ambiguous": sum(bool(row["intrabar_ambiguous"]) for row in group),
+        }
+    metadata = {
+        "dataset_file": args.csv_gz.name,
+        "included_sessions": len(sessions),
+        "candidate_summary": summary,
+        "classification": "EXPLORATORY_DEVELOPMENT_ON_EXAMINED_2024_DATA",
+        "features_are_entry_time_causal": True,
+        "mfe_mae_and_outcome_are_forward_labels_only": True,
+        "not_a_strategy_replay": True,
+        "margin_affordability_stopout_and_account_survival_not_modeled": True,
+        "quote_source_caveat": "Dukascopy proxy quotes, not BTCDana-native executable quotes",
+    }
+    (args.output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(metadata, indent=2))
+
+
+if __name__ == "__main__":
+    main()
