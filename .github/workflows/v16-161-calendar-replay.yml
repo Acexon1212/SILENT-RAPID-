@@ -1,23 +1,31 @@
-name: V16 original 161-session calendar reconstruction
+name: V16 original 161-session merge and parity replay
 
 on:
-  push:
-    paths:
-      - ".github/workflows/v16-161-calendar-replay.yml"
-      - "data/manifests/v16_2024_legacy_161_calendar.json"
-      - "scripts/run_v16_2024.py"
-      - "src/silent_rapid/v16_data.py"
-      - "src/silent_rapid/v16_replay.py"
+  workflow_run:
+    workflows:
+      - "Recover original V16 48 missing XAUUSD sessions"
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      recovery_run_id:
+        description: "Successful V16.2 original-48 recovery run ID"
+        required: true
+        type: string
 
 permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: v16-original-161-parity
+  cancel-in-progress: false
+
 jobs:
-  replay-legacy-calendar:
+  merge-and-replay:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -25,29 +33,61 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Download recovered 2024 quote artifact
+      - name: Download V16.1 base 178-session artifact
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p base recovery recovery_inner merged results
           gh run download 50680461452 \
             --repo Acexon1212/SILENT-RAPID- \
             --name silent-rapid-v161-xauusd-2024 \
-            --dir artifact
-          test -s artifact/xauusd_2024_m1_bid_ask_included.csv.gz
-      - name: Install local package
-        run: python -m pip install .
-      - name: Replay reconstructed 161-session calendar
+            --dir base
+          test -s base/xauusd_2024_m1_bid_ask_included.csv.gz
+      - name: Download and unpack V16.2 recovered-date artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          else
+            RUN_ID="${{ inputs.recovery_run_id }}"
+          fi
+          for attempt in 1 2 3 4 5; do
+            if gh run download "$RUN_ID" \
+              --repo Acexon1212/SILENT-RAPID- \
+              --name silent-rapid-v162-original-48-recovery \
+              --dir recovery; then
+              break
+            fi
+            sleep 5
+          done
+          ARCHIVE="$(find recovery -name 'v161_recovery_artifacts.zip' -print -quit)"
+          test -n "$ARCHIVE"
+          unzip -q "$ARCHIVE" -d recovery_inner
+          test -s recovery_inner/xauusd_2024_m1_bid_ask_included.csv.gz
+      - name: Install research dependencies
+        run: python -m pip install ".[dev]"
+      - name: Merge only the original 161 included dates
+        run: |
+          python scripts/merge_v16_161_recovered.py \
+            --base-csv-gz base/xauusd_2024_m1_bid_ask_included.csv.gz \
+            --recovery-csv-gz recovery_inner/xauusd_2024_m1_bid_ask_included.csv.gz \
+            --calendar-json data/manifests/v16_2024_legacy_161_calendar.json \
+            --output-dir merged
+      - name: Replay F, G and H and compare saved notebook aggregates
         run: |
           python scripts/run_v16_2024.py \
-            artifact/xauusd_2024_m1_bid_ask_included.csv.gz \
-            --exclude-dates-json data/manifests/v16_2024_legacy_161_calendar.json \
-            --output v16_legacy_161_results
-      - name: Upload legacy-calendar replay
+            merged/xauusd_2024_m1_bid_ask_legacy_161.csv.gz \
+            --audit merged/data_quality_audit.csv \
+            --dataset-manifest merged/manifest.json \
+            --baseline-161 \
+            --output results
+      - name: Upload merged dataset and parity report
         uses: actions/upload-artifact@v4
         with:
-          name: silent-rapid-v16-legacy-161-calendar-replay
-          path: v16_legacy_161_results/
+          name: silent-rapid-v16-original-161-parity
+          path: |
+            merged/
+            results/
           if-no-files-found: error
-          retention-days: 30
-
-# Workflow registration checkpoint.
+          retention-days: 90
