@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from silent_rapid.v16_replay import AccountConfig, Session
-from scripts.analyze_v16_opportunities import opportunity_rows
+from scripts.analyze_v16_opportunities import causal_features, opportunity_rows
 
 
 def make_session(bars):
@@ -39,3 +39,26 @@ def test_same_bar_stop_and_target_is_conservatively_ambiguous():
     h=next(row for row in rows if row["candidate"]=="H")
     assert h["first_threshold_outcome"]=="AMBIGUOUS_STOP_FIRST"
     assert h["intrabar_ambiguous"] is True
+
+
+
+def test_causal_features_ignore_current_and_future_bars():
+    bars = []
+    for i in range(70):
+        close = 100.0 + i * 0.1
+        bars.append([
+            close - 0.05, close + 0.2, close - 0.2, close,
+            close + 0.15, close + 0.3, close - 0.1, close + 0.15,
+        ])
+    original = make_session(bars)
+    changed_bars = [row[:] for row in bars]
+    for i in range(64, len(changed_bars)):
+        changed_bars[i] = [9000, 9999, 1, 9000, 9000.2, 9999.2, 1.2, 9000.2]
+    changed = make_session(changed_bars)
+
+    before = causal_features(original, 64)
+    after = causal_features(changed, 64)
+
+    assert before == after
+    assert before["prior_return_60"] is not None
+    assert before["prior_bar_count"] == 61
