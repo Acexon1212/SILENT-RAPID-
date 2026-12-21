@@ -228,3 +228,11 @@ Latest CI verification after V16 provenance enhancements: run `50704728735` — 
 - Added regression tests for cost-floor arithmetic, risk-budget reporting, rare-event uncertainty and strict JSON serialization. Latest PR test check on head commit `42b343f2fe6de47c67397fe33a63684b26ee19a2` passed (run `50735900516`).
 - Earlier mirror run `50735096896` recovered a dataset artifact but failed while serializing the replay manifest because of a NaN. Its candidate outputs are not accepted: the first version also had a filtered-timestamp alignment defect, which has been corrected and covered by `tests/test_tick_mirror_recovery.py`.
 - Current corrected mirror recovery/reference replay is running as workflow `50735886005`. No results from that corrected run are asserted until its dataset manifest and replay artifact are inspected.
+
+## 2026-12-21 — December tail BI5 recovery succeeded
+
+- Targeted direct BI5 retry workflow `50736114438` recovered **10/10** requested weekday BID/ASK pairs for 2026-12-07 through 2026-12-18. Each side decoded to 1,440 minute records; all ten dates have 600 active 08:00–17:59 UTC session minutes.
+- Recovery artifact `17410691009` contains all 20 validated BI5 files, sidecar HTTP metadata and SHA-256 hashes.
+- The original 245-session calendar summary is now in conflict with the available recovered dates: the mirror audit previously found 242 complete active sessions through 2026-12-04, while the tail BI5 archive adds ten more complete active sessions. This would produce 252 active sessions, before the three known inactive dates, not the source-reported 245 included sessions.
+- Do not discard seven dates to force the original count. Preserve the recovered date list, compare it against the source-derived calendar rules, and label any combined 252-session replay as a new reference dataset unless exact original date-list provenance is recovered.
+- The corrected mirror recovery/replay workflow `50735886005` is still running. It must be inspected before its mirror session count or candidate results are accepted.
