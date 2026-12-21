@@ -16,7 +16,87 @@ from silent_rapid.v16_data import load_v161_sessions
 from silent_rapid.v16_replay import AccountConfig, CANDIDATES
 
 
-def opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[dict]:
+
+def causal_features(session, index: int) -> dict:
+    """Compute only entry-time or earlier features; never read bars[index:] for features."""
+    bars = session.bars
+    prior = bars[max(0, index - 60):index]
+    closes = [float(row[3]) for row in prior]
+    ranges = [float(row[1]) - float(row[2]) for row in prior]
+    spreads = [
+        float(row[4]) - float(row[0])
+        for row in prior
+    ]
+
+    def ret(period: int):
+        if len(closes) < period + 1:
+            return None
+        base = closes[-period - 1]
+        return (closes[-1] / base - 1.0) if base else None
+
+    def vol(period: int):
+        if len(closes) < period + 1:
+            return None
+        changes = []
+        for a, b in zip(closes[-period - 1:-1], closes[-period:]):
+            if a <= 0 or b <= 0:
+                return None
+            changes.append((b / a) - 1.0)
+        if len(changes) < 2:
+            return None
+        mean = sum(changes) / len(changes)
+        return (sum((x - mean) ** 2 for x in changes) / len(changes)) ** 0.5
+
+    def mean_tail(values, period):
+        if len(values) < period:
+            return None
+        return sum(values[-period:]) / period
+
+    previous_close = closes[-1] if closes else None
+    high60 = max((float(row[1]) for row in prior), default=None)
+    low60 = min((float(row[2]) for row in prior), default=None)
+    width60 = high60 - low60 if high60 is not None and low60 is not None else None
+    location60 = (
+        (previous_close - low60) / width60
+        if previous_close is not None and width60 and width60 > 0
+        else None
+    )
+    changes30 = [
+        (b / a) - 1.0
+        for a, b in zip(closes[-31:-1], closes[-30:])
+        if a > 0
+    ]
+    efficiency30 = (
+        abs(sum(changes30)) / sum(abs(x) for x in changes30)
+        if changes30 and sum(abs(x) for x in changes30) > 0
+        else None
+    )
+    spread_median_15 = (
+        sorted(spreads[-15:])[len(spreads[-15:]) // 2]
+        if len(spreads) >= 15 else None
+    )
+    result = {
+        "prior_return_5": ret(5),
+        "prior_return_15": ret(15),
+        "prior_return_30": ret(30),
+        "prior_return_60": ret(60),
+        "prior_realized_vol_15": vol(15),
+        "prior_realized_vol_30": vol(30),
+        "prior_realized_vol_60": vol(60),
+        "prior_mean_range_5": mean_tail(ranges, 5),
+        "prior_mean_range_15": mean_tail(ranges, 15),
+        "prior_mean_range_30": mean_tail(ranges, 30),
+        "prior_spread_median_15": spread_median_15,
+        "prior_close_location_60": location60,
+        "prior_trend_efficiency_30": efficiency30,
+        "prior_bar_count": len(prior),
+    }
+    return {
+        key: (round(value, 10) if value is not None else None)
+        for key, value in result.items()
+    }
+
+\ndef opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[dict]:
     records: list[dict] = []
     for session in sessions:
         for name, candidate in CANDIDATES.items():
@@ -155,7 +235,7 @@ def main() -> None:
         "dataset_file": args.csv_gz.name,
         "included_sessions": len(sessions),
         "candidate_summary": summary,
-        "classification": "EXPLORATORY_DEVELOPMENT_ON_EXAMINED_2024_DATA",
+        "classification": "EXPLORATORY_DEVELOPMENT_ON_EXAMINED_2024_DATA",\n        "causal_feature_version": "v2_prior_m1_returns_volatility_range_spread_trend",\n        "causal_features_use_only_bars_before_entry_index": True,
         "features_are_entry_time_causal": True,
         "mfe_mae_and_outcome_are_forward_labels_only": True,
         "not_a_strategy_replay": True,
