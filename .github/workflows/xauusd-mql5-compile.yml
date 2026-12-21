@@ -1,0 +1,73 @@
+name: SILENT RAPID XAUUSD MQL5 compile check
+
+on:
+  push:
+    branches: [xauusd-demo-preparation]
+    paths:
+      - "mt5/SilentRapidXAUUSDSignalMonitor.mq5"
+      - "mt5/InspectXauUsdSpecification.mq5"
+      - ".github/workflows/xauusd-mql5-compile.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "mt5/SilentRapidXAUUSDSignalMonitor.mq5"
+      - "mt5/InspectXauUsdSpecification.mq5"
+      - ".github/workflows/xauusd-mql5-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MetaTrader 5 and MetaEditor
+        shell: powershell
+        run: |
+          $installer = Join-Path $env:TEMP "mt5setup.exe"
+          Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList @("/auto", "/path:C:\mt5") -Wait
+          if (-not (Test-Path "C:\mt5\metaeditor64.exe")) {
+            throw "MetaEditor was not found at C:\mt5\metaeditor64.exe"
+          }
+      - name: Enforce read-only source and compile XAUUSD files
+        shell: powershell
+        run: |
+          $files = @(
+            "mt5/SilentRapidXAUUSDSignalMonitor.mq5",
+            "mt5/InspectXauUsdSpecification.mq5"
+          )
+          foreach ($file in $files) {
+            $source = (Resolve-Path $file).Path
+            $text = Get-Content $source -Raw
+            if ($text -match '(?i)\b(OrderSend|OrderSendAsync|PositionOpen|PositionModify|PositionClose|Buy|Sell)\s*\(') {
+              throw "Read-only safety check failed: order API detected in $file"
+            }
+            $logName = [IO.Path]::GetFileNameWithoutExtension($file) + "-compile.log"
+            $log = Join-Path $env:GITHUB_WORKSPACE $logName
+            $process = Start-Process -FilePath "C:\mt5\metaeditor64.exe" -ArgumentList @("/compile:$source", "/log:$log") -Wait -PassThru
+            if (-not (Test-Path $log)) {
+              throw "MetaEditor did not produce a compile log for $file. Exit code: $($process.ExitCode)"
+            }
+            Get-Content $log
+            $logText = Get-Content $log -Raw
+            if ($logText -notmatch "0 errors") {
+              throw "MQL5 compile did not report zero errors for $file."
+            }
+            $compiled = Join-Path (Split-Path $source -Parent) ([IO.Path]::GetFileNameWithoutExtension($source) + ".ex5")
+            if (-not (Test-Path $compiled)) {
+              throw "MetaEditor did not produce the expected EX5 binary for $file."
+            }
+          }
+      - name: Upload compiler logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-mql5-compile-logs
+          path: |
+            *-compile.log
+          if-no-files-found: ignore
+          retention-days: 14
