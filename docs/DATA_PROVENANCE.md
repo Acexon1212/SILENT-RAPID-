@@ -41,3 +41,19 @@ The notebook output preserves the old 161-date included/excluded calendar and ag
 ## V15.1 245-session development dataset
 
 The notebook records a zero-mismatch schedule assertion against `sessions151`, but the underlying market sessions, feature tables, and exact quote hashes are runtime objects not preserved in the repository. The 245-session schedule and data provenance cannot be independently rebuilt from the notebook source alone.
+
+
+## V16.1 2024 immutable manifest — generated 2026-12-21 00:00:36 UTC
+
+- Source: Dukascopy XAUUSD daily BID and ASK M1 candle files.
+- Compressed dataset: `xauusd_2024_m1_bid_ask_included.csv.gz`.
+- Compressed file size: 4,713,236 bytes.
+- SHA-256: `25a013b53fda41f6e8ebb34c799004fcd71aeb357f66077bce515bcbd1fa2278`.
+- Rows: 202,920 across 178 sessions; each session has 1,140 consecutive one-minute rows from 01:00:00 through 19:59:00 UTC.
+- First timestamp: 2024-01-02 01:00:00 UTC. Last: 2024-12-31 19:59:00 UTC.
+- Coverage audit: 262 weekdays, 178 INCLUDED, 81 MISSING_DOWNLOAD, 3 INACTIVE.
+- The generated manifest contains a canonical row SHA-256 for every included date and is stored as a workflow artifact; a workflow update is committing the manifest into `data/manifests/v161_2024_dataset_manifest.json`.
+
+### Timestamp and point-in-time limitation
+
+BI5 timestamps are seconds from midnight and are decoded into timezone-aware UTC timestamps. The 2026-12-21 value above is the retrieval/manifest-generation time, not the time the historical quotes first became available to market participants. Dukascopy does not provide a point-in-time publication timestamp in this dataset. This archive therefore cannot establish that every row was publicly available at the exact historical decision time, nor does it represent BTCDana-native executable quotes. The 2024 dataset is historical price evidence with this provenance limitation, not a point-in-time news or vendor-availability dataset.
