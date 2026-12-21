@@ -6,6 +6,12 @@ on:
       - "Recover original V13 development raw quotes"
     types: [completed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful V13 raw-recovery workflow run ID"
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -13,7 +19,7 @@ permissions:
 
 jobs:
   build-original-calendar:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,7 +34,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p recovery cache_archive/bi5_cache calendar v13_245_full_day
-          RUN_ID="${{ github.event.workflow_run.id }}"
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          else
+            RUN_ID="${{ inputs.source_run_id }}"
+          fi
           for attempt in 1 2 3 4 5; do
             if gh run download "$RUN_ID" \
               --repo Acexon1212/SILENT-RAPID- \
