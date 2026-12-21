@@ -25,12 +25,18 @@ def expected_dates(calendar: dict) -> list[str]:
     start = date.fromisoformat(calendar.get("start_date", "2024-01-02"))
     end = date.fromisoformat(calendar.get("end_date", "2024-12-31"))
     excluded = set(calendar.get("excluded_dates", []))
-    dates = []
+    weekdays = []
     day = start
     while day <= end:
-        if day.weekday() < 5 and day.isoformat() not in excluded:
-            dates.append(day.isoformat())
+        if day.weekday() < 5:
+            weekdays.append(day.isoformat())
         day += timedelta(days=1)
+    expected_weekdays = calendar.get("expected_weekdays")
+    if expected_weekdays is not None and len(weekdays) != int(expected_weekdays):
+        raise ValueError(
+            f"Calendar expects {expected_weekdays} weekdays, reconstructed {len(weekdays)}"
+        )
+    dates = [value for value in weekdays if value not in excluded]
     expected = int(calendar.get("expected_included_sessions", 161))
     if len(dates) != expected:
         raise ValueError(f"Calendar expects {expected} included weekdays, reconstructed {len(dates)}")
