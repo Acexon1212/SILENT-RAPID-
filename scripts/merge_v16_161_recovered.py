@@ -31,8 +31,8 @@ def expected_dates(calendar: dict) -> list[str]:
         if day.weekday() < 5 and day.isoformat() not in excluded:
             dates.append(day.isoformat())
         day += timedelta(days=1)
-    expected = calendar.get("expected_included_sessions")
-    if expected is not None and len(dates) != int(expected):
+    expected = int(calendar.get("expected_included_sessions", 161))
+    if len(dates) != expected:
         raise ValueError(f"Calendar expects {expected} included weekdays, reconstructed {len(dates)}")
     return dates
 
@@ -60,8 +60,7 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
     calendar = json.loads(calendar_path.read_text(encoding="utf-8"))
     dates = expected_dates(calendar)
     date_set = set(dates)
-    if len(dates) != 161:
-        raise ValueError(f"Expected the original 161-date sample, got {len(dates)}")
+    expected_count = len(dates)
 
     base_iter = iter_dataset(base_path, "V16.1_BASE_178")
     recovery_iter = iter_dataset(recovery_path, "V16.2_RECOVERED_48")
@@ -75,7 +74,8 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
     date_hashes = {}
     first_times = {}
     last_times = {}
-    seen = {}
+    last_timestamp = None
+    last_row = None
     header = None
     current_date = None
     current_hash = None
@@ -103,11 +103,14 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
                 if parsed.hour == 19 and parsed.minute == 59:
                     # Last bar is part of the source dataset but never an entry bar.
                     pass
-                if timestamp in seen:
-                    if seen[timestamp] != row:
+                if last_timestamp is not None and timestamp == last_timestamp:
+                    if last_row != row:
                         raise ValueError(f"{timestamp}: conflicting duplicate quote between sources")
                     continue
-                seen[timestamp] = row
+                if last_timestamp is not None and timestamp < last_timestamp:
+                    raise ValueError(f"{timestamp}: merged sources are not chronologically ordered")
+                last_timestamp = timestamp
+                last_row = row
                 if current_date != date_text:
                     if current_date is not None:
                         if date_counts[current_date] != 1140:
@@ -133,18 +136,17 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
                 if date_counts[current_date] != 1140:
                     raise ValueError(f"{current_date}: expected 1140 rows, got {date_counts[current_date]}")
                 date_hashes[current_date] = current_hash.hexdigest()
+        missing_dates = sorted(date_set - set(date_counts))
+        extra_dates = sorted(set(date_counts) - date_set)
+        if missing_dates or extra_dates or len(date_counts) != expected_count or row_count != expected_count * 1140:
+            raise ValueError(
+                f"date merge incomplete: missing={missing_dates[:10]}, extra={extra_dates[:10]}, "
+                f"dates={len(date_counts)}, rows={row_count}"
+            )
         os.replace(temp_path, final_path)
     except Exception:
         temp_path.unlink(missing_ok=True)
         raise
-
-    missing_dates = sorted(date_set - set(date_counts))
-    extra_dates = sorted(set(date_counts) - date_set)
-    if missing_dates or extra_dates or len(date_counts) != 161 or row_count != 161 * 1140:
-        raise ValueError(
-            f"161-date merge incomplete: missing={missing_dates[:10]}, extra={extra_dates[:10]}, "
-            f"dates={len(date_counts)}, rows={row_count}"
-        )
 
     for date_text in dates:
         audit_rows.append({
@@ -164,7 +166,7 @@ def merge_datasets(base_path: Path, recovery_path: Path, calendar_path: Path, ou
     manifest = {
         "manifest_id": "V16-ORIGINAL-161-MERGED-RECONSTRUCTION",
         "calendar_manifest_id": calendar.get("manifest_id"),
-        "expected_sessions": 161,
+        "expected_sessions": expected_count,
         "included_sessions": len(date_counts),
         "rows": row_count,
         "first_date": dates[0],
