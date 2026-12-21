@@ -129,3 +129,12 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - The first 161-session parity workflow `50700017605` failed during date combination because 37 original dates were still missing. No F/G/H replay was run on a partial 113+11 dataset.
 - The recovery job now seeds from artifact `17395667575`, uses 2 workers, up to 5 attempts, 5-second connect and 15-second read timeouts, and requires exactly 48 included dates before it can finish successfully.
 - Corrected retry run `50700334207` is in progress. The downstream 161-session parity workflow runs only after a successful complete recovery.
+
+
+## 2026-12-21 — V13.4 causal feature pipeline implemented
+
+- Added `src/silent_rapid/v13_4_features.py` with per-day M5/M15 resampling, EMA9/20/50, Wilder ATR14/RSI14, prior-six M15 highs/lows, wick/range features, closed-bar alignment and the V13.4 rejection/filter flags A–E/CONTROL.
+- The feature builder retains the full 1,440 M1 rows for causal timeframe resampling, then returns the original 1,140 decision rows from 01:00–19:59 UTC. M5/M15 bar timestamps are checked not to exceed the decision timestamp.
+- Added tests for no-future alignment, prior-six-bar calculation, session boundaries and candidate filter combinations.
+- CI run `50700610098`: 97 tests passed; Ruff passed. Latest boolean-assertion cleanup run `50700666791` is queued.
+- This is a source-derived feature implementation, not a completed V13.4 account replay. The exact original 245-date list and quote hashes are not preserved; the 245-session raw data recovery workflow will run after the V16 recovery attempt completes.
