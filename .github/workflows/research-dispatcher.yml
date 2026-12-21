@@ -12,6 +12,7 @@ on:
           - validate_v13_data
           - run_v13_4_frozen
           - run_v16_2024
+          - run_v16_161_parity
           - recover_v16_48
           - resume_failed_run
           - run_current_approved_pipeline
@@ -26,6 +27,10 @@ on:
         type: string
       calendar_run_id:
         description: "V13 calendar-validation run ID (for run_v13_4_frozen)"
+        required: false
+        type: string
+      recovery_run_id:
+        description: "Successful V16.2 recovery run ID (for run_v16_161_parity)"
         required: false
         type: string
       run_id:
@@ -53,6 +58,7 @@ jobs:
           APPROVED: ${{ inputs.approved }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           CALENDAR_RUN_ID: ${{ inputs.calendar_run_id }}
+          RECOVERY_RUN_ID: ${{ inputs.recovery_run_id }}
           RUN_ID: ${{ inputs.run_id }}
           REPO: Acexon1212/SILENT-RAPID-
         run: |
@@ -83,6 +89,15 @@ jobs:
             run_v16_2024)
               gh workflow run .github/workflows/v16-2024-replay.yml --repo "$REPO" --ref main
               echo "Dispatched frozen V16 F/G/H 2024 replay."
+              ;;
+            run_v16_161_parity)
+              if [ -z "$RECOVERY_RUN_ID" ]; then
+                echo "recovery_run_id is required for run_v16_161_parity."
+                exit 2
+              fi
+              gh workflow run .github/workflows/v16-161-calendar-replay.yml \
+                --repo "$REPO" --ref main -f recovery_run_id="$RECOVERY_RUN_ID"
+              echo "Dispatched the 161-date merged replay and saved-baseline comparison."
               ;;
             recover_v16_48)
               gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
