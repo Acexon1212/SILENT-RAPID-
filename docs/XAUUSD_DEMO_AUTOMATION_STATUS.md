@@ -74,3 +74,10 @@ To use it from a phone:
 4. Open the completed run and inspect its log for the JSON report. Share the report only after removing any identifying information (the script does not intentionally print the account login).
 
 The probe is a one-time read-only calibration step; it is not a 24/7 bot and does not enable execution.
+
+
+## Cost-aware affordability gate (research-only)
+
+Added `src/silent_rapid/xauusd/affordability.py` and focused tests. The function estimates stop exposure using verified tick size and loss tick value, then adds a caller-supplied per-lot commission reserve, spread and slippage allowances. It floors volume to the broker step and rejects when the result is below the broker minimum; it never rounds up to the minimum lot. The commission field is intentionally named an estimate: do not assume the BtcDana $15/lot opening charge is TradeWill's final fee basis, and do not treat it as round-turn unless the broker confirms that. The live TradeWill fee schedule, symbol contract/tick values and exact symbol name remain unverified. This Python module is not connected to any MQL5 order API and cannot place trades.
+
+The latest corrected research-test workflow passed on commit `93e59e2a7a778a679e7215545ef306da5e69bc55` (157 tests). Subsequent commission-field naming/documentation edits are being revalidated. The XAUUSD MQL5 compile workflow is also being checked on the latest branch revision.
