@@ -388,6 +388,7 @@ def run_v13_4(
             "TargetReached": hit,
             "MissedTarget": not hit,
             "Failed": failed,
+            "SessionStatus": "PROCESSED",
         })
 
         if failed:
