@@ -216,7 +216,7 @@ def recover(start: date, end: date, cache: Path, output: Path, workers: int, att
         "weekday_dates_requested": len(weekdays),
         "bid_ask_files_requested": len(jobs),
         "bid_ask_file_status_counts": {
-            f"{side}_{status}": sum(1 for d, s, st, _ in statuses if s == side and st == status)
+            f"{side}_{status}": sum(1 for row in statuses if row[1] == side and row[2] == status)
             for side in SIDES for status in sorted({x[2] for x in statuses if x[1] == side})
         },
         "dates_with_both_valid_raw_files": len(available),
