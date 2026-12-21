@@ -1,0 +1,89 @@
+name: Build hybrid XAUUSD reference replay from recovered sources
+
+on:
+  push:
+    branches: [xauusd-demo-preparation]
+    paths:
+      - ".github/workflows/xauusd-hybrid-reference-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: xauusd-hybrid-reference-replay
+  cancel-in-progress: false
+
+jobs:
+  merge-and-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install research dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Locate latest successful source recovery runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MIRROR_RUN_ID=$(gh run list --repo "$GITHUB_REPOSITORY" \
+            --workflow "Recover XAUUSD from public tick mirrors and run reference replay" \
+            --branch xauusd-demo-preparation --status completed --limit 20 \
+            --json databaseId,conclusion \
+            --jq '[.[] | select(.conclusion == "success")][0].databaseId')
+          TAIL_RUN_ID=$(gh run list --repo "$GITHUB_REPOSITORY" \
+            --workflow "Recover missing December 2026 XAUUSD BI5 sessions" \
+            --branch xauusd-demo-preparation --status completed --limit 20 \
+            --json databaseId,conclusion \
+            --jq '[.[] | select(.conclusion == "success")][0].databaseId')
+          if [ -z "$MIRROR_RUN_ID" ] || [ "$MIRROR_RUN_ID" = "null" ] || [ -z "$TAIL_RUN_ID" ] || [ "$TAIL_RUN_ID" = "null" ]; then
+            echo "A successful mirror or BI5 tail recovery run is not available."
+            exit 1
+          fi
+          echo "MIRROR_RUN_ID=$MIRROR_RUN_ID" >> "$GITHUB_ENV"
+          echo "TAIL_RUN_ID=$TAIL_RUN_ID" >> "$GITHUB_ENV"
+          echo "Using mirror run $MIRROR_RUN_ID and tail run $TAIL_RUN_ID"
+      - name: Download recovered source artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input/mirror input/tail
+          gh run download "$MIRROR_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name xauusd-tick-mirror-reference-replay --dir input/mirror
+          gh run download "$TAIL_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name xauusd-december-2026-tail-bi5-recovery --dir input/tail
+      - name: Merge every source-qualified session without forcing 245 dates
+        run: |
+          python scripts/merge_xauusd_tick_mirror_bi5_tail.py \
+            --mirror-dir input/mirror/tick_mirror \
+            --tail-cache input/tail/xauusd_tail_bi5_cache \
+            --tail-recovery-manifest input/tail/xauusd_tail_bi5_recovery/recovery_manifest.json \
+            --output artifacts/xauusd_hybrid
+      - name: Run frozen candidates on the hybrid reference dataset
+        run: |
+          python scripts/run_v13_4_candidates.py \
+            --dataset artifacts/xauusd_hybrid/xauusd_hybrid_m1_full_day.csv.gz \
+            --output artifacts/xauusd_hybrid_replay
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("artifacts/xauusd_hybrid_replay/run_manifest.json")
+          report = json.loads(path.read_text())
+          report["run_id"] = f"V13.4-FROZEN-{report['evaluated_sessions']}-SESSION-HYBRID-REFERENCE-REPLAY"
+          report["classification"] = "HYBRID_REFERENCE_ONLY"
+          path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\\n")
+          PY
+      - name: Upload hybrid dataset, audit and candidate replay
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-hybrid-reference-replay
+          path: |
+            artifacts/xauusd_hybrid/
+            artifacts/xauusd_hybrid_replay/
+          if-no-files-found: warn
+          retention-days: 90
