@@ -177,3 +177,10 @@ The calendar builder now accepts valid partial BI5 payloads when checking the 60
 Added `.github/workflows/research-dispatcher.yml`. From GitHub Actions on mobile it can dispatch V13 raw recovery, V13 calendar validation, frozen V13.4 replay, V16 2024 replay, V16 missing-date recovery, rerun failed jobs, or start the current approved validation chain. The chained pipeline requires an explicit approval toggle and uses bounded downstream workflow timeouts.
 
 The full requested dispatcher catalogue is not yet complete: general strategy sweeps, ML training, account-survival research, sequential daily-target research, execution stress tests and consolidated report generation will be added only when their dedicated implementations and validation gates exist. The dispatcher does not pretend those tasks are available.
+
+
+## 2026-12-21 — V16 161-session merge pipeline corrected
+
+The parity workflow now downloads both source artifacts: the V16.1 178-session archive and the V16.2 recovered original-date archive. A strict merge script reconstructs the notebook's 161 included dates, validates 1,140 continuous UTC M1 rows per date, detects conflicting duplicate quotes, hashes every date and the merged dataset, and refuses to publish an incomplete merged dataset. The replay runner now compares F/G/H aggregate outputs against the saved original 161-session notebook figures. This remains aggregate parity only; original quote hashes and trade-level baseline files were not preserved.
+
+The V13 and V16 recovery workflows now preserve raw cache files on failure/timeout and accept a prior run ID for cache-seeded resumption. The dispatcher exposes the 161-session parity replay and both cache-resume inputs.
