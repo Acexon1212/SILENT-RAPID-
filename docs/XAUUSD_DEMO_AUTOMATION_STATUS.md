@@ -63,7 +63,7 @@ The Python research test workflow completed successfully on the initial XAUUSD b
 
 ## Phone-accessible broker calibration route
 
-A manual GitHub Actions workflow, `.github/workflows/tradewill-xauusd-demo-probe.yml`, runs `scripts/mt5_xauusd_demo_probe.py` on a temporary Windows runner. This can obtain the broker's actual XAUUSD symbol properties without a personal laptop, provided the user adds the three repository Actions secrets `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` themselves. The required server secret is exactly `TradewillGlobal-Server`.
+A manual GitHub Actions workflow, `.github/workflows/tradewill-xauusd-demo-probe.yml`, runs `scripts/mt5_xauusd_demo_probe.py` on a temporary Windows runner. GitHub requires a `workflow_dispatch` workflow to exist on the repository's default branch before it can be manually dispatched, so this workflow becomes runnable from the Actions UI only after PR #3 is reviewed and merged. It remains draft and is not merged automatically. This can obtain the broker's actual XAUUSD symbol properties without a personal laptop, provided the user adds the three repository Actions secrets `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` themselves. The required server secret is exactly `TradewillGlobal-Server`.
 
 The workflow is manual-dispatch only. The script refuses non-demo accounts, a mismatched login/server, non-USD currency, or a missing exact `XAUUSD` symbol. It prints contract/tick/volume/stop/freeze/swap/execution properties and current Bid/Ask, and runs hypothetical `order_calc_profit` and `order_calc_margin` calculations at the broker minimum volume. It contains no order submission call. Fee and slippage values in its affordability calculation remain labelled assumptions, not verified TradeWill costs.
 
