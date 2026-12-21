@@ -263,7 +263,10 @@ def main() -> int:
                 zf.write(path, path.name)
         for path in cache.glob("*.bi5"):
             zf.write(path, f"bi5_cache/{path.name}")
-    if args.require_included_count is not None and included != args.require_included_count:\n        print(f"RECOVERY INCOMPLETE: expected {args.require_included_count} included dates, got {included}")\n        return 3\n    return 0 if included > 0 else 2
+    if args.require_included_count is not None and included != args.require_included_count:
+        print(f"RECOVERY INCOMPLETE: expected {args.require_included_count} included dates, got {included}")
+        return 3
+    return 0 if included > 0 else 2
 
 
 if __name__ == "__main__":
