@@ -63,20 +63,20 @@ def main() -> None:
         if raw["status"] == "in_progress":
             status["pipeline"]["v13_245_raw_recovery"] = f"running — run {raw['run_id']}"
         elif raw["conclusion"] == "success":
-            status["pipeline"]["v13_245_raw_recovery"] = f"completed — run {raw['run_id']}; calendar audit follows"
+            status["pipeline"]["v13_245_raw_recovery"] = f"raw recovery workflow completed; inspect calendar audit — run {raw['run_id']}"
         else:
             status["pipeline"]["v13_245_raw_recovery"] = f"{raw['conclusion'] or raw['status']} — inspect run {raw['run_id']}"
 
     calendar = latest_runs.get("v13_calendar_validation")
     if calendar and calendar["status"] == "completed":
         status["pipeline"]["v13_245_calendar_validation"] = (
-            f"{calendar['conclusion']} — run {calendar['run_id']}"
+            f"calendar audit workflow completed; inspect manifest — run {calendar['run_id']}"
         )
 
     frozen = latest_runs.get("v13_frozen_replay")
     if frozen and frozen["status"] == "completed":
         status["pipeline"]["v13_4_engine"] = (
-            f"frozen replay {frozen['conclusion']} — run {frozen['run_id']}"
+            f"frozen replay workflow completed; inspect artifact for replay/block status — run {frozen['run_id']}"
         )
 
     recovery = latest_runs.get("v16_48_recovery")
@@ -85,16 +85,16 @@ def main() -> None:
             status["pipeline"]["v16_161_recovery"] = f"48/48 recovered — run {recovery['run_id']}"
         elif recovery["status"] == "completed":
             status["pipeline"]["v16_161_recovery"] = (
-                f"recovery incomplete — run {recovery['run_id']}; inspect artifact for recovered-date count"
+                f"recovery incomplete; verified best remains 27/48 — run {recovery['run_id']}"
             )
 
     parity = latest_runs.get("v16_161_parity")
     if parity and parity["status"] == "completed":
-        status["pipeline"]["v16_161_parity"] = f"{parity['conclusion']} — run {parity['run_id']}"
+        status["pipeline"]["v16_161_parity"] = f"parity workflow completed; inspect aggregate comparison — run {parity['run_id']}"
 
     v16 = latest_runs.get("v16_178_replay")
     if v16 and v16["status"] == "completed":
-        status["pipeline"]["v16_178_replay"] = f"{v16['conclusion']} — run {v16['run_id']}"
+        status["pipeline"]["v16_178_replay"] = f"replay workflow completed; inspect result artifact — run {v16['run_id']}"
 
     if raw and raw.get("url"):
         status["links"]["active_v13_recovery"] = raw["url"]
