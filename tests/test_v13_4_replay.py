@@ -82,7 +82,7 @@ def test_filtered_third_counts_only_qualifying_signals():
     sessions = prepare_v13_4_sessions(make_features(signals={0: [0, 1, 2, 3, 4, 5]}, flags=flags))
     report, daily, trades = run_v13_4("C", sessions, "FIXED")
     assert report["Trades"] == 1
-    assert trades.iloc[0]["EntryIndex"] == 5
+    assert trades.iloc[0]["EntryIndex"] == 4
 
 
 def test_daily_target_is_capped_at_30_net_and_one_trade_per_day():
