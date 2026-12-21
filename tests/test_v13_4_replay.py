@@ -107,3 +107,10 @@ def test_prepare_sessions_rejects_incomplete_session_rows():
         assert "continuous 01:00" in str(exc)
     else:
         raise AssertionError("incomplete session must be rejected")
+
+
+def test_v13_4_replay_rejects_changed_official_account_rules():
+    import pytest
+    sessions = prepare_v13_4_sessions(make_features())
+    with pytest.raises(ValueError, match="units must be 1.0"):
+        run_v13_4("A", sessions, "FIXED", AccountConfig(units=2.0))
