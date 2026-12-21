@@ -218,3 +218,13 @@ Latest CI verification after V16 provenance enhancements: run `50704728735` — 
 - Added `scripts/recover_xauusd_tick_mirror.py` and workflow `xauusd-tick-mirror-recovery.yml`. It downloads 2025 weeks 51–53 and available 2026 weeks, verifies source metadata/2026 file sizes, reconstructs M1 BID/ASK OHLC, records synthetic forward-filled minutes and daily completeness, and runs frozen candidates only as a partial-reference diagnostic.
 - Added `docs/TICK_MIRROR_RECOVERY.md` documenting the pipeline and its limitations.
 - Pending: the large tick-mirror recovery workflow is queued/running. Until its artifact is audited, no dataset coverage, candidate outcome, or new profitability claim is asserted.
+
+## 2026-12-21 — risk-budget feasibility and stricter uncertainty reporting
+
+- Added per-candidate V13.4 diagnostics for median/maximum planned risk as a percentage of current balance, trades above the 1% reference budget, and overall 1% compliance.
+- The frozen V13.4 assumptions imply $0.35 round-trip cost at 1 oz exposure against a $10 starting balance. The 1% budget is $0.10, so cost alone is 3.5% of starting equity. The cost-only minimum starting balance for 1% is $35; maximum exposure at $10 under the same linear cost assumption is 0.28571 oz. This is a model arithmetic result, not a verified TradeWill quote.
+- Added a Wilson score reference interval for daily-target frequency because moving-block bootstrap intervals collapse to [0, 0] when no target hits are observed. The Wilson interval is explicitly labelled as an independent-session reference; the moving-block interval remains alongside it to reflect local dependence.
+- Hardened replay-manifest JSON serialization: non-finite diagnostic values are converted to JSON null rather than causing the final manifest write to fail.
+- Added regression tests for cost-floor arithmetic, risk-budget reporting, rare-event uncertainty and strict JSON serialization. Latest PR test check on head commit `42b343f2fe6de47c67397fe33a63684b26ee19a2` passed (run `50735900516`).
+- Earlier mirror run `50735096896` recovered a dataset artifact but failed while serializing the replay manifest because of a NaN. Its candidate outputs are not accepted: the first version also had a filtered-timestamp alignment defect, which has been corrected and covered by `tests/test_tick_mirror_recovery.py`.
+- Current corrected mirror recovery/reference replay is running as workflow `50735886005`. No results from that corrected run are asserted until its dataset manifest and replay artifact are inspected.
