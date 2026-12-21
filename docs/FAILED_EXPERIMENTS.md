@@ -24,3 +24,6 @@ Negative outcomes remain part of the research record. A new version may address 
 
 | SR-V16-RECOVERY-48-TRY1 | Recover the 48 original 2024 V16 dates | 11/48 dates recovered; 37 remained MISSING_DOWNLOAD after HTTP 503/ReadTimeout | Data recovery attempt incomplete; workflow's initial success condition was too permissive. Artifact 17395667575 retained as cache seed; strict 48-date retry is running |
 | SR-V16-161-PARITY-TRY1 | Combine original 161 dates and replay F/G/H | Stopped at dataset construction because 37 of 48 required dates were absent | No strategy replay performed; incomplete dataset rejected. Retry only after strict recovery passes |
+
+
+| SR-V16-RECOVERY-48-TRY2 | Retry original 48 dates using partial cache, 2 workers and 5 attempts | 27/48 recovered; 21 still missing (mostly July 2024 and several May/June/August dates) | Still incomplete; strict count gate prevented parity replay. Artifact 17396477907 retained for another bounded retry after independent V13 recovery |
