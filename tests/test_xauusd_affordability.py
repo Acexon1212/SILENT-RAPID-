@@ -67,7 +67,7 @@ def test_never_rounds_up_to_minimum_volume():
         tick_value_per_lot=D("1"),
         min_volume=D("0.01"),
         volume_step=D("0.01"),
-        commission_round_turn_per_lot=D("0.20"),
+        commission_round_turn_per_lot=D("20"),
     )
     quote = quote_xauusd_volume(
         risk_budget=D("0.10"),
