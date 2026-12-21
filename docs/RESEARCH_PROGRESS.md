@@ -52,3 +52,13 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - Added `docs/V13_4_RECONSTRUCTION_SPEC.md` with source-derived formulas, execution assumptions, required parity gates and prohibited shortcuts.
 - No V13.4 P/L replay has been run. Exact V8 feature aggregation/reset, source dataset, and cost/stop-out parity are still required. This is intentionally not approximated.
 - Source audit commit: `dc2bf57e61604a5219f8e692b44c5c98b0713e97`.
+
+
+## 2026-12-21 — immutable dataset manifest and V13.4 recovery
+
+- Successfully generated immutable manifest artifact in workflow `50697893790`.
+- Artifact: `silent-rapid-v161-2024-dataset-manifest`, ID `17395111188`, SHA-256 `0c0a70fc2b0bd767571e1fe0edb622845401b1f378237c3db1dbb02f238fd617`.
+- Manifest records 178 sessions / 202,920 M1 rows; dataset SHA-256 `25a013b53fda41f6e8ebb34c799004fcd71aeb357f66077bce515bcbd1fa2278`; first timestamp 2024-01-02 01:00 UTC, last 2024-12-31 19:59 UTC. Each included session has 1,140 rows.
+- Provenance caveat remains: Dukascopy is a proxy feed, not BTCDana-native executable quotes; retrieval now does not prove point-in-time availability in 2024.
+- Latest manifest workflow `50697931505` was a duplicate run still in progress at last check; successful immutable artifact already exists from `50697893790`.
+- Recovered exact V13.4 candidate tuples and causal filter formulas from notebook cells 48A, 48B and 49A. Committed `docs/V13_4_FROZEN_CANDIDATES.md`. The original V8 feature pickle and its causal indicator/signal pipeline remain required before valid V13.4 parity.
