@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from silent_rapid.v16_replay import AccountConfig, EPS
+from silent_rapid.profitability_diagnostics import daily_profitability_diagnostics
 
 
 CANDIDATES_134 = {
@@ -430,7 +431,9 @@ def run_v13_4(
     else:
         challenge_status = "MISSED_DAILY_TARGET"
 
+    daily_diagnostics = daily_profitability_diagnostics(daily_profits, config.daily_target)
     report = {
+        "DailyProfitabilityDiagnostics": daily_diagnostics,
         "Candidate": candidate_id,
         "Filter": filter_name,
         "SelectionMethod": method,
