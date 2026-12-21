@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from silent_rapid.v16_replay import AccountConfig, EPS
+from silent_rapid.profitability_diagnostics import daily_profitability_diagnostics
 
 
 CANDIDATES_134 = {
@@ -387,12 +388,24 @@ def run_v13_4(
             "TargetReached": hit,
             "MissedTarget": not hit,
             "Failed": failed,
+            "SessionStatus": "PROCESSED",
         })
 
         if failed:
             break
 
     profit_values = np.array([float(row["Profit"]) for row in trades], dtype=float)
+    planned_risk_pct = [
+        100.0 * float(row["PlannedLoss"]) / float(row["BalanceBefore"])
+        for row in trades if float(row["BalanceBefore"]) > 0
+    ]
+    one_pct_risk_budget = config.start * 0.01
+    cost_floor_pct = 100.0 * config.round_trip_cost / config.start
+    minimum_balance_for_cost_floor = config.round_trip_cost / 0.01
+    max_exposure_for_cost_floor = (
+        one_pct_risk_budget / config.round_trip_cost * config.units
+        if config.round_trip_cost > 0 else math.inf
+    )
     wins = int((profit_values > 0).sum())
     losses = int((profit_values < 0).sum())
     gross_wins = float(profit_values[profit_values > 0].sum())
@@ -402,7 +415,29 @@ def run_v13_4(
         else math.inf if gross_wins > 0 else 0.0
     )
     processed_sessions = len(daily)
-    missed_target_days = processed_sessions - target_days
+    unprocessed_sessions = len(selected) - processed_sessions
+    if unprocessed_sessions:
+        # Once the simulated account fails, later calendar sessions are zero
+        # P/L outcomes, not missing observations or silently dropped days.
+        for day, _times, _bars, _atr, _candidates in selected[processed_sessions:]:
+            daily_profits.append(0.0)
+            daily.append({
+                "Date": day,
+                "StartBalance": balance,
+                "DailyNetProfit": 0.0,
+                "EndBalance": balance,
+                "Trades": 0,
+                "Wins": 0,
+                "Losses": 0,
+                "MarginRejectedEntries": 0,
+                "FilteredBeforeEntry": False,
+                "InsufficientRank": 0,
+                "TargetReached": False,
+                "MissedTarget": True,
+                "Failed": True,
+                "SessionStatus": "UNPROCESSED_AFTER_ACCOUNT_FAILURE",
+            })
+    missed_target_days = len(selected) - target_days
 
     any_future_setup = False
     any_future_affordable = False
@@ -430,7 +465,11 @@ def run_v13_4(
     else:
         challenge_status = "MISSED_DAILY_TARGET"
 
+    daily_diagnostics = daily_profitability_diagnostics(
+        daily_profits, config.daily_target, observed_sessions=processed_sessions
+    )
     report = {
+        "DailyProfitabilityDiagnostics": daily_diagnostics,
         "Candidate": candidate_id,
         "Filter": filter_name,
         "SelectionMethod": method,
@@ -453,6 +492,18 @@ def run_v13_4(
         "WinRatePct": round(100 * wins / len(trades), 4) if trades else 0.0,
         "ProfitFactor": round(profit_factor, 5) if math.isfinite(profit_factor) else "INF",
         "AverageNetTrade": round(float(profit_values.mean()), 5) if len(profit_values) else 0.0,
+        "ReferenceRiskBudgetPct": 1.0,
+        "ReferenceRiskBudgetUSD": round(one_pct_risk_budget, 5),
+        "ModeledRoundTripCostUSD": round(config.round_trip_cost, 5),
+        "CostFloorPctOfStartingBalance": round(cost_floor_pct, 4),
+        "MinimumStartingBalanceFor1PctCostFloorUSD": round(minimum_balance_for_cost_floor, 5),
+        "MaximumExposureOuncesFor1PctCostFloor": round(max_exposure_for_cost_floor, 5) if math.isfinite(max_exposure_for_cost_floor) else "INF",
+        "CostFloorExceeds1PctRiskBudget": config.round_trip_cost > one_pct_risk_budget + EPS,
+        "MedianPlannedRiskPctOfBalance": round(float(np.median(planned_risk_pct)), 4) if planned_risk_pct else 0.0,
+        "MaximumPlannedRiskPctOfBalance": round(float(max(planned_risk_pct)), 4) if planned_risk_pct else 0.0,
+        "TradesExceeding1PctPlannedRisk": sum(value > 1.0 + EPS for value in planned_risk_pct),
+        "TradesWithin1PctPlannedRisk": sum(value <= 1.0 + EPS for value in planned_risk_pct),
+        "OnePctRiskCompliance": "FAIL" if any(value > 1.0 + EPS for value in planned_risk_pct) or cost_floor_pct > 1.0 + EPS else "PASS",
         "DailyTargetAchievements": target_days,
         "MissedTargetDays": missed_target_days,
         "LongestSuccessfulTargetStreak": longest_target_streak,

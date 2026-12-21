@@ -199,3 +199,40 @@ Added a responsive static dashboard at `dashboard/index.html` with a verified st
 
 
 Latest CI verification after V16 provenance enhancements: run `50704728735` — 114 tests passed; Ruff passed.
+
+## 2026-12-21 — profitability gate and recovery audit
+
+- Added `docs/PROFITABILITY_GATE_2026-12-21.md` with the saved V13.4 245-session development aggregates, the V16 F/G/H opportunity diagnostic, current data-recovery evidence, and explicit promotion criteria.
+- The source-reported V13.4 results show that all 12 candidate/margin variants achieved the $30 net daily target on only 0–2 of 245 sessions. These are development reference outputs, not independently reproduced GitHub replays or out-of-sample proof.
+- Audited V13 raw recovery workflow `50701843480`: only 15 complete BID/ASK date pairs from 259 requested weekdays. Calendar validation `50706546917` reports 15 included sessions versus 245 expected and `calendar_rule_match=false`.
+- Frozen candidate workflow `50706585967` produced a blocked-status artifact; no V13.4 account replay was executed. A successful workflow status must not be misreported as successful data recovery or strategy validation.
+- Latest XAUUSD MQL5 monitor compile `50734181224` completed with 0 errors and 0 warnings. The file remains a read-only signal monitor, not an order-executing EA.
+- Decision: no candidate promoted; profitability unproven; historical data parity remains blocked. Next work must focus on auditable data recovery and a cost-aware, chronological strategy research engine—not additional execution infrastructure.
+
+## 2026-12-21 — daily uncertainty metrics and tick-mirror fallback
+
+- Added `src/silent_rapid/profitability_diagnostics.py`: daily target hit frequency and mean daily net with circular moving-block bootstrap 95% intervals, percentiles, best/worst day, average loss day and longest losing-day streak. No-trade days remain in the denominator. Samples under 30 sessions are labelled insufficient.
+- Integrated the diagnostics into each V13.4 candidate/margin report as `DailyProfitabilityDiagnostics`.
+- Added tests in `tests/test_profitability_diagnostics.py`. CI run `50735124582` passed after fixing the default block length for short samples. Earlier runs failed because the initial default block length exceeded the one-session unit-test fixture; this is corrected.
+- Identified public weekly XAUUSD tick mirrors for 2025 and 2026. The 2026 mirror's machine-readable manifest currently ends at 2026-12-04, while the V13 development calendar ends 2026-12-18. The mirror has the same Dukascopy-origin data provenance, so it is a recovery path, not an independent vendor.
+- Added `scripts/recover_xauusd_tick_mirror.py` and workflow `xauusd-tick-mirror-recovery.yml`. It downloads 2025 weeks 51–53 and available 2026 weeks, verifies source metadata/2026 file sizes, reconstructs M1 BID/ASK OHLC, records synthetic forward-filled minutes and daily completeness, and runs frozen candidates only as a partial-reference diagnostic.
+- Added `docs/TICK_MIRROR_RECOVERY.md` documenting the pipeline and its limitations.
+- Pending: the large tick-mirror recovery workflow is queued/running. Until its artifact is audited, no dataset coverage, candidate outcome, or new profitability claim is asserted.
+
+## 2026-12-21 — risk-budget feasibility and stricter uncertainty reporting
+
+- Added per-candidate V13.4 diagnostics for median/maximum planned risk as a percentage of current balance, trades above the 1% reference budget, and overall 1% compliance.
+- The frozen V13.4 assumptions imply $0.35 round-trip cost at 1 oz exposure against a $10 starting balance. The 1% budget is $0.10, so cost alone is 3.5% of starting equity. The cost-only minimum starting balance for 1% is $35; maximum exposure at $10 under the same linear cost assumption is 0.28571 oz. This is a model arithmetic result, not a verified TradeWill quote.
+- Added a Wilson score reference interval for daily-target frequency because moving-block bootstrap intervals collapse to [0, 0] when no target hits are observed. The Wilson interval is explicitly labelled as an independent-session reference; the moving-block interval remains alongside it to reflect local dependence.
+- Hardened replay-manifest JSON serialization: non-finite diagnostic values are converted to JSON null rather than causing the final manifest write to fail.
+- Added regression tests for cost-floor arithmetic, risk-budget reporting, rare-event uncertainty and strict JSON serialization. Latest PR test check on head commit `42b343f2fe6de47c67397fe33a63684b26ee19a2` passed (run `50735900516`).
+- Earlier mirror run `50735096896` recovered a dataset artifact but failed while serializing the replay manifest because of a NaN. Its candidate outputs are not accepted: the first version also had a filtered-timestamp alignment defect, which has been corrected and covered by `tests/test_tick_mirror_recovery.py`.
+- Current corrected mirror recovery/reference replay is running as workflow `50735886005`. No results from that corrected run are asserted until its dataset manifest and replay artifact are inspected.
+
+## 2026-12-21 — December tail BI5 recovery succeeded
+
+- Targeted direct BI5 retry workflow `50736114438` recovered **10/10** requested weekday BID/ASK pairs for 2026-12-07 through 2026-12-18. Each side decoded to 1,440 minute records; all ten dates have 600 active 08:00–17:59 UTC session minutes.
+- Recovery artifact `17410691009` contains all 20 validated BI5 files, sidecar HTTP metadata and SHA-256 hashes.
+- The original 245-session calendar summary is now in conflict with the available recovered dates: the mirror audit previously found 242 complete active sessions through 2026-12-04, while the tail BI5 archive adds ten more complete active sessions. This would produce 252 active sessions, before the three known inactive dates, not the source-reported 245 included sessions.
+- Do not discard seven dates to force the original count. Preserve the recovered date list, compare it against the source-derived calendar rules, and label any combined 252-session replay as a new reference dataset unless exact original date-list provenance is recovered.
+- The corrected mirror recovery/replay workflow `50735886005` is still running. It must be inspected before its mirror session count or candidate results are accepted.

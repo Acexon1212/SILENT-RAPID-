@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +23,21 @@ from silent_rapid.v13_4_replay import (
 )
 from silent_rapid.v16_replay import AccountConfig
 
+
+
+
+
+def json_safe(value):
+    """Convert NumPy scalars and non-finite floats to strict JSON values."""
+    if hasattr(value, "item"):
+        value = value.item()
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {str(key): json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(item) for item in value]
+    return value
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -143,7 +159,7 @@ def run(dataset: Path, output: Path) -> dict:
         "results": report_rows,
     }
     (output / "run_manifest.json").write_text(
-        json.dumps(audit, indent=2, default=lambda value: value.item() if hasattr(value, "item") else str(value), allow_nan=False) + "\n",
+        json.dumps(json_safe(audit), indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({

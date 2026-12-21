@@ -98,6 +98,14 @@ def test_daily_target_is_capped_at_30_net_and_one_trade_per_day():
     assert report["FinalBalance"] == 40.0
     assert trades.iloc[0]["Profit"] == 30.0
     assert daily.iloc[0]["Trades"] == 1
+    assert report["ReferenceRiskBudgetUSD"] == 0.1
+    assert report["ModeledRoundTripCostUSD"] == 0.35
+    assert report["CostFloorPctOfStartingBalance"] == 3.5
+    assert report["CostFloorExceeds1PctRiskBudget"] is True
+    assert report["MinimumStartingBalanceFor1PctCostFloorUSD"] == 35.0
+    assert report["MaximumExposureOuncesFor1PctCostFloor"] == 0.28571
+    assert report["OnePctRiskCompliance"] == "FAIL"
+    assert report["TradesExceeding1PctPlannedRisk"] == 1
 
 
 def test_prepare_sessions_rejects_incomplete_session_rows():
