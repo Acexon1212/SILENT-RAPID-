@@ -28,8 +28,8 @@ def test_v13_features_are_causal_and_use_original_session_window():
     assert features.index[-1] == pd.Timestamp("2024-01-02T19:59:00Z")
     assert (features["M5_BarTime"].dropna() <= features.index[features["M5_BarTime"].notna()]).all()
     assert (features["M15_BarTime"].dropna() <= features.index[features["M15_BarTime"].notna()]).all()
-    assert features.loc["2024-01-02T19:59:00Z", "Tradable8"] == False
-    assert features.loc["2024-01-02T19:58:00Z", "Tradable8"] == True
+    assert not bool(features.loc["2024-01-02T19:59:00Z", "Tradable8"])
+    assert bool(features.loc["2024-01-02T19:58:00Z", "Tradable8"])
     assert features["NewM15"].sum() == 76
 
 
