@@ -18,3 +18,6 @@ Every experiment receives a unique ID and immutable strategy/data/code reference
 Objective; strategy version; dataset manifest/hash; source/code commit; sessions available/evaluated; starting/final/peak/minimum balance; closed and floating-equity drawdown; trades/win rate/profit factor/average net trade; target achievements/missed/inactive/margin-blocked days; stop-outs/untradeable states; longest target streak; challenge pass/fail; execution assumptions; limitations; and next decision.
 
 Do not overwrite earlier rows. Append a new row and link its full report/artifact.
+
+
+| SR-V134-SOURCE-AUDIT | Extract V13.4 A–E/CONTROL definitions from notebook cells 48A–48B and 49A | Original notebook source; 245-session data not currently available | Six frozen configurations; causal filter formulas and rank semantics documented; no new P/L run | Source audit only; no independent parity | Complete source extraction; implementation blocked on feature/data and execution parity gates |
