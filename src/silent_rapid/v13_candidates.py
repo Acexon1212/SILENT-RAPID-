@@ -77,12 +77,12 @@ def v134_filter_flags(row: Mapping[str, float], utc_hour: int) -> dict[str, bool
 
 def select_v134_entry(
     candidate: V134Candidate,
-    opportunities: Sequence[tuple[int, bool, bool]],
+    opportunities: Sequence[tuple[int, bool, bool, bool]],
 ) -> V134Selection:
     """Select rank exactly as run133 did.
 
-    Each opportunity is (source_index, setup_valid, affordable). Invalid or
-    unaffordable setups do not increment either rank. ORIGINAL_THIRD counts
+    Each opportunity is (source_index, setup_valid, affordable, qualifies).
+    Invalid or unaffordable setups do not increment either rank. ORIGINAL_THIRD counts
     valid+affordable setups, then terminates on a non-qualifying third setup.
     FILTERED_THIRD counts only valid+affordable setups whose filter qualifies.
     """
@@ -93,13 +93,10 @@ def select_v134_entry(
 
     valid_rank = 0
     qualifying_rank = 0
-    for index, setup_valid, affordable_and_eligible in opportunities:
-        if not setup_valid or not affordable_and_eligible:
+    for index, setup_valid, affordable, qualifies in opportunities:
+        if not setup_valid or not affordable:
             continue
-        # The third tuple value is the precomputed candidate filter flag.
-        qualifies = bool(affordable_and_eligible)
-        # Kept separate below by interpreting tuples as (index, valid, qualifies
-        # and affordable); setup_valid is false for invalid/unaffordable rows.
+        qualifies = bool(qualifies)
         valid_rank += 1
         if candidate.method == "ORIGINAL_THIRD":
             if valid_rank < candidate.rank:
