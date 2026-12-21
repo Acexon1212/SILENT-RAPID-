@@ -6,7 +6,7 @@
 #property strict
 #property script_show_inputs
 #property version "1.10"
-#property description "Read-only XAUUSD contract, OrderCalcProfit and 1% risk check."
+#property description "TradeWill DEMO-only read-only XAUUSD contract and risk diagnostic."
 
 input double TestStopDistancePrice = 2.00;
 input double AdverseSlippagePerSidePrice = 0.02;
@@ -70,7 +70,6 @@ void PrintRiskCase(const string label,
    // StopPrice already includes one adverse exit-slippage allowance.
    // Entry-side slippage is also reserved as an additional conservative
    // price-distance allowance using OrderCalcProfit at the same volume.
-   double entrySlipLoss = 0.0;
    double adjustedOpen = openPrice;
    double adjustedStop = stopPrice;
    if(orderType == ORDER_TYPE_BUY)
@@ -90,14 +89,43 @@ void PrintRiskCase(const string label,
 
    double fees = (openingFeePerLot + roundTripCommissionPerLot) * volume;
    double estimatedRisk = totalPriceLoss + fees;
-   PrintFormat("%s volume=%.4f open=%.5f stop_with_exit_slip=%.5f price_loss=%.5f fees=%.5f TOTAL_ESTIMATED_RISK=%.5f risk_budget=%.5f result=%s",
-               label, volume, openPrice, adjustedStop, totalPriceLoss, fees,
+   PrintFormat("%s volume=%.4f open=%.5f gross_price_loss=%.5f adjusted_stop=%.5f adjusted_price_loss=%.5f fees=%.5f TOTAL_ESTIMATED_RISK=%.5f risk_budget=%.5f result=%s",
+               label, volume, openPrice, grossLoss, adjustedStop, totalPriceLoss, fees,
                estimatedRisk, riskBudget,
                estimatedRisk <= riskBudget ? "WITHIN_BUDGET" : "REJECT");
 }
 
 void OnStart()
 {
+   const string expectedServer = "TradewillGlobal-Server";
+   const string actualServer = AccountInfoString(ACCOUNT_SERVER);
+   const long accountMode = AccountInfoInteger(ACCOUNT_TRADE_MODE);
+   const string accountCurrency = AccountInfoString(ACCOUNT_CURRENCY);
+
+   if(actualServer != expectedServer)
+   {
+      PrintFormat("BLOCKED: expected server %s, actual server %s. No diagnostic calculations run.",
+                  expectedServer, actualServer);
+      return;
+   }
+   if(accountMode != ACCOUNT_TRADE_MODE_DEMO)
+   {
+      PrintFormat("BLOCKED: account is not DEMO (mode=%I64d). No diagnostic calculations run.",
+                  accountMode);
+      return;
+   }
+   if(_Symbol != "XAUUSD")
+   {
+      PrintFormat("BLOCKED: attach to exact XAUUSD symbol, current chart is %s.", _Symbol);
+      return;
+   }
+   if(accountCurrency != "USD")
+   {
+      PrintFormat("BLOCKED: expected USD account currency, actual currency is %s.",
+                  accountCurrency);
+      return;
+   }
+
    if(TestStopDistancePrice <= 0.0 || AdverseSlippagePerSidePrice < 0.0 ||
       OpeningFeePerLotAccountCurrency < 0.0 ||
       RoundTripCommissionPerLotAccountCurrency < 0.0 ||
@@ -133,7 +161,9 @@ void OnStart()
       return;
    }
 
-   Print("=== SILENT RAPID READ-ONLY SYMBOL DIAGNOSTIC ===");
+   Print("=== SILENT RAPID TRADEWILL DEMO READ-ONLY SYMBOL DIAGNOSTIC ===");
+   PrintFormat("AccountServer=%s AccountMode=DEMO AccountCurrency=%s Leverage=1:%I64d",
+               actualServer, accountCurrency, AccountInfoInteger(ACCOUNT_LEVERAGE));
    PrintFormat("Symbol=%s AccountCurrency=%s Bid=%s Ask=%s QuoteTimeMsc=%I64d",
                _Symbol, AccountInfoString(ACCOUNT_CURRENCY),
                DoubleToString(quote.bid, (int)digits),
@@ -187,6 +217,6 @@ void OnStart()
       PrintFormat("OrderCalcMargin failed error=%d", GetLastError());
 
    Print("Interpretation: use MIN_VOLUME risk lines as the key 1% check. If both say REJECT, minimum lot cannot satisfy this stop/risk configuration. Tick value zero is not zero risk. OrderCalcProfit/OrderCalcMargin are estimates and exclude broker fees unless separately added. No orders were sent.");
-   Print("=== END DIAGNOSTIC ===");
+   Print("=== END TRADEWILL DEMO DIAGNOSTIC ===");
 }
 //+------------------------------------------------------------------+
