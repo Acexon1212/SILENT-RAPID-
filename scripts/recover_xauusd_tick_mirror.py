@@ -99,7 +99,7 @@ def aggregate_tick_file(path: Path, start: pd.Timestamp, end: pd.Timestamp) -> p
             rows_seen += len(chunk)
             continue
         frame = pd.DataFrame({
-            "Time": stamps.loc[keep].dt.floor("min"),
+            "Time": stamps.loc[keep].dt.floor("min").to_numpy(),
             "bid": bid.loc[keep].to_numpy(),
             "ask": ask.loc[keep].to_numpy(),
         })
