@@ -103,3 +103,12 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - This is a schedule-level market-path study, not account replay: no affordability, margin, stop-out, sequential overlap, or continuous balance is modeled. It is not proof of predictive edge.
 - Latest CI after V13.4 selection compatibility and opportunity-test lint fixes: workflow `50698300008` — success (81 tests; Ruff clean).
 - Original 48-date recovery `50697208989` remains in progress at the historical-download step. The second same-group run `50697218489` is pending; no recovery artifact has been accepted.
+
+
+## 2026-12-21 — corrected V16 parity window and recovery retry
+
+- Re-read the complete notebook cell 55 Stage 5 and confirmed the original V16 execution session object stores only 1,140 bars (01:00–19:59 UTC). The 1,440-row full-day input is filtered before `sample16` and `run151`; no post-20:00 quotes are used in V16 execution.
+- Correct parity target: 161 × 1,140 = 183,540 rows. The previous full-day concern was corrected; the full-day utility is retained only as a separate data/provenance tool.
+- The first targeted 48-date recovery attempt failed immediately due a malformed newline in the new timeout argument assignment; no data artifact was accepted. The script syntax was corrected.
+- Recovery workflow now uses 4 workers, 3 attempts, 5-second connect and 12-second read timeouts, with concurrency cancellation enabled to avoid duplicate long-running attempts. Corrected run `50699350693` is pending.
+- The new session parity workflow will combine the 178-session primary archive with the targeted 48-date CSV and validate all 161 original dates before replay.
