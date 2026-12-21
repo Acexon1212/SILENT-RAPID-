@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: xauusd-mql5-compile-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compile:
     runs-on: windows-latest
