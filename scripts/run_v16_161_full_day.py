@@ -18,6 +18,58 @@ NOTEBOOK_BASELINE = {
 }
 
 
+
+def enrich_trade_rows(rows: list[dict], sessions, candidate, config: AccountConfig) -> list[dict]:
+    by_date = {session.date: session for session in sessions}
+    enriched = []
+    for original in rows:
+        row = dict(original)
+        session = by_date[row["date"]]
+        i, j = int(row["entry_index"]), int(row["exit_index"])
+        entry = float(session.buy_entries[i] if candidate.side == 1 else session.sell_entries[i])
+        margin = float(row["required"]) - config.entry_fee - float(row["spread"]) - config.entry_slippage
+        stopout_distance = (
+            float(row["before"]) - config.entry_fee - margin * config.stop_out_level
+        ) / config.units
+        effective_stop = min(candidate.stop, stopout_distance)
+        effective_target = (float(row["net_target"]) + config.round_trip_cost) / config.units
+        exit_bar = session.bars[j]
+        if candidate.side == -1:
+            adverse_open = entry - float(exit_bar[4])
+            if row["exit_reason"] == "SL_GAP" or (
+                row["exit_reason"] == "STOP_OUT"
+                and adverse_open <= -stopout_distance + 1e-9
+            ):
+                exit_price = float(exit_bar[4])
+            elif row["exit_reason"] == "TP":
+                exit_price = entry - effective_target
+            elif row["exit_reason"] in {"SL", "STOP_OUT"}:
+                exit_price = entry + effective_stop
+            else:
+                exit_price = float(exit_bar[7])
+        else:
+            adverse_open = float(exit_bar[0]) - entry
+            if row["exit_reason"] == "SL_GAP" or (
+                row["exit_reason"] == "STOP_OUT"
+                and adverse_open <= -stopout_distance + 1e-9
+            ):
+                exit_price = float(exit_bar[0])
+            elif row["exit_reason"] == "TP":
+                exit_price = entry + effective_target
+            elif row["exit_reason"] in {"SL", "STOP_OUT"}:
+                exit_price = entry - effective_stop
+            else:
+                exit_price = float(exit_bar[3])
+        row["entry_time_utc"] = session.times[i].isoformat()
+        row["exit_time_utc"] = session.times[j].isoformat()
+        row["entry_price"] = round(entry, 5)
+        row["modeled_exit_price"] = round(exit_price, 5)
+        row["effective_stop_distance"] = round(effective_stop, 5)
+        row["effective_target_distance"] = round(effective_target, 5)
+        enriched.append(row)
+    return enriched
+
+
 def replay(csv_gz: Path, output: Path) -> dict:
     config = AccountConfig()
     sessions = load_v16_full_day_sessions(csv_gz, config)
@@ -54,6 +106,8 @@ def replay(csv_gz: Path, output: Path) -> dict:
             })
             for label, key in (("daily", "daily"), ("trades", "trade_log")):
                 rows = result[key]
+                if label == "trades":
+                    rows = enrich_trade_rows(rows, sessions, candidate, config)
                 if rows:
                     with (output / f"{name}_{margin_mode}_{label}.csv").open(
                         "w", newline="", encoding="utf-8"
@@ -74,7 +128,7 @@ def replay(csv_gz: Path, output: Path) -> dict:
         "parity_scope": "Aggregate-only comparison. Original Colab quote hashes and per-trade CSV artifact were not preserved; exact quote/trade parity cannot be claimed.",
         "classification": "RECONSTRUCTED_FULL_DAY_REFERENCE_REPLAY",
     }
-    (output / "parity.json").write_text(json.dumps(parity, indent=2) + "\\n", encoding="utf-8")
+    (output / "parity.json").write_text(json.dumps(parity, indent=2) + "\n", encoding="utf-8")
     with (output / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(summary[0]))
         writer.writeheader()
