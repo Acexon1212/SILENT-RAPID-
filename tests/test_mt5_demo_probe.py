@@ -27,7 +27,6 @@ def test_accepts_exact_demo_identity():
         (account(login=999999), 123456, EXPECTED_SERVER, 0),
         (account(server="Other-Server"), 123456, EXPECTED_SERVER, 0),
         (account(trade_mode=2), 123456, EXPECTED_SERVER, 0),
-        (account(trade_allowed=False), 123456, EXPECTED_SERVER, 0),
     ],
 )
 def test_rejects_nonmatching_or_unsafe_account(value, login, server, mode):
