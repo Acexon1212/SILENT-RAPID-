@@ -400,6 +400,11 @@ def run_v13_4(
     ]
     one_pct_risk_budget = config.start * 0.01
     cost_floor_pct = 100.0 * config.round_trip_cost / config.start
+    minimum_balance_for_cost_floor = config.round_trip_cost / 0.01
+    max_exposure_for_cost_floor = (
+        one_pct_risk_budget / config.round_trip_cost * config.units
+        if config.round_trip_cost > 0 else math.inf
+    )
     wins = int((profit_values > 0).sum())
     losses = int((profit_values < 0).sum())
     gross_wins = float(profit_values[profit_values > 0].sum())
@@ -466,6 +471,8 @@ def run_v13_4(
         "ReferenceRiskBudgetUSD": round(one_pct_risk_budget, 5),
         "ModeledRoundTripCostUSD": round(config.round_trip_cost, 5),
         "CostFloorPctOfStartingBalance": round(cost_floor_pct, 4),
+        "MinimumStartingBalanceFor1PctCostFloorUSD": round(minimum_balance_for_cost_floor, 5),
+        "MaximumExposureOuncesFor1PctCostFloor": round(max_exposure_for_cost_floor, 5) if math.isfinite(max_exposure_for_cost_floor) else "INF",
         "CostFloorExceeds1PctRiskBudget": config.round_trip_cost > one_pct_risk_budget + EPS,
         "MedianPlannedRiskPctOfBalance": round(float(np.median(planned_risk_pct)), 4) if planned_risk_pct else 0.0,
         "MaximumPlannedRiskPctOfBalance": round(float(max(planned_risk_pct)), 4) if planned_risk_pct else 0.0,
