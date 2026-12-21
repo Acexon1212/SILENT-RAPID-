@@ -1,7 +1,7 @@
 import csv
 import gzip
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 
 from scripts.combine_session_datasets import build_combined
 
