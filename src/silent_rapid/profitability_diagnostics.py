@@ -18,6 +18,7 @@ def daily_profitability_diagnostics(
     block_length: int | None = None,
     bootstrap_replicates: int = 2_000,
     seed: int = 134,
+    observed_sessions: int | None = None,
 ) -> dict:
     """Summarize daily net P/L and circular moving-block bootstrap intervals.
 
@@ -40,6 +41,11 @@ def daily_profitability_diagnostics(
         raise ValueError("bootstrap_replicates must be at least 100")
 
     n = int(values.size)
+    observed = n if observed_sessions is None else int(observed_sessions)
+    if not 0 <= observed <= n:
+        raise ValueError("observed_sessions must be between zero and calendar session count")
+    observed_values = values[:observed]
+    observed_hits = observed_values >= float(daily_target)
     hits = values >= float(daily_target)
     hit_count = int(hits.sum())
     hit_rate = float(hits.mean())
@@ -85,6 +91,10 @@ def daily_profitability_diagnostics(
     losses = values[values < 0]
     return {
         "sessions": n,
+        "observed_sessions": observed,
+        "post_failure_zero_days": n - observed,
+        "observed_target_days": int(observed_hits.sum()),
+        "observed_target_hit_rate_pct": round(100 * float(observed_hits.mean()), 4) if observed else 0.0,
         "target": float(daily_target),
         "target_days": target_days,
         "missed_target_days": n - target_days,
