@@ -94,7 +94,7 @@ def build_combined(primary: Path, supplemental: Path, calendar: Path, output: Pa
                         values = [row["timestamp"], day] + [row[key] for key in FIELDS[2:]]
                         writer.writerow(values)
                         digest.update(json.dumps(values, separators=(",", ":")).encode("utf-8"))
-                        digest.update(b"\\n")
+                        digest.update(b"\n")
                     if previous != expected_start + timedelta(minutes=ROWS_PER_SESSION - 1):
                         raise ValueError(f"{day}: session does not end at 19:59 UTC")
                     sessions.append({
@@ -128,7 +128,7 @@ def build_combined(primary: Path, supplemental: Path, calendar: Path, output: Pa
         "sessions": sessions,
     }
     (output / "session_manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps({
         "included_sessions": len(dates),
