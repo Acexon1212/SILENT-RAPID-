@@ -106,8 +106,8 @@ def build_v13_4_features(full_day: pd.DataFrame) -> pd.DataFrame:
 
         base = day.copy()
         base["Time"] = base.index
-        m5 = m5.add_prefix("M5_")
-        m15 = m15.add_prefix("M15_")
+        m5 = m5.rename(columns={key: f"M5_{key}" for key in m5.columns if not key.startswith("M5_")})
+        m15 = m15.rename(columns={key: f"M15_{key}" for key in m15.columns if not key.startswith("M15_")})
         m5.index.name = "M5_BarTime"
         m15.index.name = "M15_BarTime"
 
@@ -166,7 +166,7 @@ def build_v13_4_features(full_day: pd.DataFrame) -> pd.DataFrame:
         session = aligned.loc[in_session].copy()
         session["SESSION"] = (session.index.hour >= 12) & (session.index.hour < 17)
         session["WICK60"] = session["M15_UpperWick"] * 100 >= 60
-        session["RANGE"] = session["M15_Range"] / aligned["M15_ATR14"] >= 1.0
+        session["RANGE"] = session["M15_Range"] / session["M15_ATR14"] >= 1.0
         session["RSI"] = session["M5_RSI14"] <= 60
         session["EMA"] = (
             (session["M5_EMA9"] >= session["M5_EMA20"])
