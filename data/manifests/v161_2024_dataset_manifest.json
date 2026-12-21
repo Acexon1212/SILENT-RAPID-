@@ -1,0 +1,1277 @@
+{
+  "manifest_version": 1,
+  "dataset_id": "xauusd_2024_m1_bid_ask_included",
+  "source": "Dukascopy historical datafeed",
+  "source_base_url": "https://datafeed.dukascopy.com/datafeed/XAUUSD",
+  "source_timestamp_convention": "BI5 seconds-from-midnight decoded as UTC; output timestamps explicitly timezone-aware UTC",
+  "retrieved_at_utc": "2026-12-21T00:02:12.601248+00:00",
+  "session_window_utc": {
+    "start_inclusive": "01:00:00",
+    "end_exclusive": "20:00:00"
+  },
+  "execution_caveat": "Historical Dukascopy quotes are a proxy feed, not BTCDana-native executable quotes. Retrieval time does not prove point-in-time public availability at the historical decision time.",
+  "dataset_file": "xauusd_2024_m1_bid_ask_included.csv.gz",
+  "dataset_file_bytes": 4713236,
+  "dataset_file_sha256": "25a013b53fda41f6e8ebb34c799004fcd71aeb357f66077bce515bcbd1fa2278",
+  "row_count": 202920,
+  "session_count": 178,
+  "first_timestamp_utc": "2024-01-02 01:00:00+00:00",
+  "last_timestamp_utc": "2024-12-31 19:59:00+00:00",
+  "all_sessions_have_1140_rows": true,
+  "audit_summary": {
+    "days_audited": 262,
+    "status_counts": {
+      "INACTIVE": 3,
+      "INCLUDED": 178,
+      "MISSING_DOWNLOAD": 81
+    }
+  },
+  "sessions": [
+    {
+      "date": "2024-01-02",
+      "rows": 1140,
+      "canonical_row_sha256": "5379603741b36c383bf022b248ad9e0a7c774473be9a7a652f185b17b0ece9df",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-03",
+      "rows": 1140,
+      "canonical_row_sha256": "0ba61727c8e4d0584bf11e441c5634a1a5e0cb914aa78b01d22a3e412a1db8f1",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-04",
+      "rows": 1140,
+      "canonical_row_sha256": "02244cce62fb1d795027d09b14033ea4d22640686a2fcb19453b5df8afdbbddc",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-05",
+      "rows": 1140,
+      "canonical_row_sha256": "9d9812c78dce7eaeb68b0b2f1732afe82f8d3c938d2e44b4e6d7c1b6c9771f96",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-08",
+      "rows": 1140,
+      "canonical_row_sha256": "22cca3e6e6fa5d1417204b132e574ebe23b9c33ae13c93aa307c472dd1450a80",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-09",
+      "rows": 1140,
+      "canonical_row_sha256": "953110deb0e628954a285bede806ebd60e056ab28ca249b32602cee2ca6e5095",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-10",
+      "rows": 1140,
+      "canonical_row_sha256": "fe2bfc5ec57910d07ab933b879cdcd496e9b81183c3b158fdbdc080fd251d804",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-11",
+      "rows": 1140,
+      "canonical_row_sha256": "fe2131cbe66616c0503ba42b9b278bcc224da24f81011214d8fb14c1920a3c7a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-12",
+      "rows": 1140,
+      "canonical_row_sha256": "16f818c8999bc8108c9d65d34d6132f29cb228c73f00599038de38a77e06a736",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-15",
+      "rows": 1140,
+      "canonical_row_sha256": "4360c2a6c8e09b08a11e2a60f158260c32d56996113c552fa7f2d865ee15b0b0",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-16",
+      "rows": 1140,
+      "canonical_row_sha256": "132e856f2ada7f310fea22d2bda0b0a2859a7c3a6d39f5884ad78c5c745816dd",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-17",
+      "rows": 1140,
+      "canonical_row_sha256": "7a78b21ade9dd4e6bea99bfcc837c25cbefdb60139e8ec99a42808accfd9f025",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-18",
+      "rows": 1140,
+      "canonical_row_sha256": "ecd5f0a84ec654cd83937dfab6cabc5579a8802cc076bf47ab7a5d91a37430f6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-19",
+      "rows": 1140,
+      "canonical_row_sha256": "9a4c58f581f1829e855e000a8a7a60c161d8c43314476b54f097e6efc17ca08d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-22",
+      "rows": 1140,
+      "canonical_row_sha256": "a08b1842a433111186a16ac34ce0aada70baff6c621032acbd17fe73ec3715dc",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-23",
+      "rows": 1140,
+      "canonical_row_sha256": "9b78a97cdc039d395472dbfb2a8f9d7501ebc869e03cb292d5a22e15220d7b84",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-24",
+      "rows": 1140,
+      "canonical_row_sha256": "69335740e141a1690e25d70b3ed757ba895e9973126a965ff979e8f96bb1c89b",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-25",
+      "rows": 1140,
+      "canonical_row_sha256": "4efa2c816a9275f4acce63b8416b939904867ff827e424f9c95b1135a1c3b454",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-01-26",
+      "rows": 1140,
+      "canonical_row_sha256": "ad8823bf05b1f6b4ae682b467b16dd2cf52c86b36d8dd37532bdfa009b3901c0",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-02",
+      "rows": 1140,
+      "canonical_row_sha256": "f7f4343415a9b971d4b041513a640407edaeea8ca392b4d0a3d447b60462f35e",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-05",
+      "rows": 1140,
+      "canonical_row_sha256": "5be65298517a4d8d33ee89e62d71792de3ce8100e6e936141d784c170748df0d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-06",
+      "rows": 1140,
+      "canonical_row_sha256": "53c00dfa56df7709aedb8bd4e950b2136b6fa983c5502eae283918d61011c629",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-07",
+      "rows": 1140,
+      "canonical_row_sha256": "242d118e3d5ff93c079fc974d8a6982932e313df0343a5f1a7e2cd57610c78c3",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-13",
+      "rows": 1140,
+      "canonical_row_sha256": "f14f6495ac23379bd5b36fef0f34d6af3244f5e9486ef670b2d5498dd5138625",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-20",
+      "rows": 1140,
+      "canonical_row_sha256": "09df1eb85dc9593bec94a62c98f4186434136a8c76b8ca5b7827ec9f90dccaa7",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-21",
+      "rows": 1140,
+      "canonical_row_sha256": "d777953144414d4fc4e6d2ed514c94c119401b595dcfe5bcf496bd7025953334",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-22",
+      "rows": 1140,
+      "canonical_row_sha256": "0e1b2e3800b301c95bddfd7b13ab9828b93a58ae987f79d937244a36918ef1df",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-23",
+      "rows": 1140,
+      "canonical_row_sha256": "6aa28bea2183cf1efbc29eda0b4824b8f7c479eeedbb40c0c8950e420bb330e4",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-26",
+      "rows": 1140,
+      "canonical_row_sha256": "c1842159da4c3334d88ab40096656dc49def6ad84a93ba6fb7b8d0f34d08f15d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-02-27",
+      "rows": 1140,
+      "canonical_row_sha256": "2332c105d058f70af35be235514fddb6aadd2c6ef067715bd621c624631ef125",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-01",
+      "rows": 1140,
+      "canonical_row_sha256": "0544ebab5bd50dd1246885c3e7d63c2146eb471ace77875a56e4d432cb13612f",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-04",
+      "rows": 1140,
+      "canonical_row_sha256": "461c31383bce949877f83869a38b72b4989ac9664bc7c33d86150eebf07a6698",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-08",
+      "rows": 1140,
+      "canonical_row_sha256": "26e62cce74e395eb1e690fcc2e9bce9de83dc1afcb2a3f232efef247505c8d08",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-11",
+      "rows": 1140,
+      "canonical_row_sha256": "14b43aa8d81cd4630b5818c4dc941212fa4b4a65d116d0de9db4156a796092d6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-12",
+      "rows": 1140,
+      "canonical_row_sha256": "df86f554c283255c0be88bb57efcea52d127754d3e43188d1859a95c82e0e279",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-13",
+      "rows": 1140,
+      "canonical_row_sha256": "9031323493736d2e230605df0081d3b68de9337f809e6df9b5aa32b56ccbf39b",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-14",
+      "rows": 1140,
+      "canonical_row_sha256": "8ad4fa528ce6bef388ce09d6396617d636bc980c5262808907b767c769f6758f",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-15",
+      "rows": 1140,
+      "canonical_row_sha256": "4e3c5ebe038b1fbbbcd0948a1becf63dd058e8964916013e9b0d64bb64b19349",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-19",
+      "rows": 1140,
+      "canonical_row_sha256": "0fda3322ef45e341249c889c75941543152596e7d9cf81195780b8e2b0fc0a7e",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-22",
+      "rows": 1140,
+      "canonical_row_sha256": "c49993d2dfc1b0a66215e3ca6497c2b79b8527c3b2b1a5eb9258666e6fdc4c67",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-25",
+      "rows": 1140,
+      "canonical_row_sha256": "7c72c7905934efacfbec5918178cd3eaa6fd07a2c96ea85139b62ccde6f63604",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-26",
+      "rows": 1140,
+      "canonical_row_sha256": "c4375a664b4bad92accbc740f1fe5c6b016ae839e4ad02d490fb3f28a635f2d9",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-27",
+      "rows": 1140,
+      "canonical_row_sha256": "53fbb51820ea92ae5147741faf12a2010d393049b48c0e34af1b2e83b4d0c5f6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-03-28",
+      "rows": 1140,
+      "canonical_row_sha256": "3204208b0253ac8ff078d49b1ed008dad69145a673d32d2e66ee50a99a7e0681",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-01",
+      "rows": 1140,
+      "canonical_row_sha256": "1ff9a5efa9bce4b87b96ef92e283e4f6a6e716ce48e083c23c0624f9caa17575",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-02",
+      "rows": 1140,
+      "canonical_row_sha256": "f849fe47e3af7f9851198d22d5e006be350363a4ab2be18c9f88c69d5f75ce1b",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-03",
+      "rows": 1140,
+      "canonical_row_sha256": "10640c1b4bd9e208060fe17577bc9ceac6c2868a31cdceae7ab9d73761521fdb",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-04",
+      "rows": 1140,
+      "canonical_row_sha256": "f0aa38c5552cae196fe3cff64200ba168516c6da62aff57024e3186c189eb8e3",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-08",
+      "rows": 1140,
+      "canonical_row_sha256": "770c628711a5383d25f0a4a6b7d49bf3b7f6d73454825b750586a192be18c797",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-10",
+      "rows": 1140,
+      "canonical_row_sha256": "bdbad106c315ab7c229f50d183c198e2b49b816c9de82d0cf912be7adb757347",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-12",
+      "rows": 1140,
+      "canonical_row_sha256": "ffe47a7f7fbd16ebfe45b345dac2d6f36e9c74b511f7aeade8a6c73de83f8bdd",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-15",
+      "rows": 1140,
+      "canonical_row_sha256": "827ccf6267c9efd9644071f03957a072f571a0825352644fdc664880138084ec",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-16",
+      "rows": 1140,
+      "canonical_row_sha256": "0f13a48e7e9a59d439cd7b6e3e05d5ccafd4ac33e2a725ff5115f86828c73079",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-17",
+      "rows": 1140,
+      "canonical_row_sha256": "3d9aca0fc961f7abd74dc49670fd74c1ebf6bd38421b8c99ce279cf68ad96c1e",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-18",
+      "rows": 1140,
+      "canonical_row_sha256": "c2883e34d8a87b726d3364791bd0a21957476d1d633e1845a9e530062fbf187e",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-19",
+      "rows": 1140,
+      "canonical_row_sha256": "f8f79cbc172a57b18575434fcce244eea499794e0695c61bc58ff3021a74a977",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-22",
+      "rows": 1140,
+      "canonical_row_sha256": "f06e2dfbb192eb7db0dcab857f53e752283d9a3754991e9b55a6c82d91b06a24",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-23",
+      "rows": 1140,
+      "canonical_row_sha256": "8342287e844139af171c512387e19ac924ea2564619fdcc84e542aeaca93bd92",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-24",
+      "rows": 1140,
+      "canonical_row_sha256": "1e5b93a1a7fba75bb1ed7a02412905e7678283a9939635ad0fdefc407f02b17d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-25",
+      "rows": 1140,
+      "canonical_row_sha256": "399acd50c632056e1ba8c4367135bc9edebe8b283d40b7f7074127939f11e7f6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-26",
+      "rows": 1140,
+      "canonical_row_sha256": "5625dfc929090273f419d0a5a1582b6c92820045c110f12a8d12293f4bc1daea",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-04-29",
+      "rows": 1140,
+      "canonical_row_sha256": "1bd5fc4a77ecd9fa77ffa74632d56d5a7b6986c6f64df0e02af1730f26e15c76",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-08",
+      "rows": 1140,
+      "canonical_row_sha256": "232edab920524746ea7d3ca68fc93a7439aaab2e87a415bbcdc58e874e0a4a98",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-09",
+      "rows": 1140,
+      "canonical_row_sha256": "6ab2fdac2be19c0aa4c864d3c3818c5298eb1e84ec674907f8709b44c523dfad",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-10",
+      "rows": 1140,
+      "canonical_row_sha256": "6835c4505317c668ab812e481a5be2fa17913b13b65fdc4d4caa06048e8198f0",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-13",
+      "rows": 1140,
+      "canonical_row_sha256": "858a81d14a0626980939c729de44675df5eb082b4837117136b40dd7bba0e014",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-14",
+      "rows": 1140,
+      "canonical_row_sha256": "9d65f1cef3cc64476dd49c22766623e9b18701a64e68661e0241efc32a254e30",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-15",
+      "rows": 1140,
+      "canonical_row_sha256": "2a9903fe72018adf359f35f4938de7bfbaba5285809a55d1677433b452aa849a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-16",
+      "rows": 1140,
+      "canonical_row_sha256": "4aff5a2ba00fa833d89c4351279676b82da2e92db6134396f5b820517035e1b5",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-21",
+      "rows": 1140,
+      "canonical_row_sha256": "4bdc6ef90be3d8ac4677f33a232c6835c6a88618bcf63b36e328c230b4165523",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-24",
+      "rows": 1140,
+      "canonical_row_sha256": "f3859792b533cc132760921428d14191ea073cbaae025b23707cbe051bff8b43",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-27",
+      "rows": 1140,
+      "canonical_row_sha256": "e1814047d5b4759cc0d8b37b0fdeabab28d510a603b8fb662b4281f6d1e6343d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-28",
+      "rows": 1140,
+      "canonical_row_sha256": "79abd61d77226a01e37433244d6e793090fef79121d83aaa943e2ba9900f207d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-29",
+      "rows": 1140,
+      "canonical_row_sha256": "7f4d07b6e813b47730bd562ba8df3487a52b60bebda226324d791ed1a584e7f1",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-30",
+      "rows": 1140,
+      "canonical_row_sha256": "3212624a700a14c3260342456b6d1ef062b357b093b61da7e1f9d19d64ac0c5a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-05-31",
+      "rows": 1140,
+      "canonical_row_sha256": "0610746823afe23ca70aeeffc85f9d1b4678eb5b17f003c095edf6c6891689c1",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-03",
+      "rows": 1140,
+      "canonical_row_sha256": "08e95d2315a0df4526a14e0e557a483dd741345ba1477718df24cd5a2e22d07e",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-04",
+      "rows": 1140,
+      "canonical_row_sha256": "f88e44fd22c139ffabb27eaaa45c7a8f1c6ce85685dd88fa3e106d3c8c0e6e35",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-07",
+      "rows": 1140,
+      "canonical_row_sha256": "1bbe6dbcb39cfa0bf06a91ea01c1e2730d6351f95b3d27ff070e8568b4c9320b",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-13",
+      "rows": 1140,
+      "canonical_row_sha256": "6318d46c33118befeeab836d4b51a752cacc914717172679cf02580819ba52e9",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-14",
+      "rows": 1140,
+      "canonical_row_sha256": "1d833eaf9b00a6f232412222a7ea60f4ad70a04cd3a9492141f92bf43b0163ea",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-17",
+      "rows": 1140,
+      "canonical_row_sha256": "df16dccf55b42142e28d4525f9f8f38a84c81837a14610ad37b79a642f895945",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-18",
+      "rows": 1140,
+      "canonical_row_sha256": "94ec791a4b088845af44ecd6b6f29858399544a4c26809ee35e5d837c7d07224",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-19",
+      "rows": 1140,
+      "canonical_row_sha256": "e4ae610c8d031f6245fffb3c955db55dbc98ef72a5acff415ee948c00b528bcf",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-20",
+      "rows": 1140,
+      "canonical_row_sha256": "2b00b37639b5ec0b11cae8821b2c5a23d89d1c049100da649c5e1b2816ae9bfc",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-21",
+      "rows": 1140,
+      "canonical_row_sha256": "6ab89ecbe09dd95257cd7f4876c16c4cef4e437c3a134f2b2582c4059833ddbd",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-24",
+      "rows": 1140,
+      "canonical_row_sha256": "b610c9575b331a0fdda29314e13a1fc05ee92ee8cba4db538bbac67b0df1a66c",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-25",
+      "rows": 1140,
+      "canonical_row_sha256": "6c4ad67310104b1b9d3fbffd9206fe9df2e7d8616f5c94f7f5576879bbae0afd",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-26",
+      "rows": 1140,
+      "canonical_row_sha256": "51c75278a3c66936e2fbf728b51d3148fb060d88546a0fbe79b01bfdc53dbd4e",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-27",
+      "rows": 1140,
+      "canonical_row_sha256": "cba17a252bb8ce8a37fc9b07db91f445750a1050e4f9742f097231db29005dd1",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-06-28",
+      "rows": 1140,
+      "canonical_row_sha256": "f83d025e99f275227873dfae279b10dc225dae5501b41fea3ffc44a097d58550",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-01",
+      "rows": 1140,
+      "canonical_row_sha256": "6b17780077ab2017e7c1ede896535f410cf17cac4a68eb79c7eeb73b9b40bf84",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-02",
+      "rows": 1140,
+      "canonical_row_sha256": "fe153ff03edac03b7942580533d8693f69a18ce9b05dbaa094510cf712e27ac1",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-09",
+      "rows": 1140,
+      "canonical_row_sha256": "ece61a9d759c1a2514a9f8835a932cec932d92c1b7c3aba4a278807ba7a19f11",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-10",
+      "rows": 1140,
+      "canonical_row_sha256": "17e5943abca390d412196c45cf62e2227cc9c3b9aa075d7d0e9ebebf052d7cca",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-11",
+      "rows": 1140,
+      "canonical_row_sha256": "02c86efdaa6f5983486096dc1ec601c105c1668560a127c5d28149c785ba9968",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-12",
+      "rows": 1140,
+      "canonical_row_sha256": "c11452c4250b4c015ffedc1bc1978fd64f369a98aa7fd57f181d21e3ee289f51",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-15",
+      "rows": 1140,
+      "canonical_row_sha256": "5be24435e32aaeca66533781d8f6ea70f8d9eced6b0b991145335fd4ec5ae961",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-30",
+      "rows": 1140,
+      "canonical_row_sha256": "4867428daaf9a9373ec4bf95f8f55a4cc786676340baa6a3ce2d0862c2e9d4a2",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-07-31",
+      "rows": 1140,
+      "canonical_row_sha256": "74e55447b8f5257b9163e6ddf482098ecb0b8a81364711a9e29b0d900aba8032",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-01",
+      "rows": 1140,
+      "canonical_row_sha256": "4b78bd3ccfaa346146c4b90070f8656cf2d3ff6fc55e9451c608adb7434cde1b",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-02",
+      "rows": 1140,
+      "canonical_row_sha256": "cb15dd2d50ba8ca074beaa07d90f34a79faec11d96fbf48b16b1a79d62cda730",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-05",
+      "rows": 1140,
+      "canonical_row_sha256": "92ff9bdaaaeee97cfa1e165dbc8ddbd652fb9c668cb58992fe02ee5c7b6f8491",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-08",
+      "rows": 1140,
+      "canonical_row_sha256": "a95db72f8152274b12e0528351a53e9e9dbc7b102b487e10f0ec66a23eb307f4",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-09",
+      "rows": 1140,
+      "canonical_row_sha256": "227eb4994873c1374443a831a8a933606e65d57474a689b08eca4cd1b6b7dc93",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-12",
+      "rows": 1140,
+      "canonical_row_sha256": "553d8b54d7377d04b98ea61bd6a8dcaed64dc63eb937354fc8521bbb28464d17",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-13",
+      "rows": 1140,
+      "canonical_row_sha256": "c4a59df0e654669ada632ca76f7a41c5f7e27c98bfd1b89b4a16a8e79368d11f",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-14",
+      "rows": 1140,
+      "canonical_row_sha256": "29c703b28d45ac3b0bc27b7a358b867695646ff7cf192e026481746be1015bb1",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-15",
+      "rows": 1140,
+      "canonical_row_sha256": "e4172d1daad21f3a5fef557ed0925e91e17c816c96a1a786a793594fcb8badfa",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-16",
+      "rows": 1140,
+      "canonical_row_sha256": "1f6602176fd1afb0948bf3466db34474f95e19de0deae83091bf7b054b71740d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-19",
+      "rows": 1140,
+      "canonical_row_sha256": "84ba4e0ce7453b31b3c4fb6796ed63f0e10e261f62ff8cf879c17d71953e19aa",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-20",
+      "rows": 1140,
+      "canonical_row_sha256": "e3fe11e790c353f809c079ab8a28fef200667c53499cfdcbe023a441b051ebbf",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-21",
+      "rows": 1140,
+      "canonical_row_sha256": "454348bf31b4438b4adac7d300861558c185b301062563af833a0c50184ce992",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-26",
+      "rows": 1140,
+      "canonical_row_sha256": "c2eb374632f0036b5416c5be2835451d6bc7f986bc6b6b177644d88bb688e2c5",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-28",
+      "rows": 1140,
+      "canonical_row_sha256": "196cbed596c592782a6f30a074e3d3acffc8f03a3683d2aac2630054efe40f3e",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-29",
+      "rows": 1140,
+      "canonical_row_sha256": "9cb16a7fa90bcb8c67519c428ca9fc94bc989aa6b6e43792b21ddc8eef685bc8",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-08-30",
+      "rows": 1140,
+      "canonical_row_sha256": "60f1dd965183b22cd2b83bb56e29a8de591fce91864b71d6c55abb30748a1a8b",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-02",
+      "rows": 1140,
+      "canonical_row_sha256": "ce28ac267fb7ad1985677a39fb01fef17812933e83971f1e0f814ca9b0fb2ac6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-03",
+      "rows": 1140,
+      "canonical_row_sha256": "94f392dc072ff8ca7b9edb8c9d467b7d5d8d40967e4ff8eb07b755793a3ecbdf",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-04",
+      "rows": 1140,
+      "canonical_row_sha256": "2c5505eedf614ad7cb05aa37da23a894eebaba16d565f6aadd5ea32f30c74ac4",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-05",
+      "rows": 1140,
+      "canonical_row_sha256": "0224cabf943282aecd1336c27e4cd2c6c88bf15c8066aa7f6934ba78133898a0",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-06",
+      "rows": 1140,
+      "canonical_row_sha256": "a4b21b46ce0892e761696e60cb5fdf13f3c15e5ba31afddd75a332ff17fc3670",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-09",
+      "rows": 1140,
+      "canonical_row_sha256": "4083e4a410d225c8e2f7ad3df4f56b3c6dc500ca467113494bca4f35f3d2fa2a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-10",
+      "rows": 1140,
+      "canonical_row_sha256": "bcec553928795cad9ee542fe3a39e2182a31c5f4b0dfe32656e6a3e4c411f34d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-11",
+      "rows": 1140,
+      "canonical_row_sha256": "635506234b0f2e7eab1bd1dd676abc3138f827dbcd045154988fbc08584d8c3f",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-16",
+      "rows": 1140,
+      "canonical_row_sha256": "446fef727516a738bc124964dcd15905f1cea0079136698cf49d7696868af627",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-18",
+      "rows": 1140,
+      "canonical_row_sha256": "6168ad9123a9d8337e3cd1461a1166c27f7ca116c3feefc4323a72b155991b6d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-19",
+      "rows": 1140,
+      "canonical_row_sha256": "53d05d525cd833bdd8a7e55b64d90ba73a14f54ae5b263742b67ba9ff17dcaf6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-20",
+      "rows": 1140,
+      "canonical_row_sha256": "58bf8e40e5daadd4ef4cb20a2bfe1e3f4419b074d89da9559feda3790ec4ea1a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-23",
+      "rows": 1140,
+      "canonical_row_sha256": "699e61394826cb1cf3f6988899f5dedcee17b10eb5a1bba1adf20aebbc847dd5",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-24",
+      "rows": 1140,
+      "canonical_row_sha256": "afb562a3e97f50ef36b87422a442c8af6d70f836f99ab161609ecf85c94de11a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-25",
+      "rows": 1140,
+      "canonical_row_sha256": "6629561c5c92c7261676e76d72cc84e31fcbc736cece68dd3ff020e88cfc7b21",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-09-26",
+      "rows": 1140,
+      "canonical_row_sha256": "f1fd602f7ac6f0ba2210780dc70ae90bfbf73ec70a70346beb500506df52c585",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-02",
+      "rows": 1140,
+      "canonical_row_sha256": "9e11b4d471b7d7f9b72ddc0027a38c497e68fbe4cea1a86525182501560152a8",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-03",
+      "rows": 1140,
+      "canonical_row_sha256": "b552cb1301feb10d6bfe1b3ff4e0d7c1633e002cecd2f64c208619cf70b0f0b6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-16",
+      "rows": 1140,
+      "canonical_row_sha256": "c305dfdc20a6886c95c14f8b0cc00952dbd1f6d981d0e1298877766de74a4ae0",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-18",
+      "rows": 1140,
+      "canonical_row_sha256": "e2ddda6a31271aaadbbc10fc5f635a23cde9bce0d29be32a78b97a5ff8cff292",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-21",
+      "rows": 1140,
+      "canonical_row_sha256": "eaaf526b7847bbf6a511b101197dd854d2fc51f0591d6c6f006ef18362e296f4",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-22",
+      "rows": 1140,
+      "canonical_row_sha256": "1fb5859ca0448f5ddcbac649801a15c27f54dda458189bf210ceac61e835c730",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-23",
+      "rows": 1140,
+      "canonical_row_sha256": "2a505b3894e81b2bd068da157df207f3ab14bb63afc9613a78da1cf15fcfc045",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-24",
+      "rows": 1140,
+      "canonical_row_sha256": "dcfdf036bd031201fccfe285ac2f2417efb5c9869877956b57b26c82595ebd64",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-25",
+      "rows": 1140,
+      "canonical_row_sha256": "611a1655f3553afacd80e3939d40e0afd64bc01e05e2c0bd04ed989f49e915aa",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-28",
+      "rows": 1140,
+      "canonical_row_sha256": "0939aeeb1d81197bd1021025c6891e5ac942b3db61044676bb33534f699816d5",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-29",
+      "rows": 1140,
+      "canonical_row_sha256": "165b3e79e64752c68f52b4ac9794604f4f64627e955e185b65edbf32dd12199a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-30",
+      "rows": 1140,
+      "canonical_row_sha256": "aed52ac140a6e747c2b486599eaa8233f275d930247af748991da52e3f4799cc",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-10-31",
+      "rows": 1140,
+      "canonical_row_sha256": "8e205e1a04df4d7eb960ff3797b5d28c25feb2b294bf79a4ceed735247128034",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-01",
+      "rows": 1140,
+      "canonical_row_sha256": "a2dfda002f54ce02689c7e4c125263468beeebcab47a7035aba4b0ca0ee0e239",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-04",
+      "rows": 1140,
+      "canonical_row_sha256": "15d97741c720b82dfdb51bf38b1ade3f290bd53ca081c7ef29939555ccc6a3d6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-08",
+      "rows": 1140,
+      "canonical_row_sha256": "a379d1ed35979eda239040fa3ab3fac1e29d1a8c1799dd63ea34959f06ca26cc",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-11",
+      "rows": 1140,
+      "canonical_row_sha256": "f7ba28c0f0b766c226f14cb51ddce89caed9dfe807425916ed6570cb84207f63",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-12",
+      "rows": 1140,
+      "canonical_row_sha256": "3f79a502872f6da585bb217144f42b10ed575fc9bd8083f20a2f4efe24c8be1a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-13",
+      "rows": 1140,
+      "canonical_row_sha256": "aecbd6ad09eebbdd6360d653b316fca1851a54eaded6046a96944eee42671835",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-14",
+      "rows": 1140,
+      "canonical_row_sha256": "ccc60ee0e9da8f438f6edcbcf8fb8fa6e174f618da29248b84deab040cdea5a5",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-15",
+      "rows": 1140,
+      "canonical_row_sha256": "3460cde3bd8001abdcefb5381c7b427b1a1667c4190dffacc0b90240965ec8bc",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-18",
+      "rows": 1140,
+      "canonical_row_sha256": "afc3ed9a52c85a1f3068cdf3d61244cca4475a51e610de401cf7e745e983d9e6",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-19",
+      "rows": 1140,
+      "canonical_row_sha256": "e8b1f7fd68317274a8b6e769781f53f2bae3ecdc21f801590c3271f6518cd9d2",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-20",
+      "rows": 1140,
+      "canonical_row_sha256": "ca428fb3c133616680c0c1ef16e50b08876dc90671021d38db6cc9550fa51576",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-21",
+      "rows": 1140,
+      "canonical_row_sha256": "00f6ab0787465ef871cb52e00124add766e03a0375b63c7e9d8e5b7d955bd85d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-22",
+      "rows": 1140,
+      "canonical_row_sha256": "698dcae869f7aa66b6a7b9e860a5843357740778e641703ff62556ac03d7ac74",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-25",
+      "rows": 1140,
+      "canonical_row_sha256": "ff7a23c020e61d57c34ce52ab6d2bf92b63d8bbc8c8bc1a121b114311a0ef416",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-26",
+      "rows": 1140,
+      "canonical_row_sha256": "1e418746d7cb9811ecef3e802d29ca2fd92a55fb88fe011006aa9f5c5e397951",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-27",
+      "rows": 1140,
+      "canonical_row_sha256": "989d6eeb634626373e8ee382ef286d594460a09d6a837ab03fd06affe76af4a3",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-28",
+      "rows": 1140,
+      "canonical_row_sha256": "7c7d1565dac55445603c2f88c84aee1da236a53eb16ceff20d4f8ff8326dc38b",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-11-29",
+      "rows": 1140,
+      "canonical_row_sha256": "740b22313fb7f64ffcaf298d4252d8a0372f8887370d7c8e6b5d6154e3e139c5",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-02",
+      "rows": 1140,
+      "canonical_row_sha256": "cfea901b6ffa67bdc84e7b24dc6271b4a2d504a34978c675139d2ecc4a3c786d",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-09",
+      "rows": 1140,
+      "canonical_row_sha256": "f4e33a120cc7323ba7097c455f8ca568f2af8391bb51d35c77014185f9e07036",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-10",
+      "rows": 1140,
+      "canonical_row_sha256": "92e46fa49150e4c9efd4ff942ea71e87919ab88b0d4186b5caf09e1e9e11e3a5",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-11",
+      "rows": 1140,
+      "canonical_row_sha256": "60f895d4ecd3a81a88b05f5ce7dfaa6120e0ecc33fd7af4a0f0cd48687e4c014",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-12",
+      "rows": 1140,
+      "canonical_row_sha256": "14d1be0849a4542eacaf968380091f9f8518ff811649064b949e287cde6d4e43",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-16",
+      "rows": 1140,
+      "canonical_row_sha256": "44b6e8e511f38eeb19a1346aae73ca2e65eacb565dec8d7c14dfe9751a6e0eae",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-17",
+      "rows": 1140,
+      "canonical_row_sha256": "37a2917906a9101493c13f5c646ce88ccc6bf66eb12734f8afc4eafe13112ea9",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-20",
+      "rows": 1140,
+      "canonical_row_sha256": "c76519a67b857301cfe496a3024c5169cdac8c39f9b78efa81656d29981cbb3f",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-23",
+      "rows": 1140,
+      "canonical_row_sha256": "57c2de195442565083146ed02a6ab0585b0347e3175395db5f52421fac73a277",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-24",
+      "rows": 1140,
+      "canonical_row_sha256": "858c773e1beba7872f3ff0e145fdcf0db9885ca8d208bc93a10fab13148290bf",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-26",
+      "rows": 1140,
+      "canonical_row_sha256": "9cb815f863f6b4f2a62cd80ed32a9a796013aa864507ad39c5e520a9fef0496a",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-27",
+      "rows": 1140,
+      "canonical_row_sha256": "88d2d59960b3eb93c7dd7ea2f5dc2b79d096a94e1083105ad8a0e378d78fe740",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-30",
+      "rows": 1140,
+      "canonical_row_sha256": "06670943c5ca61a3748bf0ee4c0b9f7d255ecaae40dc676189c8a19be8229769",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    },
+    {
+      "date": "2024-12-31",
+      "rows": 1140,
+      "canonical_row_sha256": "ed56d0431b4dfb60387785dc26e9326861f3c8dbd1e4aefe9d03a529e6e86683",
+      "expected_rows": 1140,
+      "row_count_valid": true
+    }
+  ]
+}
