@@ -1,0 +1,111 @@
+name: SILENT RAPID controlled research dispatcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Choose one bounded research operation"
+        required: true
+        type: choice
+        options:
+          - recover_v13_data
+          - validate_v13_data
+          - run_v13_4_frozen
+          - run_v16_2024
+          - recover_v16_48
+          - resume_failed_run
+          - run_current_approved_pipeline
+      approved:
+        description: "Explicitly approve the current chained historical-validation pipeline"
+        required: true
+        type: boolean
+        default: false
+      source_run_id:
+        description: "V13 raw-recovery run ID (for validate_v13_data)"
+        required: false
+        type: string
+      calendar_run_id:
+        description: "V13 calendar-validation run ID (for run_v13_4_frozen)"
+        required: false
+        type: string
+      run_id:
+        description: "Existing failed GitHub Actions run ID (for resume_failed_run)"
+        required: false
+        type: string
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: silent-rapid-dispatcher
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch selected bounded operation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TASK: ${{ inputs.task }}
+          APPROVED: ${{ inputs.approved }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          CALENDAR_RUN_ID: ${{ inputs.calendar_run_id }}
+          RUN_ID: ${{ inputs.run_id }}
+          REPO: Acexon1212/SILENT-RAPID-
+        run: |
+          set -euo pipefail
+          case "$TASK" in
+            recover_v13_data)
+              gh workflow run .github/workflows/v13-245-raw-recovery.yml --repo "$REPO" --ref main
+              echo "Dispatched V13 raw historical-data recovery."
+              ;;
+            validate_v13_data)
+              if [ -z "$SOURCE_RUN_ID" ]; then
+                echo "source_run_id is required for validate_v13_data."
+                exit 2
+              fi
+              gh workflow run .github/workflows/v13-245-calendar-validation.yml \
+                --repo "$REPO" --ref main -f source_run_id="$SOURCE_RUN_ID"
+              echo "Dispatched V13 calendar and full-day quote validation."
+              ;;
+            run_v13_4_frozen)
+              if [ -z "$CALENDAR_RUN_ID" ]; then
+                echo "calendar_run_id is required for run_v13_4_frozen."
+                exit 2
+              fi
+              gh workflow run .github/workflows/v13-245-frozen-candidate-replay.yml \
+                --repo "$REPO" --ref main -f calendar_run_id="$CALENDAR_RUN_ID"
+              echo "Dispatched frozen V13.4 A-E/CONTROL replay."
+              ;;
+            run_v16_2024)
+              gh workflow run .github/workflows/v16-2024-replay.yml --repo "$REPO" --ref main
+              echo "Dispatched frozen V16 F/G/H 2024 replay."
+              ;;
+            recover_v16_48)
+              gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
+              echo "Dispatched bounded recovery of the 48 original V16 dates."
+              ;;
+            resume_failed_run)
+              if [ -z "$RUN_ID" ]; then
+                echo "run_id is required for resume_failed_run."
+                exit 2
+              fi
+              gh run rerun "$RUN_ID" --failed --repo "$REPO"
+              echo "Requested rerun of failed jobs for run $RUN_ID."
+              ;;
+            run_current_approved_pipeline)
+              if [ "$APPROVED" != "true" ]; then
+                echo "Explicit approval is required for the chained pipeline."
+                exit 2
+              fi
+              gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
+              echo "Started the approved validation chain: V16 date recovery -> V13 raw recovery -> calendar audit -> frozen V13.4 replay when data gates pass."
+              ;;
+            *)
+              echo "Unsupported dispatcher task: $TASK"
+              exit 2
+              ;;
+          esac
