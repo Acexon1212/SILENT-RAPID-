@@ -112,3 +112,12 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - The first targeted 48-date recovery attempt failed immediately due a malformed newline in the new timeout argument assignment; no data artifact was accepted. The script syntax was corrected.
 - Recovery workflow now uses 4 workers, 3 attempts, 5-second connect and 12-second read timeouts, with concurrency cancellation enabled to avoid duplicate long-running attempts. Corrected run `50699350693` is pending.
 - The new session parity workflow will combine the 178-session primary archive with the targeted 48-date CSV and validate all 161 original dates before replay.
+
+
+## 2026-12-21 — original V13 245-session calendar recovery prepared
+
+- Notebook V5 cell 20 output confirms 248 complete 08:00–17:59 UTC sessions, 600 candles/session, with three inactive dates excluded: 2025-12-25, 2026-01-01 and 2026-04-03. Final active development sample: 245 sessions, first 2025-12-23 and last 2026-12-18.
+- Source-derived calendar specification committed at `data/manifests/v13_245_development_calendar_spec.json`.
+- Exact standalone 245-date list was not preserved in the notebook or repository. The recovery will rebuild it from BI5 data using the original 600-row session and inactive-date rules. Matching 248/3/245 counts and endpoints is a rule-and-aggregate match, not independent exact date-list parity.
+- Added a bounded 259-weekday raw BI5 recovery workflow (4 workers, 3 attempts, 5s connect / 12s read timeout) that will start after V16 161-session parity completes.
+- A second workflow will classify the original 245 calendar and build a full-day 245-session quote archive only if the recovered data matches the source rules. Otherwise it preserves the audit and marks parity unverified.
