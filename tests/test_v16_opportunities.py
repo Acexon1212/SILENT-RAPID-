@@ -1,0 +1,40 @@
+from datetime import datetime, timedelta, timezone
+
+from silent_rapid.v16_data import load_v161_sessions
+from silent_rapid.v16_replay import AccountConfig, Session, CANDIDATES
+from scripts.analyze_v16_opportunities import opportunity_rows
+
+
+def make_session(bars):
+    n=len(bars)
+    times=[datetime(2024,1,2,1,0,tzinfo=timezone.utc)+timedelta(minutes=i) for i in range(n)]
+    spreads=[0.2]*n
+    schedules={("H15",2):[],("H02",4):[0],("ALL",4):[0]}
+    return Session("2024-01-02",bars,times,spreads,
+                   [r[4]+0.05 for r in bars],
+                   [r[0]-0.05 for r in bars],schedules)
+
+
+def test_sell_opportunity_uses_ask_for_forward_mfe_and_mae():
+    bars=[
+        [100,100,100,100,100.2,100.2,100.2,100.2],
+        [99,99,98,98.5,99.2,100.0,97.0,98.5],
+        [98,98,97,97.5,98.2,99.0,96.0,97.5],
+    ]
+    rows=opportunity_rows([make_session(bars)],AccountConfig())
+    h=next(row for row in rows if row["candidate"]=="H")
+    assert h["status"]=="ANALYZED"
+    assert h["mfe_price_units"]==3.0
+    assert h["mae_price_units"]==0.15
+    assert h["forward_labels_are_not_features"] is True
+
+
+def test_same_bar_stop_and_target_is_conservatively_ambiguous():
+    bars=[
+        [100,100,100,100,100.2,100.2,100.2,100.2],
+        [100,104,99,100,100.2,104.2,96.0,100],
+    ]
+    rows=opportunity_rows([make_session(bars)],AccountConfig())
+    h=next(row for row in rows if row["candidate"]=="H")
+    assert h["first_threshold_outcome"]=="AMBIGUOUS_STOP_FIRST"
+    assert h["intrabar_ambiguous"] is True
