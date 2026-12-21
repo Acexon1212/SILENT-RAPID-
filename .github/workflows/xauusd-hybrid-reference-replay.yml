@@ -6,6 +6,9 @@ on:
     paths:
       - ".github/workflows/xauusd-hybrid-reference-replay.yml"
       - "scripts/merge_xauusd_tick_mirror_bi5_tail.py"
+      - "scripts/run_v13_4_candidates.py"
+      - "src/silent_rapid/profitability_diagnostics.py"
+      - "src/silent_rapid/v13_4_replay.py"
   workflow_dispatch:
 
 permissions:
