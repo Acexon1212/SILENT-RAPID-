@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: v16-original-48-recovery
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   recover-original-48:
