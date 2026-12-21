@@ -41,8 +41,24 @@ def daily_profitability_diagnostics(
 
     n = int(values.size)
     hits = values >= float(daily_target)
+    hit_count = int(hits.sum())
     hit_rate = float(hits.mean())
     mean_net = float(values.mean())
+    # Wilson score interval remains informative when zero target hits occur,
+    # unlike a nonparametric bootstrap that resamples only observed zeros.
+    z = 1.959963984540054
+    denominator = 1.0 + (z * z / n)
+    center = (hit_rate + (z * z / (2.0 * n))) / denominator
+    half_width = (
+        z * math.sqrt(
+            hit_rate * (1.0 - hit_rate) / n
+            + (z * z) / (4.0 * n * n)
+        ) / denominator
+    )
+    wilson_interval = [
+        max(0.0, center - half_width),
+        min(1.0, center + half_width),
+    ]
     rng = np.random.default_rng(seed)
     block_count = int(math.ceil(n / block_length))
     means = np.empty(bootstrap_replicates, dtype=float)
@@ -73,6 +89,10 @@ def daily_profitability_diagnostics(
         "target_days": target_days,
         "missed_target_days": n - target_days,
         "target_hit_rate_pct": round(100 * hit_rate, 4),
+        "target_hit_rate_wilson95_pct": [
+            round(float(x) * 100, 4) for x in wilson_interval
+        ],
+        "target_hit_rate_wilson_assumption": "Independent Bernoulli sessions; reference interval only.",
         "target_hit_rate_ci95_pct": [
             round(float(x) * 100, 4) for x in np.quantile(rates, [0.025, 0.975])
         ],
