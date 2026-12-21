@@ -73,3 +73,12 @@ Do not start the F/G/H expanded replay yet. The exact notebook definitions and t
 The notebook's saved excluded-date list was converted into a machine-readable calendar manifest at `data/manifests/v16_2024_legacy_161_calendar.json`. Applying it to the V16.1 178-session artifact found only 113 of the original 161 included dates. The remaining 48 original included dates are absent from the newer archive; the newer archive also contains 65 dates that were unavailable in the original run. The calendar-only replay was stopped at the 113-session count check. It did not produce a misleading partial baseline comparison.
 
 A targeted cache-seeded recovery of the 48 original dates is running under workflow `50697208989`, with 2 workers and 7 attempts. If recovered, those quotes will be audited and combined with the 113 shared dates to build a 161-session date-matched replay. The original 161-session quote hashes remain unavailable, so even a matching aggregate result cannot establish exact quote-level parity.
+
+
+## Correction: original V16 execution bars are 1,140 rows, not full-day
+
+A closer trace of notebook cell 55 Stage 5 resolves the earlier concern about 1,440-row full-day input. The notebook reads the 00:00–23:59 raw day into `data16`, but then filters to 01:00–19:59 UTC and stores that 1,140-row window as `market16["Bars"]`. `sample16` and `run151` execute on those 1,140 session bars. The 2024 V16 replay does not use post-20:00 quotes for entry or exit. The 1,440-row raw data is used upstream for activity/continuity checks; after the session filter, the earliest sampled index is 61 (02:01), so 00:00–00:59 does not affect the selected candidate schedule.
+
+Therefore the correct parity dataset is 161 dates × 1,140 session rows = 183,540 rows. The 178-session archive's 1140-row format is compatible. The original-calendar replay failed because only 113 of 161 dates were present, not because of the row window. The corrected pipeline combines the 113 primary dates with the 48 recovered dates, then runs the original F/G/H aggregate comparison.
+
+A full-day BI5 decoder and loader were also added as a separate provenance/diagnostic utility, but the full-day replay workflow was disabled; it must not be used as the V16 parity runner.
