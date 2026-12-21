@@ -199,3 +199,12 @@ Added a responsive static dashboard at `dashboard/index.html` with a verified st
 
 
 Latest CI verification after V16 provenance enhancements: run `50704728735` — 114 tests passed; Ruff passed.
+
+## 2026-12-21 — profitability gate and recovery audit
+
+- Added `docs/PROFITABILITY_GATE_2026-12-21.md` with the saved V13.4 245-session development aggregates, the V16 F/G/H opportunity diagnostic, current data-recovery evidence, and explicit promotion criteria.
+- The source-reported V13.4 results show that all 12 candidate/margin variants achieved the $30 net daily target on only 0–2 of 245 sessions. These are development reference outputs, not independently reproduced GitHub replays or out-of-sample proof.
+- Audited V13 raw recovery workflow `50701843480`: only 15 complete BID/ASK date pairs from 259 requested weekdays. Calendar validation `50706546917` reports 15 included sessions versus 245 expected and `calendar_rule_match=false`.
+- Frozen candidate workflow `50706585967` produced a blocked-status artifact; no V13.4 account replay was executed. A successful workflow status must not be misreported as successful data recovery or strategy validation.
+- Latest XAUUSD MQL5 monitor compile `50734181224` completed with 0 errors and 0 warnings. The file remains a read-only signal monitor, not an order-executing EA.
+- Decision: no candidate promoted; profitability unproven; historical data parity remains blocked. Next work must focus on auditable data recovery and a cost-aware, chronological strategy research engine—not additional execution infrastructure.
