@@ -53,3 +53,9 @@ The historical research objective of USD 30 net profit per valid trading day fro
 **Live trading:** prohibited.  
 **Paid hosting:** not authorized.  
 **Credentials:** never commit broker credentials to Git; do not paste them into chat. Use a secure local terminal or approved secret store only.
+
+## Small-account risk feasibility gate
+
+The starting balance of USD 10 makes broker minimum volume decisive. For illustration only, if the verified broker specification is the common 100,000-unit contract with 0.01 minimum lot, the pip value is about USD 0.10 per pip. A 1% risk budget on USD 10 is USD 0.10, so even a one-pip stop would consume the entire risk budget before spread, commission, slippage, and gaps. A normal wider stop would exceed it.
+
+This is not a claim about TradeWill's actual contract or minimum lot; those values remain unverified until read from the logged-in terminal. The EA must refuse the trade whenever actual minimum volume and stop distance exceed the budget. It must not increase risk to make a trade possible. The USD 30 daily objective must never override this rule.
