@@ -191,4 +191,4 @@ Useful records:
 - [V16.1 2024 replay results](docs/V16_2024_REPLAY_RESULTS.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)
 
-No strategy has passed the original continuous $10-to-$30-every-day challenge. Do not use these research outputs for live trading.
+No causal predictive candidate has passed the original continuous $10-to-$30-every-day challenge. The V14 perfect-hindsight result is an oracle upper bound, not a predictive strategy. Do not use these research outputs for live trading.
