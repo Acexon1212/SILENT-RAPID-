@@ -343,7 +343,7 @@ def main() -> int:
         "exact_original_notebook_quote_hashes_preserved": False,
     }
     (output / "recovery_manifest.json").write_text(
-        json.dumps(recovery_manifest, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(recovery_manifest, indent=2) + "\n", encoding="utf-8"
     )
 
     archive = output / "v161_recovery_artifacts.zip"
