@@ -142,7 +142,7 @@ jobs:
               else
                 gh workflow run .github/workflows/v16-recover-original-48.yml --repo "$REPO" --ref main
               fi
-              echo "Started the approved validation chain: V16 date recovery -> V13 raw recovery -> calendar audit -> frozen V13.4 replay when data gates pass."
+              echo "Started the approved chain: V16 48-date recovery -> V16 161-session merge/parity if complete; V13 raw recovery regardless -> calendar audit -> frozen V13.4 replay when full-day data gates pass."
               ;;
             *)
               echo "Unsupported dispatcher task: $TASK"
