@@ -164,6 +164,12 @@ def build_v13_4_features(full_day: pd.DataFrame) -> pd.DataFrame:
         aligned["SELL_REJECTION"] = sell_rejection.fillna(False)
 
         session = aligned.loc[in_session].copy()
+        session["Hour"] = session.index.hour
+        session["ATR5"] = session["M5_ATR14"]
+        session["ATR15"] = session["M15_ATR14"]
+        session["WickPct"] = session["M15_UpperWick"] * 100
+        session["RangeATR"] = session["M15_Range"] / session["M15_ATR14"]
+        session["RSI5"] = session["M5_RSI14"]
         session["SESSION"] = (session.index.hour >= 12) & (session.index.hour < 17)
         session["WICK60"] = session["M15_UpperWick"] * 100 >= 60
         session["WICK65"] = session["M15_UpperWick"] * 100 >= 65
