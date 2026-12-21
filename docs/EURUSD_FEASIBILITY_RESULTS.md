@@ -27,11 +27,11 @@ The new feasibility module calculates gross favorable pips needed to achieve a s
 These calculations are parameterized scenarios. They do not establish that the market supplies the required movement, that entries/exits can capture it, or that the account can afford the selected lot size. No broker values are confirmed and no historical opportunity ceiling has been measured.
 
 
-## Broker-specific blocker discovered (conditional)
+## Broker-specific execution-cost and margin illustration
 
-Public BTCDana pages list EURUSD contract size 100,000 and leverage 1:500. At an illustrative EURUSD price of 1.0667, the broker's published margin formula implies about USD 21.33 used margin for 0.01 lot, before the opening fee. Thus a USD 10 account cannot open 0.01 lot if that is the minimum and if 1:500 applies. Minimum lot and exact account margin calculation remain unverified, so this is a conditional blocker, not an exhaustive impossibility conclusion.
+Public BTCDana pages list EURUSD contract size 100,000 and leverage 1:500. At an illustrative EURUSD price of 1.0667, the published indicative margin formula implies about USD 2.13 used margin for 0.01 lot, before fees. The simplified formula therefore does not itself block a $10 account from 0.01 lot, but the exact account margin calculation and minimum lot remain unverified.
 
-The broker help centre describes a USD 15-per-lot opening handling fee. A single public quote snapshot showed a 2.1-pip spread; it is not a historical spread estimate. Future simulations must treat the fee as one total opening fee per trade (not double-counted) and must replace the single quote with archived Bid/Ask observations.
+The broker help centre describes a USD 15-per-lot opening handling fee, equivalent to USD 0.15 at 0.01 lot. A single public quote snapshot showed a 2.1-pip spread; it is not a historical spread estimate. For illustration only, if spread were 2.1 pips, slippage 0.2 pips per side, and the opening fee $15/lot, then a 0.01-lot round trip would cost about $0.40. At $0.10 per pip, netting $30 would require about 304 gross favorable pips. This is a scenario calculation, not a claim that such a move is available or capturable. Future simulations must replace the single quote with archived Bid/Ask observations.
 
 Evidence:
 - https://www.btcdana.com/products/quotes/EURUSD
