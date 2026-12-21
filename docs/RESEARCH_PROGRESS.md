@@ -72,3 +72,11 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - Recovered V13.4 candidate definitions and the causal M5/M15 resampling, ATR/RSI/EMA, M15 rejection and filter semantics from the original notebook. Full specification: `docs/V13_4_FROZEN_CANDIDATE_SPEC.md`.
 - The V13.4 245-session quote/feature input remains missing. Definitions are documented; no 2024 candidate run has been started.
 - The targeted 48-date original V16 recovery run `50697208989` remains in progress; no recovered quote output has been audited yet.
+
+
+## 2026-12-21 — V13.4 reusable selection primitives
+
+- Added `src/silent_rapid/v13_candidates.py` with the six frozen candidate definitions, source-derived causal filter calculations, and explicit ORIGINAL_THIRD/FILTERED_THIRD selection semantics.
+- Added unit tests for frozen definitions, filter formulas, invalid/unaffordable setup handling, and the key distinction between the two ranking methods.
+- GitHub Actions run `50698158768`: compile, all unit tests and Ruff completed successfully.
+- This is a tested rules component only. No historical V13.4 strategy result is claimed until the original V8 feature series and V13.1 execution are reconstructed and parity checked.
