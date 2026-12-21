@@ -216,7 +216,8 @@ def main() -> int:
     statuses: list[tuple[str, str, str]] = []
     print(f"Year {args.year}: {len(weekdays)} expected weekdays; {len(jobs)} BID/ASK files")
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        timeout = (args.connect_timeout, args.read_timeout)\n        futures = [pool.submit(fetch_one, day, side, cache, args.attempts, timeout) for day, side in jobs]
+        timeout = (args.connect_timeout, args.read_timeout)
+        futures = [pool.submit(fetch_one, day, side, cache, args.attempts, timeout) for day, side in jobs]
         for index, future in enumerate(concurrent.futures.as_completed(futures), 1):
             statuses.append(future.result())
             if index % 20 == 0 or index == len(futures):
