@@ -48,7 +48,7 @@ jobs:
           python scripts/recover_v16_2024.py \
             --year 2024 \
             --workers 4 \
-            --attempts 3 \
+            --attempts 3 --connect-timeout 5 --read-timeout 12 \
             --only-dates-json data/manifests/v16_2024_original_161_missing_48.json \
             --cache artifacts/bi5_cache \
             --output artifacts/v162_original_48
