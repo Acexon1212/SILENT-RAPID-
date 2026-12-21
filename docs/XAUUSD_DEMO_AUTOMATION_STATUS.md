@@ -60,3 +60,17 @@ The $30 daily target is an aspiration only. It cannot override risk, margin, dat
 ## Current engineering checks
 
 The Python research test workflow completed successfully on the initial XAUUSD branch commit. The MQL5 compile workflow was still installing MetaTrader 5 at the last status check; do not mark the MQL5 source compiled until the workflow explicitly reports success and both EX5 artifacts are produced. The branch-specific diagnostic was subsequently hardened to require TradeWill DEMO identity before reading the symbol properties. The compile workflow now cancels superseded runs on the same ref to avoid redundant Windows installs.
+
+## Phone-accessible broker calibration route
+
+A manual GitHub Actions workflow, `.github/workflows/tradewill-xauusd-demo-probe.yml`, runs `scripts/mt5_xauusd_demo_probe.py` on a temporary Windows runner. This can obtain the broker's actual XAUUSD symbol properties without a personal laptop, provided the user adds the three repository Actions secrets `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` themselves. The required server secret is exactly `TradewillGlobal-Server`.
+
+The workflow is manual-dispatch only. The script refuses non-demo accounts, a mismatched login/server, non-USD currency, or a missing exact `XAUUSD` symbol. It prints contract/tick/volume/stop/freeze/swap/execution properties and current Bid/Ask, and runs hypothetical `order_calc_profit` and `order_calc_margin` calculations at the broker minimum volume. It contains no order submission call. Fee and slippage values in its affordability calculation remain labelled assumptions, not verified TradeWill costs.
+
+To use it from a phone:
+1. In GitHub repository Settings -> Secrets and variables -> Actions, add `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` as repository secrets. Set the server secret to `TradewillGlobal-Server`.
+2. Never paste the password into ChatGPT, an issue, a commit, or a workflow input.
+3. Open the Actions tab, select **TradeWill XAUUSD demo read-only specification probe**, and choose **Run workflow** on `xauusd-demo-preparation`.
+4. Open the completed run and inspect its log for the JSON report. Share the report only after removing any identifying information (the script does not intentionally print the account login).
+
+The probe is a one-time read-only calibration step; it is not a 24/7 bot and does not enable execution.
