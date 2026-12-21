@@ -62,3 +62,13 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - Provenance caveat remains: Dukascopy is a proxy feed, not BTCDana-native executable quotes; retrieval now does not prove point-in-time availability in 2024.
 - Latest manifest workflow `50697931505` was a duplicate run still in progress at last check; successful immutable artifact already exists from `50697893790`.
 - Recovered exact V13.4 candidate tuples and causal filter formulas from notebook cells 48A, 48B and 49A. Committed `docs/V13_4_FROZEN_CANDIDATES.md`. The original V8 feature pickle and its causal indicator/signal pipeline remain required before valid V13.4 parity.
+
+
+## 2026-12-21 — immutable dataset manifest and V13.4 reconstruction
+
+- Dataset manifest workflow `50697931505` completed successfully.
+- Compressed 178-session dataset SHA-256: `25a013b53fda41f6e8ebb34c799004fcd71aeb357f66077bce515bcbd1fa2278`; 202,920 rows, 178 × 1,140-row sessions.
+- Per-session canonical hashes generated; manifest artifact `17395470521`. Workflow is being updated to commit the manifest into `data/manifests/` so the hashes are versioned with the code.
+- Recovered V13.4 candidate definitions and the causal M5/M15 resampling, ATR/RSI/EMA, M15 rejection and filter semantics from the original notebook. Full specification: `docs/V13_4_FROZEN_CANDIDATE_SPEC.md`.
+- The V13.4 245-session quote/feature input remains missing. Definitions are documented; no 2024 candidate run has been started.
+- The targeted 48-date original V16 recovery run `50697208989` remains in progress; no recovered quote output has been audited yet.
