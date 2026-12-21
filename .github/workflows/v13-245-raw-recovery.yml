@@ -6,6 +6,7 @@ on:
       - "Recover original V16 48 missing XAUUSD sessions"
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   actions: read
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   recover-development-quotes:
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
