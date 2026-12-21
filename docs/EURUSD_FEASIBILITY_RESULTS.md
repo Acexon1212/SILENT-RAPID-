@@ -25,3 +25,16 @@ Do not claim exhaustive impossibility from a finite set of sampled entries or ta
 The new feasibility module calculates gross favorable pips needed to achieve a specified net USD target after modeled spread, round-trip commission and two-sided slippage. It also enumerates equal-net target partitions (1, 2, 3, 4, 5, 6, 10, 15 and 30 trades).
 
 These calculations are parameterized scenarios. They do not establish that the market supplies the required movement, that entries/exits can capture it, or that the account can afford the selected lot size. No broker values are confirmed and no historical opportunity ceiling has been measured.
+
+
+## Broker-specific blocker discovered (conditional)
+
+Public BTCDana pages list EURUSD contract size 100,000 and leverage 1:500. At an illustrative EURUSD price of 1.0667, the broker's published margin formula implies about USD 21.33 used margin for 0.01 lot, before the opening fee. Thus a USD 10 account cannot open 0.01 lot if that is the minimum and if 1:500 applies. Minimum lot and exact account margin calculation remain unverified, so this is a conditional blocker, not an exhaustive impossibility conclusion.
+
+The broker help centre describes a USD 15-per-lot opening handling fee. A single public quote snapshot showed a 2.1-pip spread; it is not a historical spread estimate. Future simulations must treat the fee as one total opening fee per trade (not double-counted) and must replace the single quote with archived Bid/Ask observations.
+
+Evidence:
+- https://www.btcdana.com/products/quotes/EURUSD
+- https://btcdana.zendesk.com/hc/en-us/articles/4575221992596-Trading-Instrument-Specifications
+- https://btcdana.zendesk.com/hc/en-us/articles/360062007352-Understanding-Trading-Fees-on-BtcDana
+- https://btcdana.zendesk.com/hc/en-us/articles/360061587132--11-BtcDana-Stop-Out-Guide-When-Trades-Are-Automatically-Closed
