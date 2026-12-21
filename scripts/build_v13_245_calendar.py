@@ -130,6 +130,8 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
         "inactive_dates": inactive_dates,
         "expected_inactive_dates": sorted(expected_inactive),
         "included_sessions": len(included_dates),
+        "expected_included_sessions": expected_included,
+        "dataset_id": "V13-ORIGINAL-245-FULL-DAY-QUOTES",
         "included_dates": included_dates,
         "calendar_match_to_notebook": calendar_match,
         "calendar_parity_status": "MATCHED" if calendar_match else "UNVERIFIED",
