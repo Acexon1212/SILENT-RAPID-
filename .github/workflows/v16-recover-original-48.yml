@@ -32,14 +32,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 50680461452 \
-            --repo Acexon1212/SILENT-RAPID- \
-            --name silent-rapid-v161-xauusd-2024 \
-            --dir seed
-          test -s seed/v161_recovery_artifacts.zip
-          mkdir -p seed/unpacked artifacts/bi5_cache
-          unzip -q seed/v161_recovery_artifacts.zip -d seed/unpacked
-          cp seed/unpacked/bi5_cache/*.bi5 artifacts/bi5_cache/
+          mkdir -p seed seed/unpacked artifacts/bi5_cache
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/Acexon1212/SILENT-RAPID-/actions/artifacts/17394060657/zip \
+            -o seed/source_artifact.zip
+          unzip -q seed/source_artifact.zip -d seed/unpacked
+          test -s seed/unpacked/v161_recovery_artifacts.zip
+          unzip -q seed/unpacked/v161_recovery_artifacts.zip -d seed/cache_contents
+          cp seed/cache_contents/bi5_cache/*.bi5 artifacts/bi5_cache/
           echo "Seeded cache files: $(find artifacts/bi5_cache -name '*.bi5' | wc -l)"
       - name: Install data tools
         run: python -m pip install --upgrade pip numpy pandas requests
