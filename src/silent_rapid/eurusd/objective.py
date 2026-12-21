@@ -1,6 +1,7 @@
 """Official daily-objective scoring for the continuous EURUSD challenge."""
 from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import Any
 
 D = Decimal
 
@@ -28,6 +29,30 @@ class DailyObjectiveChallenge:
             return D("0")
         return D(self.target_days) / D(self.required_valid_days)
 
+    def record_account_day(self, session_date: str, account: Any,
+                           data_complete: bool = True) -> dict:
+        """Score a completed ContinuousAccount day without copying P/L manually.
+
+        The account must have no open position. Its daily_realized_net must
+        include entry fees, exit costs and all other modeled execution costs.
+        """
+        if getattr(account, "position", None) is not None:
+            raise ValueError("close all positions before scoring the session")
+        pnl = getattr(account, "daily_realized_net", None)
+        if pnl is None:
+            raise ValueError("account must expose daily_realized_net")
+        traded = getattr(account, "trade_count", 0) > 0
+        result = self.record_day(
+            session_date, D(str(pnl)), data_complete=data_complete, traded=traded
+        )
+        if data_complete:
+            account_balance = D(str(getattr(account, "balance")))
+            if account_balance != self.balance:
+                raise ValueError(
+                    "challenge balance and continuous account ledger diverged"
+                )
+        return result
+
     def record_day(self, session_date: str, net_realized_pnl: Decimal = D("0"),
                    data_complete: bool = True, traded: bool = False) -> dict:
         """Record one chronological session; missing data is not a pass or miss.
@@ -40,6 +65,10 @@ class DailyObjectiveChallenge:
             raise ValueError("session_date is required")
         if not isinstance(net_realized_pnl, Decimal):
             net_realized_pnl = D(str(net_realized_pnl))
+        if not data_complete and net_realized_pnl != 0:
+            raise ValueError("missing-data sessions cannot carry scored P/L")
+        if data_complete and not traded and net_realized_pnl != 0:
+            raise ValueError("a no-trade session cannot have realized P/L")
         if self.records and session_date <= self.records[-1]["session_date"]:
             raise ValueError("sessions must be recorded in chronological order")
         if not data_complete:
