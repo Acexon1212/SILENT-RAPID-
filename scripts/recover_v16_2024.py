@@ -8,6 +8,8 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import datetime as dt
+import hashlib
+import json
 import lzma
 import os
 import random
@@ -49,26 +51,60 @@ def url_for(day: dt.date, side: str) -> str:
     )
 
 
-def fetch_one(day: dt.date, side: str, cache: Path, attempts: int, timeout: tuple[int, int]) -> tuple[str, str, str]:
+def sha256_bytes(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def fetch_one(day: dt.date, side: str, cache: Path, attempts: int, timeout: tuple[int, int]) -> tuple:
     date_text = day.isoformat()
     target = cache / f"{date_text}_{side}.bi5"
+    sidecar = target.with_suffix(target.suffix + ".meta.json")
+    url = url_for(day, side)
+
+    def result(status, fetched_at=None, headers=None, file_hash=None):
+        headers = headers or {}
+        return (
+            date_text, side, status, url, fetched_at,
+            headers.get("Date"), headers.get("Last-Modified"),
+            headers.get("ETag"), headers.get("Content-Length"),
+            headers.get("Content-Type"), file_hash,
+        )
+
     if target.exists():
         try:
-            decode_bi5(target.read_bytes())
-            return date_text, side, "CACHED"
-        except Exception:
+            raw = target.read_bytes()
+            decode_bi5(raw)
+            prior = json.loads(sidecar.read_text(encoding="utf-8")) if sidecar.exists() else {}
+            return result(
+                "CACHED",
+                prior.get("retrieved_at_utc"),
+                {
+                    "Date": prior.get("http_date"),
+                    "Last-Modified": prior.get("last_modified"),
+                    "ETag": prior.get("etag"),
+                    "Content-Length": prior.get("content_length"),
+                    "Content-Type": prior.get("content_type"),
+                },
+                prior.get("file_sha256") or sha256_bytes(raw),
+            )
+        except (ValueError, lzma.LZMAError, OSError, json.JSONDecodeError):
             target.unlink(missing_ok=True)
+            sidecar.unlink(missing_ok=True)
 
     last_status = "UNKNOWN"
+    last_fetched_at = None
+    last_headers = {}
     for attempt in range(attempts):
         try:
             response = requests.get(
-                url_for(day, side),
+                url,
                 headers={"User-Agent": "SILENT-RAPID-research/1.0"},
                 timeout=timeout,
             )
+            last_fetched_at = dt.datetime.now(dt.timezone.utc).isoformat()
+            last_headers = response.headers
             if response.status_code == 404:
-                return date_text, side, "HTTP_404"
+                return result("HTTP_404", last_fetched_at, last_headers)
             if response.status_code != 200:
                 last_status = f"HTTP_{response.status_code}"
             else:
@@ -77,14 +113,33 @@ def fetch_one(day: dt.date, side: str, cache: Path, attempts: int, timeout: tupl
                 temp = target.with_suffix(".bi5.tmp")
                 temp.write_bytes(raw)
                 os.replace(temp, target)
-                return date_text, side, "DOWNLOADED"
+                file_hash = sha256_bytes(raw)
+                metadata = {
+                    "date": date_text,
+                    "side": side,
+                    "url": url,
+                    "retrieved_at_utc": last_fetched_at,
+                    "http_date": response.headers.get("Date"),
+                    "last_modified": response.headers.get("Last-Modified"),
+                    "etag": response.headers.get("ETag"),
+                    "content_length": response.headers.get("Content-Length"),
+                    "content_type": response.headers.get("Content-Type"),
+                    "file_sha256": file_hash,
+                    "availability_caveat": "HTTP Date/Last-Modified are transport metadata, not proof of historical publication time.",
+                }
+                sidecar.write_text(json.dumps(metadata, indent=2) + "\\n", encoding="utf-8")
+                return result("DOWNLOADED", last_fetched_at, response.headers, file_hash)
         except requests.RequestException as exc:
             last_status = type(exc).__name__
+            last_fetched_at = dt.datetime.now(dt.timezone.utc).isoformat()
+            last_headers = {}
         except (ValueError, lzma.LZMAError, OSError) as exc:
             last_status = f"INVALID_{type(exc).__name__}"
+            last_fetched_at = dt.datetime.now(dt.timezone.utc).isoformat()
+            last_headers = {}
         if attempt + 1 < attempts:
             time.sleep(min(30, 2**attempt) + random.random())
-    return date_text, side, last_status
+    return result(last_status, last_fetched_at, last_headers)
 
 
 def read_side(day: dt.date, side: str, cache: Path) -> pd.DataFrame | None:
@@ -107,7 +162,16 @@ def read_side(day: dt.date, side: str, cache: Path) -> pd.DataFrame | None:
 
 
 def audit_day(day: dt.date, cache: Path) -> tuple[dict, pd.DataFrame | None]:
-    result: dict[str, object] = {"Date": day.isoformat(), "Status": "UNKNOWN"}
+    result: dict[str, object] = {
+        "Date": day.isoformat(),
+        "Status": "UNKNOWN",
+        "BIDRawSHA256": None,
+        "ASKRawSHA256": None,
+    }
+    for side in SIDES:
+        raw_path = cache / f"{day.isoformat()}_{side}.bi5"
+        if raw_path.exists():
+            result[f"{side}RawSHA256"] = sha256_bytes(raw_path.read_bytes())
     try:
         bid = read_side(day, "BID", cache)
         ask = read_side(day, "ASK", cache)
@@ -214,7 +278,7 @@ def main() -> int:
             parser.error(f"manifest expected {expected} dates, found {len(weekdays)}")
 
     jobs = [(day, side) for day in weekdays for side in SIDES]
-    statuses: list[tuple[str, str, str]] = []
+    statuses: list[tuple] = []
     print(f"Year {args.year}: {len(weekdays)} expected weekdays; {len(jobs)} BID/ASK files")
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         timeout = (args.connect_timeout, args.read_timeout)
@@ -224,7 +288,10 @@ def main() -> int:
             if index % 20 == 0 or index == len(futures):
                 print(f"Download progress: {index}/{len(futures)}")
 
-    status_df = pd.DataFrame(statuses, columns=["Date", "Side", "DownloadStatus"])
+    status_df = pd.DataFrame(statuses, columns=[
+        "Date", "Side", "DownloadStatus", "URL", "RetrievedAtUTC",
+        "HTTPDate", "LastModified", "ETag", "ContentLength", "ContentType", "FileSHA256",
+    ])
     status_df.to_csv(output / "download_status.csv", index=False)
 
     audits: list[dict] = []
@@ -262,6 +329,8 @@ def main() -> int:
             if path.is_file() and path.name != archive.name:
                 zf.write(path, path.name)
         for path in cache.glob("*.bi5"):
+            zf.write(path, f"bi5_cache/{path.name}")
+        for path in cache.glob("*.bi5.meta.json"):
             zf.write(path, f"bi5_cache/{path.name}")
     if args.require_included_count is not None and included != args.require_included_count:
         print(f"RECOVERY INCOMPLETE: expected {args.require_included_count} included dates, got {included}")
