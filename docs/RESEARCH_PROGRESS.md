@@ -156,3 +156,10 @@ The V13 calendar audit now separates two different requirements:
 2. V13.4 feature data: all 245 included dates must additionally have complete 1,440-row full-day BID and ASK files.
 
 The calendar builder now accepts valid partial BI5 payloads when checking the 600-row session rule, records full-day completeness separately, and prevents full-day dataset construction unless every included date has all 1,440 rows on both sides. This avoids incorrectly excluding a valid V2 session merely because quotes outside 08:00–17:59 are unavailable.
+
+
+## 2026-12-21 — second 161-date recovery attempt
+
+- Strict retry run `50700334207` recovered 27/48 original dates, improving on the first attempt's 11/48. The remaining 21 dates are: 2024-02-14, 2024-05-22, 2024-06-05, 2024-06-06, 2024-07-04, 2024-07-05, 2024-07-08, 2024-07-16, 2024-07-17, 2024-07-18, 2024-07-19, 2024-07-22, 2024-07-23, 2024-07-24, 2024-07-25, 2024-07-26, 2024-07-29, 2024-08-07, 2024-08-22, 2024-08-23 and 2024-08-27.
+- The strict 48-date requirement correctly marked the workflow failed and prevented the 161-session parity replay from running. Artifact `17396477907` contains the expanded cache and is retained for a later retry.
+- The independent V13 raw quote recovery workflow `50701843480` is queued and is allowed to proceed despite the incomplete V16 parity attempt.
