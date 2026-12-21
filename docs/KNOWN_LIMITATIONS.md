@@ -15,3 +15,8 @@
 
 
 13. V13.4 strategy filter formulas and rank-selection semantics have now been extracted from notebook source, but the original V8 feature frame, 245-session quotes and exact execution constants still prevent a parity-certified independent replay.
+
+
+13. V13.4 filter formulas and rank-selection semantics are now extracted and documented. The remaining blocker is not the definitions: it is the missing original V8 feature table, exact 245-session quote inputs, and parity of the execution engine.
+14. The 2024 opportunity-anatomy output counts raw scheduled timestamps, not affordable account entries. H has multiple timestamps per session; these are overlapping hypothetical paths, not independent trials or sequential account trades.
+15. The dataset manifest's retrieval timestamp records when the archive was built, not when the source first made the 2024 quotes available. Point-in-time vendor availability is not independently established.
