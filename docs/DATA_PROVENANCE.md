@@ -63,5 +63,5 @@ BI5 timestamps are seconds from midnight and are decoded into timezone-aware UTC
 
 - Notebook source cells 32, 36, 54, and 60–64 were inspected.
 - Frozen A/B/C/D/E/CONTROL filter/method/rank definitions and causal feature formulas are documented in `docs/V13_4_FROZEN_RECONSTRUCTION_SPEC.md`.
-- Pure filter and selection semantics are implemented in `src/silent_rapid/v13_4.py`, with unit tests in `tests/test_v13_4.py`.
+- Pure filter and selection semantics are implemented in `src/silent_rapid/v13_candidates.py`, with unit tests in `tests/test_v13_candidates.py`.
 - This is source-level rule reconstruction only. V8 feature-table, exact `setup12` affordability and `execute81` parity remain outstanding.
