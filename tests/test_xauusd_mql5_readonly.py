@@ -17,6 +17,7 @@ def test_xauusd_preparation_sources_are_read_only():
     for path in MQL5_FILES:
         source = path.read_text(encoding="utf-8")
         assert not ORDER_API.search(source), f"Order API detected in {path.name}"
+        assert not re.search(r"(?i)\\bCTrade\\b", source), f"CTrade wrapper detected in {path.name}"
 
 
 def test_xauusd_signal_monitor_has_demo_and_symbol_allowlist():
