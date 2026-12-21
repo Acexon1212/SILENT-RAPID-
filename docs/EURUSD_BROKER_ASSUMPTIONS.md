@@ -31,13 +31,13 @@ The broker help article describes a $15-per-lot opening handling fee (pro-rated 
 
 A public product-page quote snapshot showed EURUSD bid/ask 1.06656 / 1.06677 (2.1 pips). This is one observation only, not a typical, minimum or historical spread. The research must use timestamped Bid/Ask observations and report spread by session and volatility regime.
 
-## $10 account margin warning
+## $10 account margin illustration
 
 Using the published 100,000 contract size, indicative formula and EURUSD price around 1.0667:
 
-- 0.01 lot at 1:500 requires approximately USD 21.33 margin, before any opening fee.
-- Therefore, if the account minimum is 0.01 lot and 1:500 is the applicable leverage, a USD 10 balance cannot open the minimum position under this formula.
-- This is a conditional blocker, not a final impossibility finding: the account minimum lot, account-specific leverage, margin conversion and MT5 OrderCalcMargin result are still unknown.
+- 0.01 lot at 1:500 requires approximately USD 2.13 margin, before the opening fee.
+- On the simplified published formula, a USD 10 balance appears sufficient for 0.01 lot margin plus the published $0.15 opening fee.
+- This is not a broker-terminal affordability confirmation: account minimum lot, account-specific leverage, margin conversion, any additional reserve requirements and MT5 OrderCalcMargin remain to be checked.
 
 ## Evidence URLs
 
