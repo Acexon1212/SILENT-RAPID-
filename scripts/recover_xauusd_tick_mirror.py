@@ -114,7 +114,7 @@ def aggregate_tick_file(path: Path, start: pd.Timestamp, end: pd.Timestamp) -> p
     if not parts:
         return pd.DataFrame(columns=PRICE_COLUMNS, index=pd.DatetimeIndex([], name="Time"))
     # Re-aggregate chunk-edge minutes so a minute split between chunks is exact.
-    combined = pd.concat(parts).sort_index()
+    combined = pd.concat(parts).sort_index(kind="stable")
     combined = combined.groupby(level=0, sort=True).agg({
         "BID_open": "first", "BID_high": "max", "BID_low": "min", "BID_close": "last",
         "ASK_open": "first", "ASK_high": "max", "ASK_low": "min", "ASK_close": "last",
@@ -170,7 +170,7 @@ def build_dataset(start_date: date, end_date: date, output: Path, cache: Path) -
         print(f"Processed mirror file {index}/{len(sources)}: {path.name}")
     if not aggregates:
         raise RuntimeError("No XAUUSD tick rows were recovered")
-    minutes = pd.concat(aggregates).sort_index()
+    minutes = pd.concat(aggregates).sort_index(kind="stable")
     minutes = minutes.groupby(level=0, sort=True).agg({
         "BID_open": "first", "BID_high": "max", "BID_low": "min", "BID_close": "last",
         "ASK_open": "first", "ASK_high": "max", "ASK_low": "min", "ASK_close": "last",
@@ -219,6 +219,12 @@ def build_dataset(start_date: date, end_date: date, output: Path, cache: Path) -
                         "active_tick_minutes": active_minutes,
                         "status": status,
                     })
+                    if status != "INCLUDED":
+                        # Preserve a late/partial-day quote (for example the
+                        # New Year's reopen) as the next day's causal seed.
+                        if not actual.empty:
+                            prior_bid = float(actual.iloc[-1]["BID_close"])
+                            prior_ask = float(actual.iloc[-1]["ASK_close"])
                     if status == "INCLUDED":
                         full_index = pd.date_range(day_start, periods=1440, freq="min")
                         full = actual.reindex(full_index)
