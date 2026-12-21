@@ -81,7 +81,7 @@ def daily_profitability_diagnostics(
             losing_streak = 0
 
     profitable_days = int(np.count_nonzero(values > 0))
-    target_days = int(np.count_nonzero(hits))
+    target_days = hit_count
     losses = values[values < 0]
     return {
         "sessions": n,
