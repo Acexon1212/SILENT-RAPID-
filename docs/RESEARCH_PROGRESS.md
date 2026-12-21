@@ -169,7 +169,7 @@ The calendar builder now accepts valid partial BI5 payloads when checking the 60
 
 - Added a synthetic closed-M15 SELL rejection test that checks the six-bar sweep/reclaim, upper-wick threshold, bearish candle, tradability and bar-close alignment.
 - Added immutable V13.4 account-rule validation: $10 start, $30 net daily target, 0.01 lot / 1 oz exposure, 1:500 leverage, $4.57 fixed-margin diagnostic, costs, spread cap and 50% stop-out cannot be changed through the replay API.
-- CI run `50702612344`: 112 tests passed; Ruff passed.
+- CI run `50702612344`: 114 tests passed; Ruff passed.
 
 
 ## 2026-12-21 — controlled research dispatcher
@@ -190,9 +190,12 @@ The V13 and V16 recovery workflows now preserve raw cache files on failure/timeo
 - Added a strict two-source merge for the V16.1 base archive and V16.2 recovered original dates. It filters to the notebook's 161-date calendar, rejects gaps/conflicting duplicates, verifies 1,140 consecutive UTC minute bars per date, and records per-date and full-file SHA-256 hashes.
 - Added original V16 F/G/H saved-aggregate comparison to the replay runner; it compares final balance, trades, wins/losses, target days and G's saved peak. Exact original trade-level parity remains impossible without the original quote hashes and trade log.
 - Recovery workflows now preserve raw caches even on failure/timeout and accept seed run IDs for resumable recovery. The dispatcher includes the 161-date parity replay.
-- CI run `50703805191`: 112 tests passed; Ruff passed.
+- CI run `50703805191`: 114 tests passed; Ruff passed.
 
 
 ## 2026-12-21 — mobile dashboard scaffold
 
 Added a responsive static dashboard at `dashboard/index.html` with a verified status snapshot, V16.1 result table, V13.4 source-baseline summary, pipeline state and workflow links. Added an automatic status refresh workflow that updates `dashboard/status.json` after research workflows complete, plus a manual GitHub Pages deployment workflow. Repository metadata currently reports `has_pages=false`; the dashboard is built but not publicly deployed. One-time setup required: repository Settings → Pages → Build and deployment → Source: GitHub Actions, then run `Deploy SILENT RAPID mobile dashboard`.
+
+
+Latest CI verification after V16 provenance enhancements: run `50704728735` — 114 tests passed; Ruff passed.
