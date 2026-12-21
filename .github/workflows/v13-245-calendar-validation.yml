@@ -1,0 +1,69 @@
+name: Validate original V13 245-session calendar
+
+on:
+  workflow_run:
+    workflows:
+      - "Recover original V13 development raw quotes"
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-original-calendar:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download raw BI5 recovery artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p recovery cache_archive/bi5_cache calendar v13_245_full_day
+          RUN_ID="${{ github.event.workflow_run.id }}"
+          for attempt in 1 2 3 4 5; do
+            if gh run download "$RUN_ID" \
+              --repo Acexon1212/SILENT-RAPID- \
+              --name silent-rapid-v13-245-raw-bi5-recovery \
+              --dir recovery; then
+              break
+            fi
+            sleep 5
+          done
+          test -s recovery/v13_245_raw_bi5_cache.zip
+          unzip -q recovery/v13_245_raw_bi5_cache.zip -d cache_archive
+      - name: Reconstruct 245-session date calendar from source rules
+        run: |
+          python scripts/build_v13_245_calendar.py \
+            --cache cache_archive/bi5_cache \
+            --spec data/manifests/v13_245_development_calendar_spec.json \
+            --output calendar
+      - name: Build full-day quote dataset only if calendar matches
+        run: |
+          MATCH=$(python -c 'import json; print(str(json.load(open("calendar/v13_245_development_calendar.json"))["calendar_match_to_notebook"]).lower())')
+          if [ "$MATCH" = "true" ]; then
+            python scripts/build_full_day_dataset.py \
+              --cache cache_archive/bi5_cache \
+              --calendar-manifest calendar/v13_245_development_calendar.json \
+              --output v13_245_full_day \
+              --dataset-name xauusd_v13_245_development_full_day.csv.gz
+          else
+            echo "Original calendar parity not established; preserving audit only."
+          fi
+      - name: Upload calendar audit and any validated dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-v13-245-calendar-validation
+          path: |
+            calendar/
+            v13_245_full_day/
+          if-no-files-found: error
+          retention-days: 90
