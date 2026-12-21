@@ -11,7 +11,7 @@ def write_day(cache, day, *, active=True):
         for minute in range(1440):
             seconds = minute * 60
             open_ = 2_000_000 + offset
-            close = open_ + 5
+            close = open_ + (5 if active else 0)
             low = open_ - (20 if active else 0)
             high = open_ + (20 if active else 0)
             records.append(struct.pack(">6I", seconds, open_, close, low, high, 1))
