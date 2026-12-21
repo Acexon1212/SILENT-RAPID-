@@ -6,10 +6,10 @@ import argparse
 import csv
 import hashlib
 import json
+import lzma
+import struct
 from datetime import date, timedelta
 from pathlib import Path
-
-from scripts.build_full_day_dataset import decode_bi5
 
 
 def sha256_file(path: Path) -> str:
@@ -18,6 +18,21 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def decode_bi5_records(path: Path) -> dict[int, tuple[float, float, float, float]]:
+    payload = lzma.decompress(path.read_bytes())
+    if not payload or len(payload) % 24:
+        raise ValueError(f"{path}: invalid BI5 record length")
+    decoded = {}
+    previous = -1
+    for offset in range(0, len(payload), 24):
+        seconds, open_, close, low, high, _volume = struct.unpack_from(">6I", payload, offset)
+        if seconds >= 86400 or seconds % 60 or seconds <= previous:
+            raise ValueError(f"{path}: invalid or unordered BI5 timestamp")
+        previous = seconds
+        decoded[seconds] = (open_ / 1000.0, high / 1000.0, low / 1000.0, close / 1000.0)
+    return decoded
 
 
 def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
@@ -58,8 +73,8 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
             })
             continue
         try:
-            bid = decode_bi5(bid_path)
-            ask = decode_bi5(ask_path)
+            bid = decode_bi5_records(bid_path)
+            ask = decode_bi5_records(ask_path)
         except (ValueError, OSError, EOFError) as exc:
             records.append({
                 "date": day,
@@ -86,12 +101,14 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
         active_minutes = sum(
             1
             for second in session_seconds
-            if (
+            if second in bid and second in ask and (
                 bid[second][1] > bid[second][2]
                 or ask[second][1] > ask[second][2]
             )
         )
         rows = sum(1 for second in session_seconds if second in bid and second in ask)
+        full_day_seconds = set(range(0, 86400, 60))
+        full_day_complete = set(bid) == full_day_seconds and set(ask) == full_day_seconds
         if rows != 600:
             status = "INCOMPLETE_SESSION"
         else:
@@ -107,6 +124,9 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
             "status": status,
             "session_rows": rows,
             "active_minutes": active_minutes,
+            "bid_full_day_rows": len(bid),
+            "ask_full_day_rows": len(ask),
+            "full_day_complete": full_day_complete,
             "bid_sha256": sha256_file(bid_path),
             "ask_sha256": sha256_file(ask_path),
         })
@@ -121,6 +141,17 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
         and included_dates[0] == spec["original_v5_first_timestamp_utc"][:10]
         and included_dates[-1] == spec["original_v5_last_timestamp_utc"][:10]
     )
+    full_day_missing = [
+        row["date"] for row in records
+        if row["status"] == "INCLUDED" and not row["full_day_complete"]
+    ]
+    full_day_complete = not full_day_missing
+    if calendar_match and full_day_complete:
+        parity_status = "RULE_AND_COUNTS_MATCH_DATE_LIST_UNVERIFIED"
+    elif calendar_match:
+        parity_status = "RULE_MATCH_FULL_DAY_QUOTES_INCOMPLETE"
+    else:
+        parity_status = "UNVERIFIED"
     manifest = {
         "manifest_version": 1,
         "calendar_id": "V13-ORIGINAL-245-DEVELOPMENT-CALENDAR",
@@ -135,8 +166,10 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
         "dataset_id": "V13-ORIGINAL-245-FULL-DAY-QUOTES",
         "included_dates": included_dates,
         "calendar_rule_match": calendar_match,
+        "full_day_quotes_complete_for_all_included": full_day_complete,
+        "full_day_missing_included_dates": full_day_missing,
         "exact_original_date_list_preserved": False,
-        "calendar_parity_status": "RULE_AND_COUNTS_MATCH_DATE_LIST_UNVERIFIED" if calendar_match else "UNVERIFIED",
+        "calendar_parity_status": parity_status,
         "provenance_caveat": "Current recovered BI5 files cannot prove byte-for-byte identity with the original Colab downloads or historical point-in-time availability.",
         "daily_audit": records,
     }
