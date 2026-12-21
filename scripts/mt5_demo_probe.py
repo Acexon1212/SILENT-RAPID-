@@ -25,8 +25,6 @@ def validate_demo_identity(account, expected_login: int, expected_server: str,
         raise RuntimeError("Connected MT5 server is not the allow-listed TradeWill demo server")
     if int(account.trade_mode) != demo_mode:
         raise RuntimeError("Account is not classified by MT5 as DEMO; refusing to continue")
-    if not bool(account.trade_allowed):
-        raise RuntimeError("Trading is disabled by the terminal/account (read-only probe aborted)")
 
 
 def main() -> int:
