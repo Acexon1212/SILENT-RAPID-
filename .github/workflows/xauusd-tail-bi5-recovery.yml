@@ -5,6 +5,7 @@ on:
     branches: [xauusd-demo-preparation]
     paths:
       - ".github/workflows/xauusd-tail-bi5-recovery.yml"
+      - "scripts/recover_xauusd_date_range.py"
   workflow_dispatch:
 
 permissions:
