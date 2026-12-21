@@ -31,16 +31,18 @@ For H, the 3,191 opportunities are repeated intraday candidate timestamps. Their
 
 All figures are price units, not USD account P/L. Median and p90 are reported to reduce sensitivity to extreme tails.
 
-| Candidate | Median MFE | Median MAE | MFE p90 | MAE p90 | Median minutes to first threshold/close |
-|---|---:|---:|---:|---:|---:|
-| F | 4.164 | 5.675 | 12.930 | 14.531 | 5 |
-| G | 9.415 | 13.479 | 29.283 | 31.600 | 165 |
-| H | 5.800 | 7.857 | 23.392 | 25.677 | 74 |
+| Candidate | Median MFE to first exit | Median MAE to first exit | MFE p90 to first exit | MAE p90 to first exit | Median MFE remaining session | Median MAE remaining session | MFE p90 remaining | MAE p90 remaining | Median minutes to first outcome |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| F | 0.648 | 1.757 | 9.120 | 2.448 | 4.164 | 5.675 | 12.930 | 14.531 | 5 |
+| G | 1.940 | 3.648 | 15.590 | 4.350 | 9.415 | 13.479 | 29.283 | 31.600 | 165 |
+| H | 1.880 | 3.640 | 13.700 | 4.450 | 5.800 | 7.857 | 23.392 | 25.677 | 74 |
 
-Mean MFE / MAE:
+Mean MFE / MAE remaining through session close:
 - F: 6.252 / 7.393.
 - G: 14.200 / 15.751.
 - H: 9.815 / 10.866.
+
+MFE/MAE to first exit is the excursion available before the stop/target/session-close outcome. Remaining-session MFE/MAE may occur after a stop or target was already reached and is not necessarily executable for the original entry.
 
 ## Interpretation
 
