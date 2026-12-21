@@ -48,3 +48,16 @@ def test_zero_target_hits_still_have_nonzero_wilson_uncertainty():
     assert upper > 0.0
     assert result["target_hit_rate_ci95_pct"] == [0.0, 0.0]
     assert "Independent Bernoulli" in result["target_hit_rate_wilson_assumption"]
+
+
+def test_post_failure_sessions_are_counted_as_zero_calendar_days():
+    result = daily_profitability_diagnostics(
+        [-1.0, 0.0, 0.0, 0.0], 30.0, observed_sessions=1
+    )
+    assert result["sessions"] == 4
+    assert result["observed_sessions"] == 1
+    assert result["post_failure_zero_days"] == 3
+    assert result["target_days"] == 0
+    assert result["missed_target_days"] == 4
+    assert result["observed_target_hit_rate_pct"] == 0.0
+    assert result["mean_daily_net"] == -0.25
