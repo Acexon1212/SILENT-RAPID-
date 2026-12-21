@@ -77,7 +77,7 @@ def v134_filter_flags(row: Mapping[str, float], utc_hour: int) -> dict[str, bool
 
 def select_v134_entry(
     candidate: V134Candidate,
-    opportunities: Sequence[tuple[int, bool, bool, bool]],
+    opportunities: Sequence[tuple[int, bool, bool] | tuple[int, bool, bool, bool]],
 ) -> V134Selection:
     """Select rank exactly as run133 did.
 
