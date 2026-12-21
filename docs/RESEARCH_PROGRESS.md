@@ -163,3 +163,10 @@ The calendar builder now accepts valid partial BI5 payloads when checking the 60
 - Strict retry run `50700334207` recovered 27/48 original dates, improving on the first attempt's 11/48. The remaining 21 dates are: 2024-02-14, 2024-05-22, 2024-06-05, 2024-06-06, 2024-07-04, 2024-07-05, 2024-07-08, 2024-07-16, 2024-07-17, 2024-07-18, 2024-07-19, 2024-07-22, 2024-07-23, 2024-07-24, 2024-07-25, 2024-07-26, 2024-07-29, 2024-08-07, 2024-08-22, 2024-08-23 and 2024-08-27.
 - The strict 48-date requirement correctly marked the workflow failed and prevented the 161-session parity replay from running. Artifact `17396477907` contains the expanded cache and is retained for a later retry.
 - The independent V13 raw quote recovery workflow `50701843480` is queued and is allowed to proceed despite the incomplete V16 parity attempt.
+
+
+## 2026-12-21 — latest verification
+
+- Added a synthetic closed-M15 SELL rejection test that checks the six-bar sweep/reclaim, upper-wick threshold, bearish candle, tradability and bar-close alignment.
+- Added immutable V13.4 account-rule validation: $10 start, $30 net daily target, 0.01 lot / 1 oz exposure, 1:500 leverage, $4.57 fixed-margin diagnostic, costs, spread cap and 50% stop-out cannot be changed through the replay API.
+- CI run `50702612344`: 108 tests passed; Ruff passed.
