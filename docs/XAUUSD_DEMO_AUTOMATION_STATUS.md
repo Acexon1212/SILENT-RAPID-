@@ -1,0 +1,57 @@
+# XAUUSD demo automation preparation
+
+**Branch:** `xauusd-demo-preparation`  
+**Base:** `main` (Gold research baseline)  
+**Status:** read-only EA preparation; no order execution.
+
+## Scope
+
+This branch returns the active development focus to XAUUSD while keeping the EURUSD work isolated on `eurusd-v1-research` and `demo-ea-preparation`. The existing XAUUSD research, datasets, strategy freeze and broker notes on `main` are preserved.
+
+The new `SilentRapidXAUUSDSignalMonitor.mq5` is a read-only M15 monitor using closed-bar EMA20/EMA50 crossover, RSI14 confirmation and ATR14-based conditional levels. It displays Entry, SL, TP1 (1R) and TP2 (2R). It is an experimental signal monitor, not a validated profitable strategy and not an automated trader.
+
+Hard checks in the monitor:
+- Exact server allow-list: `TradewillGlobal-Server`.
+- Account must report `ACCOUNT_TRADE_MODE_DEMO`.
+- Exact symbol input is `XAUUSD`; if TradeWill uses a suffix (for example `XAUUSD.`), initialization fails until the exact symbol is deliberately reviewed and updated.
+- Closed bars are used for indicator confirmation; the current quote is used only as a provisional entry reference.
+- Spread ceiling defaults to $0.80 as a provisional research assumption, not a verified TradeWill limit.
+- No order submission, modification or close operations exist in this source.
+
+## Broker assumptions and unresolved calibration
+
+The BtcDana Standard XAUUSD profile is only a reference for TradeWill, based on the user's statement that specifications are the same. It is not independently verified against TradeWill's live MT5 symbol properties.
+
+Provisional BtcDana values recorded in the research:
+- Contract size: 100 oz per 1.00 lot.
+- Minimum volume: 0.01 lot; volume step: 0.01.
+- Rules-page price fluctuation: $0.01; tick value: $1 per 1.00 lot.
+- Opening handling fee: $15 per 1.00 lot.
+- Swap shown: -$2 long and -$2 short, with accrual details unresolved.
+- Leverage setting previously reported: 1:500.
+
+There is a material conflict in the earlier broker evidence: the MT5 Specification screen displayed tick size 0.00 and tick value 0, while the Rules page showed $0.01 and $1 per lot. Do not silently resolve this conflict. The read-only script `mt5/InspectXauUsdSpecification.mq5` is retained to query TradeWill's actual terminal properties and hypothetical `OrderCalcProfit` / `OrderCalcMargin` values.
+
+### Small-account affordability gate
+
+At $10 equity, 1% risk is $0.10. If the $15/lot fee is charged once on opening and the minimum lot is 0.01, the fee alone is $0.15. Under that assumption the 1% risk budget is impossible to satisfy at minimum volume, even before spread, stop loss or slippage. The eventual execution engine must reject the trade; it must never raise the risk percentage, round volume up, or omit costs to force an entry.
+
+The $30 daily target is an aspiration only. It cannot override risk, margin, data-quality or account-survival gates.
+
+## Next gates (in order)
+
+1. Compile both read-only MQL5 files with the Windows MetaEditor workflow in this branch.
+2. When desktop MT5 is available, run `InspectXauUsdSpecification.mq5` on the exact TradeWill demo XAUUSD chart and capture its Experts output. Do not share account login details.
+3. Resolve exact symbol name, tick size/value, contract size, min volume/step, fee basis, spread, swap, margin and stop/freeze levels from TradeWill.
+4. Reconcile `OrderCalcProfit` with the broker Rules-page economics. A zero tick value is never interpreted as zero risk.
+5. Backtest only against the frozen research protocol and unseen future data; keep seen samples labelled as development/smoke-test data.
+6. Only after broker calibration and backtest review design a separate demo execution EA with persistent daily controls, broker-aware sizing, margin checks, one-position limit, trade-result verification and a hard live-account prohibition.
+7. Supervised demo dry-run before any unattended demo execution is enabled.
+
+## Safety status
+
+- Current code is read-only.
+- No trades have been sent.
+- No account credentials are stored in the repository.
+- No paid hosting or VPS has been provisioned.
+- Do not merge this branch or enable execution without explicit user approval.
