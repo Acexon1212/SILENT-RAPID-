@@ -24,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out EURUSD research branch
+      - name: Check out the triggering branch
         uses: actions/checkout@v4
         with:
-          ref: eurusd-v1-research
+          ref: ${{ github.ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
