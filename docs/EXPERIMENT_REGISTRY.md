@@ -21,3 +21,7 @@ Do not overwrite earlier rows. Append a new row and link its full report/artifac
 
 
 | SR-V134-SOURCE-AUDIT | Extract V13.4 A–E/CONTROL definitions from notebook cells 48A–48B and 49A | Original notebook source; 245-session data not currently available | Six frozen configurations; causal filter formulas and rank semantics documented; no new P/L run | Source audit only; no independent parity | Complete source extraction; implementation blocked on feature/data and execution parity gates |
+
+
+| SR-DATA-MANIFEST-V161 | Immutable file + per-session SHA-256 manifest | 2024 V16.1 recovered M1 BID/ASK | 178 sessions, 202,920 rows; dataset SHA-256 25a013b53fda41f6e8ebb34c799004fcd71aeb357f66077bce515bcbd1fa2278 | PASS: manifest artifact 17395111188; artifact digest 0c0a70fc2b0bd767571e1fe0edb622845401b1f378237c3db1dbb02f238fd617 | Proxy-feed provenance caveat remains |
+| SR-V13.4-SPEC-RECOVERY | Extract frozen A–E and CONTROL definitions | Original notebook cells 48A/48B/49A | Six unchanged candidate tuples documented | SPEC RECOVERED; execution not yet reproduced | Requires original V8 feature pickle / exact feature pipeline and 245-session data |
