@@ -1,6 +1,6 @@
 import pandas as pd
 
-from scripts.run_v13_4_candidates import load_full_day_csv, run
+from scripts.run_v13_4_candidates import json_safe, load_full_day_csv, run
 
 
 def test_load_full_day_csv_parses_blank_timestamp_column_as_utc(tmp_path):
@@ -41,3 +41,11 @@ def test_v13_4_runner_exports_all_candidates_and_filter_audit(tmp_path):
     assert audit["evaluated_sessions"] == 1
     assert (output / "run_manifest.json").exists()
     assert (output / "v13_4_sell_signal_features.csv").exists()
+
+
+def test_json_safe_converts_non_finite_values_to_null():
+    import json
+    value = {"nested": [float("nan"), float("inf"), 2.5]}
+    safe = json_safe(value)
+    assert safe == {"nested": [None, None, 2.5]}
+    assert json.loads(json.dumps(safe, allow_nan=False)) == safe
