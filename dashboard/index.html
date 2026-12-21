@@ -81,6 +81,10 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding:16px 4px;color:v
     <p class="muted">Ruff passed. This verifies software behavior, not a predictive trading edge or profitability.</p>
   </article>
   <article class="card">
+    <h2>Latest workflow runs</h2>
+    <div class="links" id="latestRuns"><span class="muted">Workflow activity will appear after the next completed run.</span></div>
+  </article>
+  <article class="card">
     <h2>Research controls and records</h2>
     <div class="links" id="links"></div>
   </article>
@@ -109,6 +113,10 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding:16px 4px;color:v
    "<p><b>V13 245 data:</b> "+s.pipeline.v13_245_raw_recovery+"</p>"+
    "<p><b>V13.4 engine:</b> "+s.pipeline.v13_4_engine+"</p>"+
    "<p><b>Dispatcher:</b> "+s.pipeline.dispatcher+"</p>";
+  const latest=Object.entries(s.latest_runs||{}).map(([key,run])=>
+   "<a href='"+run.url+"' target='_blank' rel='noopener'><b>"+key.replaceAll("_"," ")+"</b><br><span class='small'>"+(run.conclusion||run.status)+" · run "+run.run_id+"</span></a>"
+  ).join("");
+  document.getElementById("latestRuns").innerHTML=latest||"<span class='muted'>No workflow runs recorded yet.</span>";
   const rows=s.v16_178_results.map(r=>{
    const rate=r.trades?((100*r.wins/r.trades).toFixed(1)+"%"):"—";
    const cls=r.net<0?"loss":"positive";
