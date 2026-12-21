@@ -133,8 +133,9 @@ def build_calendar(cache: Path, spec_path: Path, output: Path) -> dict:
         "expected_included_sessions": expected_included,
         "dataset_id": "V13-ORIGINAL-245-FULL-DAY-QUOTES",
         "included_dates": included_dates,
-        "calendar_match_to_notebook": calendar_match,
-        "calendar_parity_status": "MATCHED" if calendar_match else "UNVERIFIED",
+        "calendar_rule_match": calendar_match,
+        "exact_original_date_list_preserved": False,
+        "calendar_parity_status": "RULE_AND_COUNTS_MATCH_DATE_LIST_UNVERIFIED" if calendar_match else "UNVERIFIED",
         "provenance_caveat": "Current recovered BI5 files cannot prove byte-for-byte identity with the original Colab downloads or historical point-in-time availability.",
         "daily_audit": records,
     }
