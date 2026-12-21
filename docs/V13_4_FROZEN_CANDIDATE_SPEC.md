@@ -109,3 +109,8 @@ If original 245-session quotes/features cannot be recovered, report parity as un
 ## Original development calendar provenance
 
 The source V5 notebook output (cell 20) reports 248 complete sessions with 600 one-minute rows each from 08:00 to 17:59 UTC, and three inactive sessions excluded: 2025-12-25, 2026-01-01 and 2026-04-03. The resulting 245-session development sample spans 2025-12-23 through 2026-12-18. The original standalone 245-date list was not preserved. GitHub reconstructs it from raw BI5 quotes using these source rules; a matching count and endpoints is a rule/aggregate match, not independent exact date-list parity.
+
+
+## GitHub reference implementation status
+
+The source-derived feature builder is `src/silent_rapid/v13_4_features.py`; the frozen one-trade-per-day account replay is `src/silent_rapid/v13_4_replay.py`; the all-candidate report runner is `scripts/run_v13_4_candidates.py`. The replay compares all 12 candidate/margin variants against saved V13.4 cell 64 aggregates and first-trade references. This is aggregate comparison only because the original full date list, Colab quote files and per-trade hashes were not preserved.
