@@ -52,14 +52,6 @@ def opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[
                     if len(prior60) == 60 else None
                 )
 
-                future = session.bars[i:]
-                ask_highs = [float(row[5]) for row in future]
-                ask_lows = [float(row[6]) for row in future]
-                mfe = max(0.0, entry - min(ask_lows))
-                mae = max(0.0, max(ask_highs) - entry)
-                mfe_index = min(range(len(ask_lows)), key=lambda k: ask_lows[k])
-                mae_index = max(range(len(ask_highs)), key=lambda k: ask_highs[k])
-
                 gross_target = candidate.target + config.round_trip_cost
                 first_hit = "SESSION_CLOSE"
                 exit_index = len(session.bars) - 1
@@ -86,6 +78,23 @@ def opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[
                         first_hit, exit_index = "TP", j
                         break
 
+                # Trade-horizon excursions stop at the first modeled exit.
+                # Full remaining-session excursions are kept separately as market context.
+                trade_path = session.bars[i:exit_index + 1]
+                session_path = session.bars[i:]
+                trade_ask_highs = [float(row[5]) for row in trade_path]
+                trade_ask_lows = [float(row[6]) for row in trade_path]
+                session_ask_highs = [float(row[5]) for row in session_path]
+                session_ask_lows = [float(row[6]) for row in session_path]
+                mfe_trade = max(0.0, entry - min(trade_ask_lows))
+                mae_trade = max(0.0, max(trade_ask_highs) - entry)
+                mfe_session = max(0.0, entry - min(session_ask_lows))
+                mae_session = max(0.0, max(session_ask_highs) - entry)
+                mfe_trade_index = min(range(len(trade_ask_lows)), key=lambda k: trade_ask_lows[k])
+                mae_trade_index = max(range(len(trade_ask_highs)), key=lambda k: trade_ask_highs[k])
+                mfe_session_index = min(range(len(session_ask_lows)), key=lambda k: session_ask_lows[k])
+                mae_session_index = max(range(len(session_ask_highs)), key=lambda k: session_ask_highs[k])
+
                 records.append({
                     "date": session.date,
                     "candidate": name,
@@ -100,10 +109,14 @@ def opportunity_rows(sessions, config: AccountConfig = AccountConfig()) -> list[
                     "stop_distance": candidate.stop,
                     "net_target_parameter": candidate.target,
                     "gross_target_distance_including_modeled_cost": round(gross_target, 5),
-                    "mfe_price_units": round(mfe, 5),
-                    "mae_price_units": round(mae, 5),
-                    "minutes_to_mfe": mfe_index,
-                    "minutes_to_mae": mae_index,
+                    "mfe_until_first_exit": round(mfe_trade, 5),
+                    "mae_until_first_exit": round(mae_trade, 5),
+                    "minutes_to_mfe_until_first_exit": mfe_trade_index,
+                    "minutes_to_mae_until_first_exit": mae_trade_index,
+                    "mfe_remaining_session": round(mfe_session, 5),
+                    "mae_remaining_session": round(mae_session, 5),
+                    "minutes_to_mfe_remaining_session": mfe_session_index,
+                    "minutes_to_mae_remaining_session": mae_session_index,
                     "first_threshold_outcome": first_hit,
                     "minutes_to_first_outcome": exit_index - i,
                     "intrabar_ambiguous": ambiguous,
