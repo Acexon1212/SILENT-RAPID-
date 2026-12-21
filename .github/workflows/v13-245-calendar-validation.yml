@@ -52,7 +52,7 @@ jobs:
           if [ -n "$ARCHIVE" ]; then
             unzip -q "$ARCHIVE" -d cache_archive
           fi
-          find recovery cache_archive -type f \
+          find recovery -type f \
             \( -name '*.bi5' -o -name '*.bi5.meta.json' \) \
             -exec cp {} cache_archive/bi5_cache/ \;
           test -d cache_archive/bi5_cache
