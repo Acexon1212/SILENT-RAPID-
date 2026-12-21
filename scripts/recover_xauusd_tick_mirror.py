@@ -182,7 +182,9 @@ def build_dataset(start_date: date, end_date: date, output: Path, cache: Path) -
     dataset = output / "xauusd_tick_mirror_m1_full_day.csv.gz"
     daily_audit = []
     included = []
-    prior_bid = prior_ask = None
+    prior_rows = minutes.loc[minutes.index < start]
+    prior_bid = float(prior_rows.iloc[-1]["BID_close"]) if not prior_rows.empty else None
+    prior_ask = float(prior_rows.iloc[-1]["ASK_close"]) if not prior_rows.empty else None
     day = start_date
     with dataset.open("wb") as raw:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as zipped:
@@ -202,7 +204,9 @@ def build_dataset(start_date: date, end_date: date, output: Path, cache: Path) -
                         (actual["BID_high"] > actual["BID_low"])
                         | (actual["ASK_high"] > actual["ASK_low"])
                     ).sum()) if not actual.empty else 0
-                    if session_rows != 600:
+                    if day.isoformat() in INACTIVE_EXPECTED and session_rows == 0:
+                        status = "INACTIVE"
+                    elif session_rows != 600:
                         status = "INCOMPLETE_08_18_SESSION"
                     elif active_minutes == 0:
                         status = "INACTIVE"
@@ -221,11 +225,7 @@ def build_dataset(start_date: date, end_date: date, output: Path, cache: Path) -
                         missing_mask = full["BID_open"].isna()
                         synthetic_count = int(missing_mask.sum())
                         if prior_bid is None or prior_ask is None:
-                            first_valid = full.dropna(subset=["BID_close", "ASK_close"])
-                            if first_valid.empty:
-                                raise ValueError(f"{day}: no quote available for carry-forward")
-                            prior_bid = float(first_valid.iloc[0]["BID_open"])
-                            prior_ask = float(first_valid.iloc[0]["ASK_open"])
+                            raise ValueError(f"{day}: no prior quote available; refusing future-price backfill")
                         for row_index in range(len(full)):
                             if pd.isna(full.iloc[row_index]["BID_open"]):
                                 for column in PRICE_COLUMNS[:4]:
@@ -260,6 +260,7 @@ def build_dataset(start_date: date, end_date: date, output: Path, cache: Path) -
     calendar_match = (
         complete_sessions == 245
         and set(inactive_dates) == INACTIVE_EXPECTED
+        and bool(included)
         and included[0]["date"] == "2025-12-23"
         and included[-1]["date"] == "2026-12-18"
     )
