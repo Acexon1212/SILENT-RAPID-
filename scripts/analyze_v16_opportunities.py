@@ -20,7 +20,7 @@ from silent_rapid.v16_replay import AccountConfig, CANDIDATES
 def causal_features(session, index: int) -> dict:
     """Compute only entry-time or earlier features; never read bars[index:] for features."""
     bars = session.bars
-    prior = bars[max(0, index - 60):index]
+    prior = bars[max(0, index - 61):index]
     closes = [float(row[3]) for row in prior]
     ranges = [float(row[1]) - float(row[2]) for row in prior]
     spreads = [
@@ -53,8 +53,8 @@ def causal_features(session, index: int) -> dict:
         return sum(values[-period:]) / period
 
     previous_close = closes[-1] if closes else None
-    high60 = max((float(row[1]) for row in prior), default=None)
-    low60 = min((float(row[2]) for row in prior), default=None)
+    high60 = max((float(row[1]) for row in prior[-60:]), default=None)
+    low60 = min((float(row[2]) for row in prior[-60:]), default=None)
     width60 = high60 - low60 if high60 is not None and low60 is not None else None
     location60 = (
         (previous_close - low60) / width60
