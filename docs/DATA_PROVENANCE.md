@@ -52,8 +52,16 @@ The notebook records a zero-mismatch schedule assertion against `sessions151`, b
 - Rows: 202,920 across 178 sessions; each session has 1,140 consecutive one-minute rows from 01:00:00 through 19:59:00 UTC.
 - First timestamp: 2024-01-02 01:00:00 UTC. Last: 2024-12-31 19:59:00 UTC.
 - Coverage audit: 262 weekdays, 178 INCLUDED, 81 MISSING_DOWNLOAD, 3 INACTIVE.
-- The generated manifest contains a canonical row SHA-256 for every included date and is stored as a workflow artifact; a workflow update is committing the manifest into `data/manifests/v161_2024_dataset_manifest.json`.
+- The generated manifest contains a canonical row SHA-256 for every included date and is stored as a workflow artifact; the manifest is preserved in GitHub Actions artifact `silent-rapid-v161-2024-dataset-manifest` (artifact ID `17395470521`, SHA-256 `75990205fe20b3958286be820173f34b0052aeb2c96d7c8ece363a913f091e83`). It is not yet committed as a repository file.
 
 ### Timestamp and point-in-time limitation
 
 BI5 timestamps are seconds from midnight and are decoded into timezone-aware UTC timestamps. The 2026-12-21 value above is the retrieval/manifest-generation time, not the time the historical quotes first became available to market participants. Dukascopy does not provide a point-in-time publication timestamp in this dataset. This archive therefore cannot establish that every row was publicly available at the exact historical decision time, nor does it represent BTCDana-native executable quotes. The 2024 dataset is historical price evidence with this provenance limitation, not a point-in-time news or vendor-availability dataset.
+
+
+### V13.4 source reconstruction added
+
+- Notebook source cells 32, 36, 54, and 60–64 were inspected.
+- Frozen A/B/C/D/E/CONTROL filter/method/rank definitions and causal feature formulas are documented in `docs/V13_4_FROZEN_RECONSTRUCTION_SPEC.md`.
+- Pure filter and selection semantics are implemented in `src/silent_rapid/v13_4.py`, with unit tests in `tests/test_v13_4.py`.
+- This is source-level rule reconstruction only. V8 feature-table, exact `setup12` affordability and `execute81` parity remain outstanding.
