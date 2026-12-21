@@ -18,7 +18,7 @@
   },
   "verification": {
     "latest_ci_run_id": "50703805191",
-    "tests_passed": 112,
+    "tests_passed": 114,
     "ruff": "passed",
     "software_validation_only": true
   },
