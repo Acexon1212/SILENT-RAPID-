@@ -100,3 +100,8 @@ Recovery workflow `50701843480` is in progress. Its output will include raw-file
 ### Per-file retrieval metadata
 
 The range-recovery script now records, for future downloads, per-file retrieval time, source URL, HTTP Date, Last-Modified, ETag, Content-Length, Content-Type and file SHA-256 in CSV and `.meta.json` sidecars. These headers document the transport response and file identity; they do **not** prove when the historical prices first became available to market participants. The currently running V13 recovery job `50701843480` started before this metadata enhancement, so its first artifact will not contain the new per-file header sidecars; any retry will.
+
+
+### V16 recovery provenance enhancement
+
+The V16 2024 BI5 recovery script now records per-file retrieval time, HTTP Date, Last-Modified, ETag, Content-Length, Content-Type and SHA-256 sidecars; the daily audit also includes BID/ASK raw-file hashes and a recovery manifest. The next cache-seeded V16 retry will attach this metadata to newly downloaded files. Previously cached files from attempts 1–2 have checksums but no historical HTTP headers. As above, transport headers are not proof of when the data was first available historically.
