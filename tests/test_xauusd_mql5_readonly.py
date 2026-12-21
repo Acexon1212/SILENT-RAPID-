@@ -35,3 +35,15 @@ def test_xauusd_diagnostic_refuses_wrong_account_or_symbol():
     assert 'accountCurrency != "USD"' in source
     assert "OrderCalcProfit" in source
     assert "OrderCalcMargin" in source
+
+
+
+def test_tradeWill_xauusd_probe_is_demo_only_and_read_only():
+    source = (ROOT / "scripts" / "mt5_xauusd_demo_probe.py").read_text(encoding="utf-8")
+    assert 'EXPECTED_SERVER = "TradewillGlobal-Server"' in source
+    assert 'EXPECTED_SYMBOL = "XAUUSD"' in source
+    assert "ACCOUNT_TRADE_MODE_DEMO" in source
+    assert "order_calc_profit" in source
+    assert "order_calc_margin" in source
+    assert ".order_send(" not in source
+    assert '"order_submission": "PROHIBITED"' in source
