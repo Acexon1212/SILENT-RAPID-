@@ -27,3 +27,6 @@ Negative outcomes remain part of the research record. A new version may address 
 
 
 | SR-V16-RECOVERY-48-TRY2 | Retry original 48 dates using partial cache, 2 workers and 5 attempts | 27/48 recovered; 21 still missing (mostly July 2024 and several May/June/August dates) | Still incomplete; strict count gate prevented parity replay. Artifact 17396477907 retained for another bounded retry after independent V13 recovery |
+
+
+| SR-V13.4-SAVED-245 | Original V13.4 A–E/CONTROL candidate challenge | Notebook cell 64 source-reported 245-session development sample | All 12 candidate/margin variants achieved only 0–2 daily $30 targets; none passed the 245-session challenge | Historically selected development candidates failed the continuous daily-target objective; independent GitHub reproduction remains pending |
