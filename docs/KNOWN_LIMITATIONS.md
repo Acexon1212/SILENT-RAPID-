@@ -20,3 +20,7 @@
 13. V13.4 filter formulas and rank-selection semantics are now extracted and documented. The remaining blocker is not the definitions: it is the missing original V8 feature table, exact 245-session quote inputs, and parity of the execution engine.
 14. The 2024 opportunity-anatomy output counts raw scheduled timestamps, not affordable account entries. H has multiple timestamps per session; these are overlapping hypothetical paths, not independent trials or sequential account trades.
 15. The dataset manifest's retrieval timestamp records when the archive was built, not when the source first made the 2024 quotes available. Point-in-time vendor availability is not independently established.
+
+
+16. The original V16 notebook reads full-day raw quotes but filters to 01:00–19:59 UTC before building execution bars. The parity dataset therefore requires 1,140 rows/session, not 1,440. A full-day loader exists for diagnostics only and is not the V16 parity path.
+17. The first 48-date recovery attempt did not download any missing dates because the workflow script had a syntax error before the recovery loop. That artifact is empty/not accepted; the corrected bounded run is pending.
