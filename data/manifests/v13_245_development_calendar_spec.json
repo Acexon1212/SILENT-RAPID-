@@ -1,0 +1,40 @@
+{
+  "manifest_id": "V13-245-DEVELOPMENT-CALENDAR-SPEC",
+  "source_notebook": "SILENT_RAPID.ipynb",
+  "source_cells": [
+    11,
+    19,
+    20,
+    29,
+    31,
+    36,
+    54,
+    60,
+    64,
+    68,
+    76
+  ],
+  "date_range": {
+    "start_inclusive": "2025-12-23",
+    "end_inclusive": "2026-12-18"
+  },
+  "weekday_dates_expected": 259,
+  "original_v2_complete_sessions": 248,
+  "session_window_utc": {
+    "start_inclusive": "08:00:00",
+    "end_inclusive": "17:59:00"
+  },
+  "rows_per_complete_session": 600,
+  "original_v5_inactive_dates": [
+    "2025-12-25",
+    "2026-01-01",
+    "2026-04-03"
+  ],
+  "expected_inactive_sessions": 3,
+  "expected_final_v13_development_sessions": 245,
+  "original_v5_first_timestamp_utc": "2025-12-23T08:00:00+00:00",
+  "original_v5_last_timestamp_utc": "2026-12-18T17:59:00+00:00",
+  "derivation_rule": "Among weekday dates in the range, require exactly 600 consecutive one-minute rows in the 08:00–17:59 UTC window (V2 session builder); then exclude the three source-reported inactive dates (V5 cell 20). The remaining dates form the original 245-session development calendar.",
+  "parity_gate": "Rebuild the date set from recovered raw quotes. Require exactly 248 complete 600-row sessions, the same three inactive dates, and 245 included sessions. If any check differs, calendar parity remains unverified; do not force the count by dropping arbitrary dates.",
+  "caveat": "This is a source-derived calendar specification, not the recovered quote dataset. Re-downloaded Dukascopy quotes may differ from the original Colab bytes or historical availability."
+}
