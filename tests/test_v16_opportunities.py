@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from silent_rapid.v16_data import load_v161_sessions
-from silent_rapid.v16_replay import AccountConfig, Session, CANDIDATES
+from silent_rapid.v16_replay import AccountConfig, Session
 from scripts.analyze_v16_opportunities import opportunity_rows
 
 
