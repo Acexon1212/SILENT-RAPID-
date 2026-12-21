@@ -40,3 +40,11 @@ def test_longest_consecutive_loss_days():
 def test_rejects_invalid_diagnostic_inputs(daily, target, kwargs):
     with pytest.raises(ValueError):
         daily_profitability_diagnostics(daily, target, **kwargs)
+
+def test_zero_target_hits_still_have_nonzero_wilson_uncertainty():
+    result = daily_profitability_diagnostics([0.0] * 242, 30.0)
+    lower, upper = result["target_hit_rate_wilson95_pct"]
+    assert lower == 0.0
+    assert upper > 0.0
+    assert result["target_hit_rate_ci95_pct"] == [0.0, 0.0]
+    assert "Independent Bernoulli" in result["target_hit_rate_wilson_assumption"]
