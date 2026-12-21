@@ -19,7 +19,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   manifest:
@@ -46,6 +46,17 @@ jobs:
             source/xauusd_2024_m1_bid_ask_included.csv.gz \
             --audit source/data_quality_audit.csv \
             --output manifest/dataset_manifest.json
+      - name: Commit versioned dataset manifest
+        run: |
+          mkdir -p data/manifests
+          cp manifest/dataset_manifest.json data/manifests/v161_2024_dataset_manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/manifests/v161_2024_dataset_manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add immutable V16.1 2024 dataset manifest"
+            git push
+          fi
       - name: Upload immutable manifest
         uses: actions/upload-artifact@v4
         with:
