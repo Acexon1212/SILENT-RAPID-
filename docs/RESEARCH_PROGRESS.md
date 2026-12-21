@@ -138,3 +138,12 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - Added tests for no-future alignment, prior-six-bar calculation, session boundaries and candidate filter combinations.
 - CI run `50700610098`: 97 tests passed; Ruff passed. Latest boolean-assertion cleanup run `50700666791` is queued.
 - This is a source-derived feature implementation, not a completed V13.4 account replay. The exact original 245-date list and quote hashes are not preserved; the 245-session raw data recovery workflow will run after the V16 recovery attempt completes.
+
+
+## 2026-12-21 — V13.4 frozen replay engine implemented
+
+- Added `src/silent_rapid/v13_4_replay.py` implementing the source-defined one-trade-per-day engine, SELL-only M15 rejection signals, ATR14×1 stop, 3R target, rank-3 ORIGINAL_THIRD/FILTERED_THIRD selection, affordability checks, $30 net cap and continuous account balance.
+- Added all six frozen candidates A–E and CONTROL, both margin models, and the 12 saved notebook aggregate baselines from V13.4 cell 64. Baseline comparison includes final/peak balance, trades, wins/losses, target days, failure state and first trade date/net result.
+- Added `scripts/run_v13_4_candidates.py` to load the recovered full-day quote archive, build causal features, run all 12 variants and export summary, daily, trade and manifest files.
+- Added a downstream GitHub Actions workflow that will run the frozen candidates only when the recovered 245-session calendar passes its source-rule/aggregate checks. The report explicitly labels aggregate-only comparison; it will not claim exact quote/date parity.
+- CI run `50701257025`: 103 tests passed; Ruff passed. Run `50701287977` completed all steps successfully.
