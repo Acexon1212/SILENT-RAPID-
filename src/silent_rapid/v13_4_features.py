@@ -105,6 +105,7 @@ def build_v13_4_features(full_day: pd.DataFrame) -> pd.DataFrame:
         m15 = _timeframe_features(_resample_bid(day, 15), "M15")
 
         base = day.copy()
+        base.index.name = None
         base["Time"] = base.index
         m5 = m5.rename(columns={key: f"M5_{key}" for key in m5.columns if not key.startswith("M5_")})
         m15 = m15.rename(columns={key: f"M15_{key}" for key in m15.columns if not key.startswith("M15_")})
