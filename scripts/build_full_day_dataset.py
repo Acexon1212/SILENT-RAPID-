@@ -71,11 +71,11 @@ def included_dates(calendar: dict) -> list[str]:
     return dates
 
 
-def build_full_day_dataset(cache: Path, calendar_path: Path, output: Path) -> dict:
+def build_full_day_dataset(cache: Path, calendar_path: Path, output: Path, dataset_name: str | None = None) -> dict:
     calendar = json.loads(calendar_path.read_text(encoding="utf-8"))
     dates = included_dates(calendar)
     output.mkdir(parents=True, exist_ok=True)
-    dataset = output / "xauusd_2024_m1_bid_ask_full_day_original161.csv.gz"
+    dataset = output / (dataset_name or "xauusd_2024_m1_bid_ask_full_day_original161.csv.gz")
     sessions = []
     total_rows = 0
 
@@ -132,7 +132,7 @@ def build_full_day_dataset(cache: Path, calendar_path: Path, output: Path) -> di
 
     manifest = {
         "manifest_version": 1,
-        "dataset_id": "V16-ORIGINAL-161-FULL-DAY-RECONSTRUCTION",
+        "dataset_id": calendar.get("dataset_id", "V16-ORIGINAL-161-FULL-DAY-RECONSTRUCTION"),
         "source": "Dukascopy XAUUSD BI5 BID/ASK historical candles",
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "calendar_manifest": calendar_path.name,
@@ -166,8 +166,9 @@ def main() -> int:
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--calendar-manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("artifacts/v16_full_day"))
+    parser.add_argument("--dataset-name", default=None)
     args = parser.parse_args()
-    build_full_day_dataset(args.cache, args.calendar_manifest, args.output)
+    build_full_day_dataset(args.cache, args.calendar_manifest, args.output, args.dataset_name)
     return 0
 
 
