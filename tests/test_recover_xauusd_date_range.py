@@ -36,3 +36,4 @@ def test_recovery_reuses_cached_bid_ask_files_without_network(tmp_path):
     )
     assert summary["dates_with_both_valid_raw_files"] == 1
     assert summary["cache_file_count"] == 2
+    assert summary["sidecar_metadata_count"] == 0
