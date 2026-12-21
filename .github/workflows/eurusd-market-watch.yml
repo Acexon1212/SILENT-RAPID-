@@ -11,6 +11,12 @@ on:
         required: true
         default: "3"
         type: string
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/eurusd-market-watch.yml"
+      - "scripts/eurusd_live_watch.py"
+      - "src/silent_rapid/eurusd/**"
 
 permissions:
   contents: read
