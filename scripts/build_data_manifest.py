@@ -61,7 +61,7 @@ def build_manifest(dataset: Path, audit: Path | None = None) -> dict:
         digest = hashlib.sha256()
         for row in rows:
             digest.update(row)
-            digest.update(b"\\n")
+            digest.update(b"\n")
         sessions.append({
             "date": day,
             "rows": len(rows),
@@ -109,7 +109,7 @@ def main() -> int:
     args = parser.parse_args()
     manifest = build_manifest(args.dataset, args.audit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "dataset_sha256": manifest["dataset_file_sha256"],
         "sessions": manifest["session_count"],
