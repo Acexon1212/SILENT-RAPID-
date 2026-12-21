@@ -75,3 +75,11 @@ The latest research tests and Ruff workflow passed on commit `0ed85b4aa0cd89cb43
 **Status: NO STRATEGY PROMOTED. PROFITABILITY UNPROVEN. DATA PARITY BLOCKED.**
 
 The next meaningful breakthrough must be a fully reproducible strategy replay with credible positive net expectancy and robust chronological out-of-sample evidence. The $30/day objective remains a research hurdle, not a promised return.
+
+## Risk-budget incompatibility discovered in the frozen V13.4 assumptions
+
+The V13.4 account model starts at **$10**, uses **0.01 lot / 1 oz exposure**, and models round-trip costs of **$0.35** ($0.15 entry fee + $0.15 exit fee + $0.05 exit slippage per ounce). A 1% risk budget on $10 is only **$0.10**. Therefore, the modeled round-trip cost alone is **3.5% of starting equity**, before any stop-distance loss. Under these assumptions, no 0.01-lot trade can satisfy a 1% total-risk budget, even with a zero price move.
+
+This is an arithmetic result from the frozen notebook model, **not a verified TradeWill fee quote**. TradeWill's actual XAUUSD contract, commission, tick value and minimum volume must be inspected separately. The V13.4 replay now reports the modeled cost floor and per-trade planned risk as explicit diagnostics; it does not silently claim 1% risk compliance.
+
+**Engineering decision:** do not combine the $10 starting balance, fixed 0.01 lot, the V13.4 cost assumptions and a 1% risk cap as if they were mutually compatible. The risk budget must be feasible before any candidate can qualify for demo evaluation.
