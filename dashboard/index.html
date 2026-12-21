@@ -110,7 +110,9 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding:16px 4px;color:v
   document.getElementById("pipeline").innerHTML=
    "<p><b>V16 178 replay:</b> "+s.pipeline.v16_178_replay+"</p>"+
    "<p><b>V16 original 161:</b> "+s.pipeline.v16_161_recovery+"</p>"+
+   "<p><b>V16 161 parity:</b> "+(s.pipeline.v16_161_parity||"not run")+"</p>"+
    "<p><b>V13 245 data:</b> "+s.pipeline.v13_245_raw_recovery+"</p>"+
+   "<p><b>V13 calendar:</b> "+(s.pipeline.v13_245_calendar_validation||"pending")+"</p>"+
    "<p><b>V13.4 engine:</b> "+s.pipeline.v13_4_engine+"</p>"+
    "<p><b>Dispatcher:</b> "+s.pipeline.dispatcher+"</p>";
   const latest=Object.entries(s.latest_runs||{}).map(([key,run])=>
