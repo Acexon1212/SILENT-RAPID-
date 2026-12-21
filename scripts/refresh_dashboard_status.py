@@ -99,7 +99,7 @@ def main() -> None:
     if raw and raw.get("url"):
         status["links"]["active_v13_recovery"] = raw["url"]
 
-    status_path.write_text(json.dumps(status, indent=2) + "\\n", encoding="utf-8")
+    status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "updated_at_utc": status["updated_at_utc"],
         "latest_runs": latest_runs,
