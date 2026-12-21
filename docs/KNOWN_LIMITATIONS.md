@@ -12,3 +12,6 @@
 10. Perfect-hindsight V14.1 results are oracle upper-bound analysis only.
 11. V13.4 A–E/CONTROL labels do not yet provide enough formula detail for exact reconstruction.
 12. The current research system is not a live execution bot and must not be described as one.
+
+
+13. V13.4 strategy filter formulas and rank-selection semantics have now been extracted from notebook source, but the original V8 feature frame, 245-session quotes and exact execution constants still prevent a parity-certified independent replay.
