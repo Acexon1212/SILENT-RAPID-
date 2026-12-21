@@ -1,0 +1,41 @@
+name: TradeWill MT5 demo read-only connection check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tradewill-mt5-demo-probe
+  cancel-in-progress: false
+
+jobs:
+  read-only-demo-probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install MetaTrader 5 terminal
+        shell: powershell
+        run: |
+          $installer = Join-Path $env:TEMP "mt5setup.exe"
+          Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList @("/auto", "/path:C:\mt5") -Wait
+          if (-not (Test-Path "C:\mt5\terminal64.exe")) {
+            throw "MetaTrader 5 terminal installation was not found at C:\mt5\terminal64.exe"
+          }
+      - name: Install official Python integration
+        run: python -m pip install MetaTrader5
+      - name: Verify TradeWill demo identity and read EURUSD properties
+        env:
+          MT5_LOGIN: ${{ secrets.MT5_LOGIN }}
+          MT5_PASSWORD: ${{ secrets.MT5_PASSWORD }}
+          MT5_SERVER: ${{ secrets.MT5_SERVER }}
+          MT5_TERMINAL_PATH: C:\mt5\terminal64.exe
+        run: python scripts/mt5_demo_probe.py
