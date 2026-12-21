@@ -414,7 +414,29 @@ def run_v13_4(
         else math.inf if gross_wins > 0 else 0.0
     )
     processed_sessions = len(daily)
-    missed_target_days = processed_sessions - target_days
+    unprocessed_sessions = len(selected) - processed_sessions
+    if unprocessed_sessions:
+        # Once the simulated account fails, later calendar sessions are zero
+        # P/L outcomes, not missing observations or silently dropped days.
+        for day, _times, _bars, _atr, _candidates in selected[processed_sessions:]:
+            daily_profits.append(0.0)
+            daily.append({
+                "Date": day,
+                "StartBalance": balance,
+                "DailyNetProfit": 0.0,
+                "EndBalance": balance,
+                "Trades": 0,
+                "Wins": 0,
+                "Losses": 0,
+                "MarginRejectedEntries": 0,
+                "FilteredBeforeEntry": False,
+                "InsufficientRank": 0,
+                "TargetReached": False,
+                "MissedTarget": True,
+                "Failed": True,
+                "SessionStatus": "UNPROCESSED_AFTER_ACCOUNT_FAILURE",
+            })
+    missed_target_days = len(selected) - target_days
 
     any_future_setup = False
     any_future_affordable = False
@@ -442,7 +464,9 @@ def run_v13_4(
     else:
         challenge_status = "MISSED_DAILY_TARGET"
 
-    daily_diagnostics = daily_profitability_diagnostics(daily_profits, config.daily_target)
+    daily_diagnostics = daily_profitability_diagnostics(
+        daily_profits, config.daily_target, observed_sessions=processed_sessions
+    )
     report = {
         "DailyProfitabilityDiagnostics": daily_diagnostics,
         "Candidate": candidate_id,
