@@ -46,19 +46,21 @@ class ContinuousAccount:
             raise ValueError("no open position")
         if exit_price <= 0 or exit_costs < 0:
             raise ValueError("invalid exit")
-        net = gross_pnl - exit_costs
-        self.balance += gross_pnl - exit_costs
-        self.daily_realized_net += net
+        entry_fee = self.position.entry_fee
+        net_after_exit_costs = gross_pnl - exit_costs
+        trade_net = net_after_exit_costs - entry_fee
+        self.balance += net_after_exit_costs
+        self.daily_realized_net += net_after_exit_costs
         self.history.append({
             "side": self.position.side, "lots": str(self.position.lots),
             "entry_price": str(self.position.entry_price),
-            "exit_price": str(exit_price), "net_pnl": str(net),
+            "exit_price": str(exit_price), "net_pnl": str(trade_net),
             "entry_time": self.position.entry_time, "exit_time": timestamp,
         })
         self.position = None
         if self.daily_realized_net >= self.daily_target:
             self.stopped_for_day = True
-        return net
+        return trade_net
 
     def begin_next_day(self) -> None:
         """Reset daily counters only; balance is carried forward unchanged."""
