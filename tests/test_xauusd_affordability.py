@@ -6,14 +6,14 @@ from silent_rapid.xauusd.affordability import GoldCostModel, quote_xauusd_volume
 
 
 def test_minimum_lot_fee_alone_blocks_ten_dollar_one_percent_budget():
-    # Illustrative BtcDana reference only: $15 per lot round-turn is NOT
-    # assumed; this test models a $15 opening charge as the entire cost input.
+    # Illustrative BtcDana reference only: reserve the reported $15/lot
+    # opening charge; TradeWill must verify the fee basis before execution.
     costs = GoldCostModel(
         tick_size=D("0.01"),
         tick_value_per_lot=D("1"),
         min_volume=D("0.01"),
         volume_step=D("0.01"),
-        commission_round_turn_per_lot=D("15"),
+        commission_per_lot_estimate=D("15"),
     )
     quote = quote_xauusd_volume(
         risk_budget=D("0.10"),
@@ -32,7 +32,7 @@ def test_volume_is_floored_and_costs_are_included():
         tick_value_per_lot=D("1"),
         min_volume=D("0.01"),
         volume_step=D("0.01"),
-        commission_round_turn_per_lot=D("0.02"),
+        commission_per_lot_estimate=D("0.02"),
         spread_price=D("0.02"),
         slippage_round_turn_price=D("0.01"),
     )
@@ -67,7 +67,7 @@ def test_never_rounds_up_to_minimum_volume():
         tick_value_per_lot=D("1"),
         min_volume=D("0.01"),
         volume_step=D("0.01"),
-        commission_round_turn_per_lot=D("20"),
+        commission_per_lot_estimate=D("20"),
     )
     quote = quote_xauusd_volume(
         risk_budget=D("0.10"),
