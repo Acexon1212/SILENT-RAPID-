@@ -181,7 +181,7 @@ Run the read-only MT5 specification diagnostic, then collect broker-specific XAU
 
 ### Run research from a phone
 
-Open [SILENT RAPID controlled research dispatcher](https://github.com/Acexon1212/SILENT-RAPID-/actions/workflows/research-dispatcher.yml), choose **Run workflow**, then select a bounded task. The current dispatcher supports historical recovery, calendar validation, frozen V13.4/V16 replay, resuming failed jobs, and the explicitly approved validation chain. Strategy sweeps, ML training, account-survival research, sequential daily-target experiments, stress testing and a consolidated dashboard are still under development.
+Open [SILENT RAPID controlled research dispatcher](https://github.com/Acexon1212/SILENT-RAPID-/actions/workflows/research-dispatcher.yml), choose **Run workflow**, then select a bounded task. The current dispatcher supports historical recovery (including cache-seeded resume), calendar validation, frozen V13.4/V16 replay, original 161-session V16 parity, resuming failed jobs, and the explicitly approved validation chain. Strategy sweeps, ML training, account-survival research, sequential daily-target experiments, stress testing and a consolidated dashboard are still under development.
 
 Useful records:
 - [Research progress](docs/RESEARCH_PROGRESS.md)
