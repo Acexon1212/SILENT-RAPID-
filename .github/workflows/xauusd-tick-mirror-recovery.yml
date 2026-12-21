@@ -5,6 +5,9 @@ on:
     branches: [xauusd-demo-preparation]
     paths:
       - "scripts/recover_xauusd_tick_mirror.py"
+      - "scripts/run_v13_4_candidates.py"
+      - "src/silent_rapid/profitability_diagnostics.py"
+      - "src/silent_rapid/v13_4_replay.py"
       - ".github/workflows/xauusd-tick-mirror-recovery.yml"
   workflow_dispatch:
 
@@ -13,7 +16,7 @@ permissions:
 
 concurrency:
   group: xauusd-tick-mirror-recovery
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   recover-and-reference-replay:
