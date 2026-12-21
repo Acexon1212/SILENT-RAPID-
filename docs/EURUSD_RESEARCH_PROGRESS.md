@@ -12,7 +12,7 @@
 | Costs / margin diagnostics | INITIAL IMPLEMENTATION | `costs.py`, `margin.py`; no broker calibration |
 | Dukascopy BI5 decoder | INITIAL IMPLEMENTATION | `dukascopy.py`; full downloader, manifests, recovery and archive validation not implemented |
 | BTCDana EURUSD terms | PARTIALLY VERIFIED | Public contract size, tick, 1:500 leverage, $15/lot opening fee and 10% stop-out found; account minimum lot and exact account terms still unknown |
-| Data archive / manifest | NOT STARTED | No tick dataset is claimed |
+| Data archive / manifest | INITIAL ADAPTER IMPLEMENTED | Hourly Dukascopy downloader, explicit 404 handling, per-hour SHA-256 manifest; no archive downloaded or validated yet |
 | V1.1 target arithmetic | IMPLEMENTED | Cost-aware gross-pip requirements and equal target partitions; scenario math only |
 | V1.1 feasibility ceiling | BLOCKED | Requires audited historical Bid/Ask data and validated simulator |
 | Multi-strategy / AI | NOT STARTED | Deliberately gated behind feasibility |
