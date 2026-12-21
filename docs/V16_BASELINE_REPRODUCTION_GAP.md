@@ -82,3 +82,10 @@ A closer trace of notebook cell 55 Stage 5 resolves the earlier concern about 1,
 Therefore the correct parity dataset is 161 dates × 1,140 session rows = 183,540 rows. The 178-session archive's 1140-row format is compatible. The original-calendar replay failed because only 113 of 161 dates were present, not because of the row window. The corrected pipeline combines the 113 primary dates with the 48 recovered dates, then runs the original F/G/H aggregate comparison.
 
 A full-day BI5 decoder and loader were also added as a separate provenance/diagnostic utility, but the full-day replay workflow was disabled; it must not be used as the V16 parity runner.
+
+
+## 2026-12-21 — 161-session merge pipeline
+
+The previous date-only replay was invalid because it selected only 113 of the original 161 dates from the V16.1 178-session archive. The parity workflow has been corrected: it now merges the base 178-session dataset with the recovered original-date dataset, filters against the reconstructed original 161-date calendar, rejects conflicting duplicates and schema mismatches, and requires exactly 161 continuous 1,140-row UTC sessions. It records per-date quote hashes and merged-file checksums before replay.
+
+The V16 replay runner now compares the six F/G/H margin-mode rows against the saved original 161-session aggregate figures: F final $4.45 / 3 trades / 0 wins; G final $3.88 / peak $59.35 / 44 trades / 10 wins; H final $2.30 / 2 trades / 0 wins; all with zero $30 target days. This is an aggregate comparison only; the original per-trade quote hashes and detailed original trade log were not preserved. Recovery attempt 2 reached 27/48 dates; 21 remain missing. A third cache-seeded retry is available through the dispatcher after the current V13 recovery finishes.
