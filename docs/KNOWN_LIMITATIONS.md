@@ -30,3 +30,6 @@
 
 
 19. The first 48-date recovery attempt retrieved only 11/48 dates. Its artifact is a partial cache seed, not a complete dataset. A strict retry now requires all 48 dates before downstream parity can run.
+
+
+20. The new V13.4 feature builder is source-derived and unit-tested, but it has not yet been compared row-for-row with the original Colab `v8` feature table. Its filters and feature outputs must remain classified as reconstructed until the original 245-session data and reference outputs are recovered or the independent reference is validated.
