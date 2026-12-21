@@ -170,3 +170,10 @@ The calendar builder now accepts valid partial BI5 payloads when checking the 60
 - Added a synthetic closed-M15 SELL rejection test that checks the six-bar sweep/reclaim, upper-wick threshold, bearish candle, tradability and bar-close alignment.
 - Added immutable V13.4 account-rule validation: $10 start, $30 net daily target, 0.01 lot / 1 oz exposure, 1:500 leverage, $4.57 fixed-margin diagnostic, costs, spread cap and 50% stop-out cannot be changed through the replay API.
 - CI run `50702612344`: 108 tests passed; Ruff passed.
+
+
+## 2026-12-21 — controlled research dispatcher
+
+Added `.github/workflows/research-dispatcher.yml`. From GitHub Actions on mobile it can dispatch V13 raw recovery, V13 calendar validation, frozen V13.4 replay, V16 2024 replay, V16 missing-date recovery, rerun failed jobs, or start the current approved validation chain. The chained pipeline requires an explicit approval toggle and uses bounded downstream workflow timeouts.
+
+The full requested dispatcher catalogue is not yet complete: general strategy sweeps, ML training, account-survival research, sequential daily-target research, execution stress tests and consolidated report generation will be added only when their dedicated implementations and validation gates exist. The dispatcher does not pretend those tasks are available.
