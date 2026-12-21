@@ -1,0 +1,49 @@
+name: Recover original V13 development raw quotes
+
+on:
+  workflow_run:
+    workflows:
+      - "V16 original 161-session parity"
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: v13-245-raw-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover-development-quotes:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install bounded recovery dependency
+        run: python -m pip install requests
+      - name: Recover original development date range
+        run: |
+          python scripts/recover_xauusd_date_range.py \
+            --start-date 2025-12-23 \
+            --end-date 2026-12-18 \
+            --workers 4 \
+            --attempts 3 \
+            --connect-timeout 5 \
+            --read-timeout 12 \
+            --cache artifacts/v13_bi5_cache \
+            --output artifacts/v13_245_raw_recovery
+      - name: Upload raw recovery cache and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: silent-rapid-v13-245-raw-bi5-recovery
+          path: artifacts/v13_245_raw_recovery/
+          if-no-files-found: error
+          retention-days: 90
