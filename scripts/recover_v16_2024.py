@@ -323,6 +323,29 @@ def main() -> int:
     print("No strategy parameters or trading rules were changed.")
     print("This stage audits/rebuilds data only; it does not claim strategy profitability.")
 
+    raw_hashes = {
+        path.name: sha256_bytes(path.read_bytes())
+        for path in sorted(cache.glob("*.bi5"))
+    }
+    recovery_manifest = {
+        "source": "Dukascopy historical XAUUSD BID/ASK BI5",
+        "source_url_pattern": f"{BASE_URL}/YYYY/MM/DD/{{BID|ASK}}_candles_min_1.bi5",
+        "year": args.year,
+        "requested_dates": len(weekdays),
+        "requested_date_list": [day.isoformat() for day in weekdays],
+        "included_dates": included,
+        "retrieved_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "raw_file_sha256": raw_hashes,
+        "included_dataset_sha256": sha256_bytes((output / "xauusd_2024_m1_bid_ask_included.csv.gz").read_bytes())
+        if (output / "xauusd_2024_m1_bid_ask_included.csv.gz").exists() else None,
+        "timestamp_semantics": "BI5 seconds since midnight UTC; minute cadence validated by decoder and session audit.",
+        "http_metadata_caveat": "HTTP Date and Last-Modified headers describe transport/object metadata and do not prove historical market-data publication time.",
+        "exact_original_notebook_quote_hashes_preserved": False,
+    }
+    (output / "recovery_manifest.json").write_text(
+        json.dumps(recovery_manifest, indent=2) + "\\n", encoding="utf-8"
+    )
+
     archive = output / "v161_recovery_artifacts.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         for path in output.iterdir():
