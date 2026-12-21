@@ -1,7 +1,7 @@
 import csv
 import gzip
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from scripts.combine_session_datasets import build_combined
 
@@ -35,9 +35,15 @@ def test_combine_uses_primary_and_supplemental_for_original_calendar(tmp_path):
     calendar = tmp_path / "calendar.json"
     write_session_csv(primary, ["2024-01-02"])
     write_session_csv(supplemental, ["2024-01-03"])
+    excluded = []
+    day = date(2024, 1, 1)
+    while day <= date(2024, 12, 31):
+        if day.weekday() < 5 and day.isoformat() not in {"2024-01-02", "2024-01-03"}:
+            excluded.append(day.isoformat())
+        day += timedelta(days=1)
     calendar.write_text(json.dumps({
         "year": 2024,
-        "excluded_dates": [f"2024-01-{d:02d}" for d in range(1, 32) if d not in (2, 3)],
+        "excluded_dates": excluded,
         "expected_included_sessions": 2,
     }))
     result = build_combined(primary, supplemental, calendar, tmp_path / "out")
