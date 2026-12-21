@@ -24,3 +24,6 @@
 
 16. The original V16 notebook reads full-day raw quotes but filters to 01:00–19:59 UTC before building execution bars. The parity dataset therefore requires 1,140 rows/session, not 1,440. A full-day loader exists for diagnostics only and is not the V16 parity path.
 17. The first 48-date recovery attempt did not download any missing dates because the workflow script had a syntax error before the recovery loop. That artifact is empty/not accepted; the corrected bounded run is pending.
+
+
+18. The original V13.4 245-date list was not preserved as a standalone manifest. The notebook preserves the date range, 248 complete 600-row session count, three inactive dates and 245 final sessions. Rebuilding the list from current BI5 quotes can match the source rules and aggregate counts, but exact date-list identity remains unverified without the original list or quote hashes.
