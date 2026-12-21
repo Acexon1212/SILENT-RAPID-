@@ -6,6 +6,12 @@ on:
       - "Validate original V13 245-session calendar"
     types: [completed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      calendar_run_id:
+        description: "Successful V13 calendar-validation workflow run ID"
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -17,7 +23,7 @@ concurrency:
 
 jobs:
   replay-frozen-candidates:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -32,7 +38,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p input results
-          RUN_ID="${{ github.event.workflow_run.id }}"
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          else
+            RUN_ID="${{ inputs.calendar_run_id }}"
+          fi
           for attempt in 1 2 3 4 5; do
             if gh run download "$RUN_ID" \
               --repo Acexon1212/SILENT-RAPID- \
