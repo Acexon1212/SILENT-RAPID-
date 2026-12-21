@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.merge_v16_161_recovered import merge_datasets
+from scripts.merge_v16_161_recovered import expected_dates, merge_datasets
 
 
 FIELDS = [
@@ -100,3 +100,14 @@ def test_merge_rejects_conflicting_duplicate_quotes(tmp_path):
     }))
     with pytest.raises(ValueError, match="conflicting duplicate quote"):
         merge_datasets(base, recovered, calendar, tmp_path / "merged")
+
+
+def test_reconstructed_original_v16_calendar_has_161_dates():
+    root = Path(__file__).resolve().parents[1]
+    calendar = json.loads(
+        (root / "data/manifests/v16_2024_legacy_161_calendar.json").read_text()
+    )
+    dates = expected_dates(calendar)
+    assert len(dates) == 161
+    assert dates[0] >= "2024-01-01"
+    assert dates[-1] <= "2024-12-31"
