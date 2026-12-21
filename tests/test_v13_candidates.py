@@ -37,10 +37,10 @@ def test_filter_formulas_match_notebook_source():
 def test_original_third_stops_if_third_valid_setup_fails_filter():
     candidate = FROZEN_V134["A"]
     opportunities = [
-        (10, True, False),  # valid, not qualifying
-        (20, True, True),
-        (30, True, False),  # third valid setup fails filter: stop
-        (40, True, True),   # must not be considered
+        (10, True, True, False),  # valid, affordable, not qualifying
+        (20, True, True, True),
+        (30, True, True, False),  # third valid setup fails filter: stop
+        (40, True, True, True),   # must not be considered
     ]
     result = select_v134_entry(candidate, opportunities)
     assert result.selected_index is None
@@ -51,9 +51,9 @@ def test_original_third_stops_if_third_valid_setup_fails_filter():
 def test_filtered_third_counts_only_qualifying_setups():
     candidate = FROZEN_V134["C"]
     opportunities = [
-        (10, True, False),
+        (10, True, True, False),
         (20, True, True),
-        (30, False, True),  # invalid setup
+        (30, False, True, True, True),  # invalid setup
         (40, True, True),
         (50, True, True),
     ]
@@ -65,8 +65,8 @@ def test_filtered_third_counts_only_qualifying_setups():
 def test_invalid_or_unaffordable_setup_does_not_advance_original_rank():
     candidate = FROZEN_V134["B"]
     opportunities = [
-        (10, False, True),
-        (20, True, False),
+        (10, False, True, True),
+        (20, True, False, True),
         (30, True, True),
         (40, True, True),
         (50, True, True),
