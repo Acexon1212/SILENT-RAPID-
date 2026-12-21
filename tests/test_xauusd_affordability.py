@@ -17,7 +17,7 @@ def test_minimum_lot_fee_alone_blocks_ten_dollar_one_percent_budget():
     )
     quote = quote_xauusd_volume(
         risk_budget=D("0.10"),
-        stop_distance_price=D("1.00"),
+        stop_distance_price=D("0.01"),
         costs=costs,
     )
     assert not quote.allowed
