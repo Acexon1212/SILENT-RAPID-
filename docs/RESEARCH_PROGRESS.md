@@ -80,3 +80,14 @@ The notebook contains the original 161-date exclusion list and a V16 schedule-re
 - Added unit tests for frozen definitions, filter formulas, invalid/unaffordable setup handling, and the key distinction between the two ranking methods.
 - GitHub Actions run `50698158768`: compile, all unit tests and Ruff completed successfully.
 - This is a tested rules component only. No historical V13.4 strategy result is claimed until the original V8 feature series and V13.1 execution are reconstructed and parity checked.
+
+
+## 2026-12-21 — V16 opportunity anatomy and V13.4 source recovery
+
+- V16 causal opportunity anatomy completed on the 178-session examined 2024 dataset. Workflow `50698193047` succeeded; artifact `17395031906`.
+- First threshold outcomes: F 1/178 TP-first, 158/178 SL-or-gap-first; G 27/178 TP-first, 149/178 SL-or-gap-first; H 76/3,191 TP-first, 2,335/3,191 SL-or-gap-first. H timestamps overlap and are not independent trials.
+- Median MFE was below median MAE for all three candidates. This is forward-label research only; it does not model account affordability, margin, or survival.
+- Reconstructed V13.4 candidate rules from notebook cells 32, 36, 45, and 60–64. Canonical implementation is `src/silent_rapid/v13_candidates.py` with `tests/test_v13_candidates.py`; duplicate experimental files were removed.
+- V13.4 is not replay-ready: the original V8 feature table and exact 245-session data remain unavailable. The source-level rules are preserved, but no new backtest result is claimed.
+- Immutable V16.1 manifest generated successfully in workflow `50697931505`; artifact `17395470521`, SHA-256 `75990205fe20b3958286be820173f34b0052aeb2c96d7c8ece363a913f091e83`.
+- Targeted recovery of 48 original V16 dates remains running in workflow `50697208989`; no recovered artifact has been published yet.
