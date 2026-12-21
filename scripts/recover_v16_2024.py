@@ -49,7 +49,7 @@ def url_for(day: dt.date, side: str) -> str:
     )
 
 
-def fetch_one(day: dt.date, side: str, cache: Path, attempts: int) -> tuple[str, str, str]:
+def fetch_one(day: dt.date, side: str, cache: Path, attempts: int, timeout: tuple[int, int]) -> tuple[str, str, str]:
     date_text = day.isoformat()
     target = cache / f"{date_text}_{side}.bi5"
     if target.exists():
@@ -65,7 +65,7 @@ def fetch_one(day: dt.date, side: str, cache: Path, attempts: int) -> tuple[str,
             response = requests.get(
                 url_for(day, side),
                 headers={"User-Agent": "SILENT-RAPID-research/1.0"},
-                timeout=(10, 45),
+                timeout=timeout,
             )
             if response.status_code == 404:
                 return date_text, side, "HTTP_404"
@@ -181,11 +181,13 @@ def main() -> int:
     parser.add_argument("--year", type=int, default=2024)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--attempts", type=int, default=5)
+    parser.add_argument("--connect-timeout", type=int, default=5)
+    parser.add_argument("--read-timeout", type=int, default=15)
     parser.add_argument("--cache", default="artifacts/bi5_cache")
     parser.add_argument("--output", default="artifacts/v161")
     parser.add_argument("--only-dates-json", type=Path, help="Optional JSON manifest with a dates array to limit recovery to specific dates")
     args = parser.parse_args()
-    if args.year < 2003 or args.workers < 1 or args.workers > 4:
+    if args.year < 2003 or args.workers < 1 or args.workers > 4 or args.attempts < 1 or args.attempts > 5 or args.connect_timeout < 1 or args.read_timeout < 1:
         parser.error("year must be >=2003 and workers must be 1..4")
 
     cache = Path(args.cache)
@@ -214,7 +216,7 @@ def main() -> int:
     statuses: list[tuple[str, str, str]] = []
     print(f"Year {args.year}: {len(weekdays)} expected weekdays; {len(jobs)} BID/ASK files")
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(fetch_one, day, side, cache, args.attempts) for day, side in jobs]
+        timeout = (args.connect_timeout, args.read_timeout)\n        futures = [pool.submit(fetch_one, day, side, cache, args.attempts, timeout) for day, side in jobs]
         for index, future in enumerate(concurrent.futures.as_completed(futures), 1):
             statuses.append(future.result())
             if index % 20 == 0 or index == len(futures):
